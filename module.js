@@ -14,17 +14,17 @@ const MODULE = [
     hash: "18idzrd",
     story: "Ihr drückt den Startknopf. Der Bildschirm flackert, dann: <b>FEHLER IM STARTPROGRAMM</b>. Das Spielfenster ist verdreht, Pac steht wie angewurzelt da und die Geister fehlen ganz. Bevor irgendein Spiel läuft, muss das Startprogramm repariert werden.",
     anleitung: [
-      ["makeGameGrid(10, 6, 60, Color.white, False)", "Spielfenster: 10 Kästchen breit, 6 hoch, je 60 Pixel, weißes Gitter, ohne Buttons"],
+      ["makeGameGrid(8, 5, 60, Color.white, False)", "Spielfenster: 8 Kästchen breit, 5 hoch, je 60 Pixel, weißes Gitter, ohne Buttons"],
       ["setBgColor(20, 20, 60)", "Hintergrundfarbe (Rot, Grün, Blau)"],
       ["class Pac(Actor):", "eigene Figuren-Klasse, abgeleitet von <code>Actor</code>"],
       ["Actor.__init__(self, \"sprites/pacman.gif\")", "Bild der Figur festlegen"],
       ["Actor.__init__(self, True, \"sprites/pacman.gif\")", "… die Figur dreht sich zusätzlich in Bewegungsrichtung"],
-      ["addActor(Pac(), Location(0, 2), 0)", "Figur in Spalte 0, Zeile 2 setzen, Blick nach rechts (0)"],
+      ["addActor(Pac(), Location(3, 1), 0)", "Figur in Spalte 3, Zeile 1 setzen, Blick nach rechts (0)"],
       ["def act(self):", "wird in jedem Simulationszyklus aufgerufen"],
       ["self.move()", "ein Kästchen weiter in Blickrichtung"],
-      ["self.getX() / self.getY()", "aktuelle Spalte / Zeile (Zählung beginnt bei 0!)"],
+      ["self.getX() / self.getY()", "aktuelle Spalte / Zeile – Achtung: Zählung beginnt bei 0! Bei 8 Spalten ist die letzte Spalte also 7."],
       ["self.turn(180)", "umdrehen"],
-      ["for x in [2, 5, 8]:", "Schleife über eine Liste von Werten"],
+      ["for x in [1, 4, 6]:", "Schleife über eine Liste von Werten"],
       ["show() und doRun()", "Fenster anzeigen und Simulation starten"]
     ],
     auftrag: [

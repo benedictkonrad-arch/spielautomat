@@ -70,14 +70,14 @@
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
   .mod {
     position: relative; padding: 16px 14px 14px; border-radius: 10px; cursor: pointer;
-    background: var(--panel2); border: 3px solid var(--grey); min-height: 150px;
+    background: var(--panel2); border: 3px solid var(--grey); min-height: 150px; padding-top: 38px;
     transition: transform .12s, box-shadow .12s;
   }
   .mod:hover { transform: translateY(-3px); }
   .mod .nr { font-family: var(--pixel); font-size: 10px; color: var(--muted); }
   .mod .nm { font-family: var(--pixel); font-size: 13px; margin: 10px 0 8px; line-height: 1.5; }
   .mod .kap { font-size: 13px; color: var(--muted); }
-  .mod .st { position: absolute; right: 10px; top: 12px; font-family: var(--pixel); font-size: 8px; padding: 4px 6px; border-radius: 4px; }
+  .mod .st { position: absolute; left: 14px; top: 12px; font-family: var(--pixel); font-size: 8px; padding: 4px 6px; border-radius: 4px; }
   .mod.defekt { border-color: var(--red); box-shadow: 0 0 14px rgba(255,77,77,.25); }
   .mod.defekt .st { background: var(--red); color: #fff; }
   .mod.defekt .nm { color: var(--red); }
