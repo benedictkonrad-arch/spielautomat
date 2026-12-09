@@ -44,6 +44,7 @@ def onKeyPressed(e):
 makeGameGrid(10, 8, 60, Color.white, False, keyPressed = onKeyPressed)
 setBgColor(20, 20, 60)
 setTitle("Spielautomat - Mampfmodus")
+setSimulationPeriod(50)   # schneller Takt: act() wird alle 50 ms aufgerufen
 
 pac = Pac()
 addActor(pac, Location(0, 0))
