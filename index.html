@@ -627,18 +627,27 @@ $("btnReset").onclick = () => {
 // ---------- Spielstand-Code (fuer andere Geraete) ----------
 function standCode(){
   let bits = 0; repariert.forEach(n => bits |= (1 << (n - 1)));
-  return "SA-" + bits.toString(36).toUpperCase() + ((bits * 7 + 13) % 36).toString(36).toUpperCase();
+  const v = (bits * 7919 + 104729) % 1679616;                      // Modulstand verwuerfeln
+  const teil = v.toString(36).toUpperCase().padStart(4, "0");
+  const pruef = hashWort("PAC" + teil + "AUTOMAT10").padStart(6, "0").slice(-4).toUpperCase();
+  return "SA-" + teil + "-" + pruef;
 }
 function ladeCode(c){
-  c = c.trim().toUpperCase().replace(/^SA-?/, "");
-  if (c.length < 2) return null;
-  const bits = parseInt(c.slice(0, -1), 36), k = parseInt(c.slice(-1), 36);
-  if (isNaN(bits) || (bits * 7 + 13) % 36 !== k) return null;
+  c = c.trim().toUpperCase().replace(/\s/g, "");
+  const r = /^SA-?([0-9A-Z]{4})-?([0-9A-Z]{4})$/.exec(c);
+  if (!r) return null;
+  const pruef = hashWort("PAC" + r[1] + "AUTOMAT10").padStart(6, "0").slice(-4).toUpperCase();
+  if (pruef !== r[2]) return null;
+  const v = parseInt(r[1], 36);
+  // Rueckrechnung: bits * 7919 = v - 104729 (mod 1679616); 7919 ist dazu teilerfremd
+  let bits = -1;
+  for (let b = 0; b < 1024; b++) if ((b * 7919 + 104729) % 1679616 === v) { bits = b; break; }
+  if (bits < 0) return null;
   return MODULE.filter(m => bits & (1 << (m.nr - 1))).map(m => m.nr);
 }
 $("btnStand").onclick = () => alert("Dein Spielstand-Code:\n\n" + standCode() + "\n\nNotiere ihn dir. Auf einem anderen Gerät gibst du ihn mit »Code laden« ein.\n(Er speichert, welche Module repariert sind.)");
 $("btnLaden").onclick = () => {
-  const c = prompt("Spielstand-Code eingeben (z. B. SA-1K):"); if (!c) return;
+  const c = prompt("Spielstand-Code eingeben (z. B. SA-2A3F-K9XQ):"); if (!c) return;
   const l = ladeCode(c); if (!l) return alert("Dieser Code ist ungültig.");
   l.forEach(n => { if (!repariert.includes(n)) repariert.push(n); const m = MODULE.find(x => x.nr === n); if (m && m.schritte) setzeGeschafft(m, m.schritte.length); });
   repariert.sort((a,b)=>a-b); speichereStand(); zeichneRaster();
