@@ -150,14 +150,15 @@ setTitle("Mein Spiel")     # Text oben im Fenster</pre>
     keyCode = e.getKeyCode()
     if keyCode == OBEN:       # == bedeutet "ist gleich?"
         rakete.move()</pre>
-<p>Die Tastencodes stehen jetzt oben im Programm in den Variablen <code>LINKS</code>, <code>OBEN</code>, <code>RECHTS</code>, <code>UNTEN</code>. Pac heißt im Programm <code>pac</code>.</p>`,
+<p>Die Tastencodes stehen jetzt oben im Programm in den Variablen <code>LINKS</code>, <code>OBEN</code>, <code>RECHTS</code>, <code>UNTEN</code>.</p>
+<p><b>Achtung, Groß/klein:</b> <code>Pac</code> (groß) ist die <b>Klasse</b> – der Bauplan. Die Figur im Spiel heißt <code>pac</code> (klein), siehe Zeile <code>pac = Pac()</code>. Bewegen kann sich nur die Figur: <code>pac.move()</code>.</p>`,
         aufgabe: [
           "Ersetze in <code>onKeyPressed</code> das <code>pass</code>: Wenn <code>keyCode</code> gleich <code>RECHTS</code> ist, soll Pac einen Schritt gehen.",
           "Starte, klicke ins Fenster und lass Pac mit → bis <b>Spalte 7</b> laufen."
         ],
         tipps: [
           "Zwei Zeilen: eine if-Zeile mit Doppelpunkt und darunter eingerückt der Schritt.",
-          "<code>if keyCode == RECHTS:</code> und darunter <code>pac.move()</code>"
+          "<code>if keyCode == RECHTS:</code> und darunter <code>pac.move()</code> – mit <b>kleinem p</b>! <code>Pac</code> (groß) ist der Bauplan (Klasse), <code>pac</code> (klein) ist die Figur im Spiel."
         ]
       },
       {

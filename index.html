@@ -269,7 +269,7 @@
 
 <div id="lehrer"><div class="karte" id="lehrerKarte"></div></div>
 
-<script src="module.js?v=5"></script>
+<script src="module.js?v=6"></script>
 <script src="loesungen.js?v=3"></script>
 <script>
 // ---------- LZ-String (compressToEncodedURIComponent) fuer WebTigerPython-Links ----------
@@ -376,7 +376,9 @@ function zeichneHandbuch(){
     st.tipps.forEach((t, i) => { h += `<details class="tipp"><summary>TIPP ${i + 1}</summary><div>${t}</div></details>`; });
     h += `<details class="tipp"><summary>HILFE: SELTSAME FEHLERMELDUNG?</summary><div>
       <p>Steht in der Konsole <code>NameError: name 'asyncifier' is not defined</code> (Zeile 235)? Dann ist in deinem Code ein Fehler – meistens in <code>act()</code> oder <code>onKeyPressed</code>. Der Editor zeigt ihn nur schlecht an.</p>
-      <p><b>Scrolle in der Konsole nach oben:</b> Die <b>erste</b> Fehlermeldung (vor „During handling of the above exception“) ist die echte. Häufige Ursachen: Groß-/Kleinschreibung (<code>getX</code>, nicht <code>getx</code>), fehlende Klammern <code>()</code>, fehlende Zahl bei <code>turn(180)</code>.</p></div></details>`;
+      <p><b>Scrolle in der Konsole nach oben:</b> Die <b>erste</b> Fehlermeldung (vor „During handling of the above exception“) ist die echte. Häufige Ursachen: Groß-/Kleinschreibung (<code>getX</code>, nicht <code>getx</code>), fehlende Klammern <code>()</code>, fehlende Zahl bei <code>turn(180)</code>.</p>
+      <p><code>missing 1 required positional argument: 'self'</code>? Dann hast du die Klasse statt der Figur benutzt: <code>Pac.move()</code> ➜ richtig ist <code>pac.move()</code> (kleines p).</p>
+      <p><code>name '…' is not defined</code>? Tippfehler im Namen – oder in einer Klasse fehlt <code>self.</code> davor.</p></div></details>`;
     if (!imEditor || imEditor.m !== m.nr || imEditor.s !== ansicht) {
       h += `<button class="btn ladeknopf" id="btnLadeSchritt">▶ SCHRITT ${ansicht} IN DEN AUTOMATEN LADEN</button>`;
     }
