@@ -267,7 +267,7 @@
 
 <div id="lehrer"><div class="karte" id="lehrerKarte"></div></div>
 
-<script src="module.js"></script>
+<script src="module.js?v=3"></script>
 <script>
 // ---------- LZ-String (compressToEncodedURIComponent) fuer WebTigerPython-Links ----------
 function lzc(s){var key="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-$";var bpc=6;
@@ -606,12 +606,23 @@ function springe(nr, s){
   else { location.hash = "modul" + nr; setTimeout(() => { if (aktuell === m && ansicht !== s) { ansicht = s; ladeSchritt(s, true); } }, 300); }
 }
 document.addEventListener("keydown", e => {
-  if (e.ctrlKey && e.altKey && (e.code === "KeyL" || e.key === "l" || e.key === "L")) {
+  if ((e.ctrlKey && e.altKey || (e.getModifierState && e.getModifierState("AltGraph"))) && (e.code === "KeyL" || e.key === "l" || e.key === "L" || e.keyCode === 76)) {
     e.preventDefault();
     if ($("lehrer").classList.contains("an")) schliesseLehrer(); else oeffneLehrer();
   }
   if (e.key === "Escape") schliesseLehrer();
+}, true);
+// Zweiter Weg: 5-mal schnell auf den Titel "DER SPIELAUTOMAT" klicken, oder Adresse mit #lehrer
+let lkKlicks = 0, lkZeit = 0;
+document.querySelector(".marquee h1").addEventListener("click", () => {
+  const t = Date.now(); lkKlicks = (t - lkZeit < 600) ? lkKlicks + 1 : 1; lkZeit = t;
+  if (lkKlicks >= 5) { lkKlicks = 0; oeffneLehrer(); }
 });
+$("cabTitel").addEventListener("click", () => {
+  const t = Date.now(); lkKlicks = (t - lkZeit < 600) ? lkKlicks + 1 : 1; lkZeit = t;
+  if (lkKlicks >= 5) { lkKlicks = 0; oeffneLehrer(); }
+});
+if (location.hash === "#lehrer") { history.replaceState(null, "", location.pathname); setTimeout(oeffneLehrer, 300); }
 
 // ---------- Navigation ----------
 function route(){

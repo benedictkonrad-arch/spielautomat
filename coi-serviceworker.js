@@ -6,9 +6,14 @@ if (typeof window === "undefined") {
   self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
   self.addEventListener("fetch", (e) => {
     const r = e.request;
-    if (r.mode !== "navigate") return;            // nur die Seite selbst anfassen
+    if (r.method !== "GET" || new URL(r.url).origin !== self.location.origin) return;
+    if (r.mode !== "navigate") {
+      // eigene Dateien (module.js, Startprogramme) immer auf Aktualitaet pruefen
+      e.respondWith(fetch(r.url, { cache: "no-cache", credentials: "same-origin" }).catch(() => fetch(r)));
+      return;
+    }
     e.respondWith(
-      fetch(r).then((res) => {
+      fetch(r.url, { cache: "no-cache", credentials: "same-origin" }).then((res) => {
         if (res.status === 0) return res;
         const h = new Headers(res.headers);
         h.set("Cross-Origin-Embedder-Policy", "require-corp");
