@@ -26,10 +26,11 @@ RECHTS = 39
 UNTEN = 40
 
 punkte = 0
+spielVorbei = False
 
 def onKeyPressed(e):
-    global punkte
-    # >>> HIER: Wenn das Spiel angehalten ist (isPaused()), soll die Funktion sofort enden (return).
+    global punkte, spielVorbei
+    # >>> HIER: Wenn das Spiel vorbei ist, soll die Funktion sofort enden.
     keyCode = e.getKeyCode()
     if keyCode == RECHTS:
         pac.setDirection(0)
@@ -52,6 +53,7 @@ def onKeyPressed(e):
     if geist != None:
         addActor(TextActor("GAME OVER"), Location(3, 3))
         doPause()
+        # >>> HIER: Merke dir, dass das Spiel jetzt vorbei ist.
 
 makeGameGrid(10, 8, 60, Color.white, False, keyPressed = onKeyPressed)
 setBgColor(20, 20, 60)
@@ -87,7 +89,9 @@ def _wort(z):
     return w
 
 def _pruefe():
-    if isPaused():
+    if len(_figuren("TextActor")) > 0:
+        if not spielVorbei:
+            return "GAME OVER ist zu sehen, aber spielVorbei ist noch False. Setze es auf True."
         return "GAME OVER! Starte neu und weiche den Geistern aus."
     n = len(_figuren("Erdbeere"))
     if n == 0 and punkte == 10:

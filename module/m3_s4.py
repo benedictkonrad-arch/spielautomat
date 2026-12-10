@@ -85,11 +85,11 @@ def _wort(z):
 def _pruefe():
     if len(_figuren("Geist")) != 3:
         return "Es sollen genau 3 Geister im Fenster sein."
-    if isPaused():
+    if len(_figuren("TextActor")) > 0:
         if getOneActorAt(pac.getLocation(), Geist) != None:
             return ""
-        return "Das Spiel ist angehalten, aber Pac steht auf keinem Geist."
-    return "Teste: Laufe absichtlich in einen Geist. Dann soll GAME OVER erscheinen und das Spiel anhalten."
+        return "GAME OVER ist zu sehen, aber Pac steht auf keinem Geist."
+    return "Teste: Laufe absichtlich in einen Geist. Dann soll GAME OVER erscheinen."
 
 def _pruefmodul():
     gesagt = ""

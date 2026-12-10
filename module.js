@@ -290,7 +290,7 @@ setStatusText("Punkte: " + str(punkte))  # str() macht aus der Zahl einen Text</
 doPause()</pre>`,
         aufgabe: [
           "Lege unten mit einer for-Schleife <b>3 Geister</b> in zufällige leere Kästchen.",
-          "Ergänze am Ende von <code>onKeyPressed</code>: Steht Pac auf einem Geist, erscheint <code>\"GAME OVER\"</code> und das Spiel hält an.",
+          "Ergänze am Ende von <code>onKeyPressed</code>: Steht Pac auf einem Geist, erscheint <code>\"GAME OVER\"</code> und das Spiel hält an (<code>doPause()</code>).",
           "Teste: Laufe <b>absichtlich</b> in einen Geist."
         ],
         tipps: [
@@ -301,16 +301,24 @@ doPause()</pre>`,
       {
         titel: "Mission Mampf",
         datei: "m3_s5.py", hash: "nknhuo",
-        neu: `<p>Fast fertig! Ein Fehler ist noch drin: Nach GAME OVER lässt sich Pac immer noch steuern. Mit <code>return</code> verlässt du eine Funktion sofort. <code>isPaused()</code> prüft, ob das Spiel angehalten ist:</p>
+        neu: `<p>Fast fertig! Ein Fehler ist noch drin: Nach GAME OVER lässt sich Pac immer noch steuern. Deshalb merkt sich das Spiel in einer Variablen, ob es vorbei ist. Sie kann nur zwei Werte haben: <code>True</code> (wahr) oder <code>False</code> (falsch).</p>
+<pre>spielVorbei = False       # am Anfang: Spiel läuft
+
+# bei GAME OVER:
+spielVorbei = True</pre>
+<p>Mit <code>return</code> verlässt du eine Funktion sofort – der Rest wird dann nicht mehr ausgeführt:</p>
 <pre>def onKeyPressed(e):
-    if isPaused():
-        return          # nichts mehr tun</pre>`,
+    global punkte, spielVorbei
+    if spielVorbei:
+        return           # nichts mehr tun</pre>`,
         aufgabe: [
-          "Ergänze am Anfang von <code>onKeyPressed</code> (nach <code>global punkte</code>): Wenn das Spiel angehalten ist, soll die Funktion sofort enden.",
+          "Unten im GAME-OVER-Block: Setze <code>spielVorbei</code> auf <code>True</code>.",
+          "Am Anfang von <code>onKeyPressed</code> (nach der global-Zeile): Wenn <code>spielVorbei</code> wahr ist, soll die Funktion sofort enden.",
+          "Teste: Nach GAME OVER darf sich Pac nicht mehr bewegen.",
           "Mission: Friss <b>alle 10 Erdbeeren</b>, ohne einen Geist zu berühren. Dann erscheint das <b>Codewort</b> für Modul 3."
         ],
         tipps: [
-          "Zwei Zeilen, so wie im Beispiel.",
+          "Bei <code>if spielVorbei:</code> brauchst du kein <code>== True</code> – die Variable ist ja schon wahr oder falsch.",
           "Die Geister liegen bei jedem Start woanders. Erwischt? Einfach neu starten mit ▶."
         ]
       }
