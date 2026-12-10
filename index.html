@@ -191,6 +191,13 @@
   #lehrer .klein { color: var(--muted); font-size: 13px; }
   #lehrer .lkcode { background: #05040f; border: 1px solid #2a2260; border-radius: 6px; padding: 10px; margin: 4px 0 10px; font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: #ffe680; white-space: pre; overflow-x: auto; max-height: 360px; }
   #lehrer .btn { padding: 7px 8px; font-size: 8px; }
+
+  .doktor { display: none; margin: 0 0 10px; background: #2a0d1e; border: 3px solid var(--red); border-radius: 10px; padding: 10px 14px; position: relative; font-size: 15px; }
+  .doktor.an { display: block; }
+  .doktor h4 { margin: 0 0 6px; font-family: var(--pixel); font-size: 10px; color: var(--red); }
+  .doktor .zeile { margin-top: 6px; font-size: 13px; color: var(--muted); }
+  .doktor .zeile code { font-size: 13px; }
+  .doktor .x { position: absolute; right: 8px; top: 6px; background: none; border: 0; color: var(--muted); font-size: 18px; cursor: pointer; }
   @media (max-width: 900px) {
     #werkbank.an { flex-direction: column; height: auto; min-height: 100vh; }
     .handbuch { flex-basis: auto; max-height: 40vh; }
@@ -247,6 +254,7 @@
       <iframe id="wtp" title="Python-Editor" allow="cross-origin-isolated; clipboard-write"></iframe>
       <div class="screen-msg" id="screenMsg"></div>
     </div>
+    <div class="doktor" id="doktor"><button class="x" id="doktorZu" title="Schließen">×</button><h4>🔧 FEHLER-DOKTOR</h4><div id="doktorText"></div></div>
     <div class="cab-panel">
       <div class="stick" aria-hidden="true"></div>
       <div class="knoepfe" aria-hidden="true"><span style="background:#ff4d4d"></span><span style="background:#ffd400"></span><span style="background:#27e1ff"></span></div>
@@ -500,6 +508,69 @@ window.addEventListener("message", (e) => {
     const txt = typeof d.data === "string" ? d.data : JSON.stringify(d.data);
     const r = /(?:SCHRITTCODE|CODEWORT):\s*([A-ZÄÖÜ]+)/.exec(txt || "");
     if (r) pruefeWort(r[1], true);
+  }
+});
+
+// =================== FEHLER-DOKTOR ===================
+let letzterCode = "", fehlerPuffer = "", doktorTimer = null;
+const FIGUR_METHODEN = ["move","turn","getX","getY","setDirection","getDirection","setVertMirror","setHorzMirror","showNextSprite","getLocation","removeSelf","isInGrid","getNextMoveLocation","isNearBorder","hide","show","setLocation"];
+function doktorAus(){ $("doktor").classList.remove("an"); }
+$("doktorZu").onclick = doktorAus;
+function pruefStart(code){
+  const z = code.split("\n");
+  for (let i = 0; i < z.length; i++) if (z[i].includes("TESTGERAET") || z[i].includes("PRUEFMODUL")) return i - 1;
+  return z.length + 1;
+}
+function erklaereFehler(txt){
+  const zeilen = txt.split("\n").map(x => x.trim()).filter(Boolean);
+  let fehler = "";
+  for (let i = zeilen.length - 1; i >= 0; i--) {
+    if (/^[A-Za-z]*(Error|Exception|WindowNotInitialized)\b/.test(zeilen[i]) && !/^Traceback/.test(zeilen[i])) { fehler = zeilen[i]; break; }
+  }
+  if (!fehler) return null;
+  // Zeilennummer im Schueler-Code
+  const grenze = pruefStart(letzterCode);
+  let nr = null; const re = /(?:main\.py|__wtp_runfile__\.py)", line (\d+)/g; let r;
+  while ((r = re.exec(txt))) { const n = Number(r[1]); if (n > 0 && n < grenze) nr = n; }
+  let m, hilfe;
+  if (/missing 1 required positional argument: 'self'/.test(fehler)) hilfe = "Du hast die <b>Klasse</b> statt der <b>Figur</b> benutzt. Klassen beginnen mit Großbuchstaben (<code>Pac</code>), die Figur im Spiel klein (<code>pac</code>). Schreibe z. B. <code>pac.move()</code>.";
+  else if (/UnboundLocalError|referenced before assignment|cannot access local variable/.test(fehler)) { m = /'(\w+)'/.exec(fehler); hilfe = `Die Funktion will die Variable <code>${m ? m[1] : "…"}</code> von außerhalb verändern. Schreibe als erste Zeile in die Funktion: <code>global ${m ? m[1] : "name"}</code>.`; }
+  else if (/WindowNotInitialized/.test(fehler)) hilfe = "Es gibt noch kein Spielfenster. Die Zeile mit <code>makeGameGrid(...)</code> fehlt oder kommt zu spät.";
+  else if ((m = /name '(\w+)' is not defined(?:\. Did you mean: '([\w.]+)'\?)?/.exec(fehler))) {
+    hilfe = `Python kennt das Wort <code>${m[1]}</code> nicht. Prüfe die Schreibweise – auch Groß- und Kleinschreibung.`;
+    if (FIGUR_METHODEN.includes(m[1])) hilfe += ` <b>In einer Klasse</b> brauchst du <code>self.</code> davor: <code>self.${m[1]}(...)</code>. Außerhalb der Klasse den Namen der Figur, z. B. <code>pac.${m[1]}(...)</code>.`;
+    else if (m[2]) hilfe += ` Meintest du <code>${m[2]}</code>?`;
+  }
+  else if ((m = /has no attribute '(\w+)'/.exec(fehler))) hilfe = `Den Befehl <code>${m[1]}</code> gibt es so nicht. Prüfe die Schreibweise (Groß/Klein!), z. B. <code>getX</code> statt <code>getx</code>.`;
+  else if (/expected ':'/.test(fehler)) hilfe = "Am Ende der Zeile fehlt ein <b>Doppelpunkt</b> <code>:</code> (nach <code>if</code>, <code>elif</code>, <code>for</code>, <code>def</code>, <code>class</code>).";
+  else if (/IndentationError|unexpected indent|expected an indented block|unindent does not match/.test(fehler)) hilfe = "Die <b>Einrückung</b> stimmt nicht. Alles, was nach einem Doppelpunkt zu einem Block gehört, muss gleich weit eingerückt sein (4 Leerzeichen mehr als die Zeile mit dem Doppelpunkt).";
+  else if (/was never closed|unmatched|unexpected EOF/.test(fehler)) hilfe = "Eine <b>Klammer</b> oder ein <b>Anführungszeichen</b> ist nicht geschlossen – oder es ist eins zu viel.";
+  else if (/can only concatenate str|must be str, not int|unsupported operand type/.test(fehler)) hilfe = "Text und Zahl kann man nicht einfach mit <code>+</code> verbinden. Mach die Zahl zuerst zu Text: <code>\"Punkte: \" + str(punkte)</code>.";
+  else if ((m = /missing \d+ required positional argument/.exec(fehler))) hilfe = "In den <b>Klammern fehlt ein Wert</b>. Beispiel: <code>turn(180)</code> statt <code>turn()</code>.";
+  else if (/takes \d+ positional arguments? but \d+ (were|was) given/.test(fehler)) hilfe = "In den Klammern stehen <b>zu viele Werte</b>. Vergleiche mit dem Beispiel im Handbuch.";
+  else if (/'bool' object is not callable/.test(fehler)) hilfe = "<code>isPaused()</code> und <code>isRunning()</code> funktionieren hier nicht. Nutze eine eigene Variable, z. B. <code>spielVorbei</code>.";
+  else if (/invalid syntax|SyntaxError/.test(fehler)) hilfe = "Python versteht diese Zeile nicht. Häufige Ursachen: <code>=</code> statt <code>==</code> beim Vergleichen, fehlende Klammer oder fehlendes Anführungszeichen.";
+  else hilfe = "Lies die Meldung genau und vergleiche deine Zeile mit dem Beispiel im Handbuch.";
+  let zeileHtml = "";
+  if (nr) {
+    const inhalt = (letzterCode.split("\n")[nr - 1] || "").trim();
+    zeileHtml = `<div class="zeile">➜ <b>Zeile ${nr}</b>${inhalt ? ": <code>" + esc(inhalt) + "</code>" : ""}</div>`;
+  }
+  return `<div>${hilfe}</div>${zeileHtml}<div class="zeile">Original: <code>${esc(fehler.slice(0, 160))}</code></div>`;
+}
+window.addEventListener("message", (e) => {
+  if (e.origin !== WTP || !aktuell) return;
+  const d = e.data || {};
+  if (d.type === "code_run" && typeof d.data === "string") { letzterCode = d.data; fehlerPuffer = ""; doktorAus(); return; }
+  if (d.type === "output" || d.type === "error" || d.type === "full_output") {
+    const t = typeof d.data === "string" ? d.data : JSON.stringify(d.data || "");
+    if (d.type !== "full_output") fehlerPuffer += t + "\n"; else fehlerPuffer = t;
+    if (!/Error|FEHLER|WindowNotInitialized/.test(fehlerPuffer)) return;
+    clearTimeout(doktorTimer);
+    doktorTimer = setTimeout(() => {
+      const h = erklaereFehler(fehlerPuffer);
+      if (h) { $("doktorText").innerHTML = h; $("doktor").classList.add("an"); }
+    }, 400);
   }
 });
 
