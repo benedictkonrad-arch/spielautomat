@@ -178,6 +178,17 @@
   #jubel .t1 { font-family: var(--pixel); color: var(--green); font-size: 20px; line-height: 1.6; }
   #jubel .t2 { font-family: var(--pixel); color: var(--neon); font-size: 12px; margin: 16px 0 22px; line-height: 1.8; }
 
+
+  #lehrer { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; z-index: 60; background: rgba(5,4,15,.85); }
+  #lehrer.an { display: flex; }
+  #lehrer .karte { width: min(760px, 94vw); max-height: 88vh; overflow: auto; background: #0e0a2a; border: 4px solid var(--cyan); border-radius: 14px; padding: 22px 24px; box-shadow: 0 0 40px rgba(39,225,255,.35); }
+  #lehrer h2 { font-family: var(--pixel); font-size: 14px; color: var(--cyan); margin: 0 0 6px; }
+  #lehrer h3 { font-family: var(--pixel); font-size: 11px; color: var(--neon); margin: 20px 0 8px; }
+  #lehrer table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  #lehrer td { padding: 6px 8px; border-bottom: 1px solid #221b52; }
+  #lehrer td.code { font-family: var(--pixel); font-size: 10px; color: var(--green); }
+  #lehrer .reihe { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+  #lehrer .klein { color: var(--muted); font-size: 13px; }
   @media (max-width: 900px) {
     #werkbank.an { flex-direction: column; height: auto; min-height: 100vh; }
     .handbuch { flex-basis: auto; max-height: 40vh; }
@@ -253,6 +264,8 @@
   <div class="t2" id="jubelText"></div>
   <button class="btn pink" id="jubelWeiter">WEITER</button> <button class="btn" id="jubelOk">SCHLIESSEN</button>
 </div></div>
+
+<div id="lehrer"><div class="karte" id="lehrerKarte"></div></div>
 
 <script src="module.js"></script>
 <script>
@@ -537,6 +550,68 @@ $("btnLaden").onclick = () => {
   repariert.sort((a,b)=>a-b); speichereStand(); zeichneRaster();
   alert("Spielstand geladen: " + repariert.length + " Module repariert.");
 };
+
+// =================== LEHRKRAFT (Strg + Alt + L) ===================
+const LK = {"1": [[53, 53, 39, 54, 56, 36, 39], [35, 49, 42, 40, 45, 47], [52, 53, 32, 54, 56, 36, 39], [49, 53, 62, 32, 43, 52, 59, 51], [61, 53, 60, 54, 56, 32, 39, 32]], "2": [[39, 49, 58, 49, 45, 53, 32, 38], [33, 53, 42, 45, 56, 50], [33, 57, 42, 45, 56, 52, 59, 51], [62, 49, 60, 32, 62], [57, 63, 48, 54, 56, 40, 54, 63]], "3": [[41, 37, 47, 36, 32, 45], [56, 63, 37, 41, 37, 50, 60, 59, 33], [35, 37, 39, 46, 56, 36], [52, 53, 58, 53, 41, 47, 38, 32], [62, 49, 36, 53, 42, 44, 58, 48, 58, 62]]};
+function lkWort(z){ let w = ""; const k = "spielautomat"; for (let i = 0; i < z.length; i++) w += String.fromCharCode(z[i] ^ k.charCodeAt(i % k.length)); return w; }
+function oeffneLehrer(){
+  let h = `<h2>LEHRKRAFT</h2><p class="klein">Schrittcodes, Springen und Freischalten. Schließen mit Esc oder erneut Strg + Alt + L.</p>`;
+  MODULE.filter(m => m.offen && m.schritte).forEach(m => {
+    h += `<h3>MODUL ${m.nr}: ${m.name} <span class="klein">(${m.kapitel})</span></h3><table>`;
+    m.schritte.forEach((st, i) => {
+      const fertig = i + 1 <= geschafft(m) ? "✔ " : "";
+      h += `<tr><td>${fertig}Schritt ${i + 1}: ${st.titel}</td><td class="code">${LK[m.nr] ? lkWort(LK[m.nr][i]) : ""}</td>
+        <td style="text-align:right"><button class="btn" data-sprung="${m.nr}:${i + 1}">SPRINGEN</button></td></tr>`;
+    });
+    h += `</table>`;
+  });
+  h += `<div class="reihe">
+      <button class="btn pink" id="lkAlles">ALLE OFFENEN MODULE FREISCHALTEN</button>
+      <button class="btn" id="lkReset">FORTSCHRITT IN DIESEM BROWSER LÖSCHEN</button>
+      <button class="btn" id="lkZu">SCHLIESSEN</button></div>
+    <p class="klein">„Springen“ schaltet alles davor frei und lädt den Startcode des Schritts. „Freischalten“ markiert alle Schritte als geschafft, ohne Code zu ändern.</p>`;
+  $("lehrerKarte").innerHTML = h;
+  $("lehrer").classList.add("an");
+  $("lehrerKarte").querySelectorAll("[data-sprung]").forEach(b => b.onclick = () => {
+    const [nr, s] = b.dataset.sprung.split(":").map(Number);
+    springe(nr, s);
+  });
+  $("lkAlles").onclick = () => {
+    MODULE.filter(m => m.offen && m.schritte).forEach(m => {
+      setzeGeschafft(m, m.schritte.length);
+      if (!repariert.includes(m.nr)) repariert.push(m.nr);
+    });
+    repariert.sort((a,b)=>a-b); speichereStand();
+    schliesseLehrer(); if (aktuell) zeichneHandbuch(); zeichneRaster();
+  };
+  $("lkReset").onclick = () => {
+    if (!confirm("Gesamten Fortschritt und gespeicherten Code in diesem Browser löschen?")) return;
+    try { Object.keys(localStorage).filter(k => k.startsWith("sa_") || k === SPEICHER).forEach(k => localStorage.removeItem(k)); } catch(e){}
+    repariert.length = 0; schliesseLehrer(); location.hash = ""; location.reload();
+  };
+  $("lkZu").onclick = schliesseLehrer;
+}
+function schliesseLehrer(){ $("lehrer").classList.remove("an"); }
+function springe(nr, s){
+  // alle Module davor als repariert, im Modul alle Schritte davor als geschafft
+  MODULE.forEach(m => {
+    if (!m.schritte) return;
+    if (m.nr < nr) { setzeGeschafft(m, m.schritte.length); if (!repariert.includes(m.nr)) repariert.push(m.nr); }
+  });
+  const m = MODULE.find(x => x.nr === nr);
+  setzeGeschafft(m, s - 1);
+  repariert.sort((a,b)=>a-b); speichereStand();
+  schliesseLehrer();
+  if (aktuell === m) { ansicht = s; ladeSchritt(s, true); }
+  else { location.hash = "modul" + nr; setTimeout(() => { if (aktuell === m && ansicht !== s) { ansicht = s; ladeSchritt(s, true); } }, 300); }
+}
+document.addEventListener("keydown", e => {
+  if (e.ctrlKey && e.altKey && (e.code === "KeyL" || e.key === "l" || e.key === "L")) {
+    e.preventDefault();
+    if ($("lehrer").classList.contains("an")) schliesseLehrer(); else oeffneLehrer();
+  }
+  if (e.key === "Escape") schliesseLehrer();
+});
 
 // ---------- Navigation ----------
 function route(){
