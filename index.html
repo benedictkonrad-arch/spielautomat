@@ -93,19 +93,37 @@
   .hb-kopf { display: flex; align-items: center; gap: 8px; padding: 10px; border-bottom: 2px solid #2a2260; }
   .hb-titel { font-family: var(--pixel); font-size: 10px; color: var(--pink); flex: 1; }
   .hb-toggle { width: 26px; height: 26px; border-radius: 6px; border: 2px solid var(--grey); background: none; color: var(--text); cursor: pointer; flex: 0 0 auto; padding: 0; }
-  .tabs { display: flex; border-bottom: 2px solid #2a2260; }
+  .tabs { display: flex; gap: 6px; padding: 10px; border-bottom: 2px solid #2a2260; flex-wrap: wrap; }
   .tabs button {
-    flex: 1; padding: 10px 4px; background: none; border: 0; color: var(--muted); cursor: pointer;
-    font-family: var(--pixel); font-size: 8px; border-bottom: 3px solid transparent;
+    flex: 1 1 0; min-width: 34px; padding: 8px 0; border-radius: 6px; cursor: pointer;
+    font-family: var(--pixel); font-size: 10px; background: #0a0720; color: var(--muted); border: 2px solid #3a3270;
   }
-  .tabs button.an { color: var(--neon); border-bottom-color: var(--neon); }
+  .tabs button.fertig { border-color: var(--green); color: var(--green); }
+  .tabs button.an { background: var(--neon); color: #1a1240; border-color: var(--neon); }
+  .tabs button.gesperrt { opacity: .35; cursor: not-allowed; }
+  .tabs button.bonus { flex: 1.6 1 0; font-size: 8px; }
   .hb-inhalt { overflow: auto; padding: 14px 16px 20px; font-size: 14px; flex: 1; }
   .hb-inhalt p { margin: 0 0 10px; }
-  .hb-inhalt ol, .hb-inhalt ul { padding-left: 20px; margin: 0; }
+  .hb-inhalt ol, .hb-inhalt ul { padding-left: 20px; margin: 0 0 6px; }
   .hb-inhalt li { margin-bottom: 8px; }
-  .ref { display: flex; flex-direction: column; gap: 10px; }
-  .ref div code { display: inline-block; margin-bottom: 3px; white-space: pre-wrap; word-break: break-word; }
-  .ref div span { display: block; color: var(--muted); font-size: 13px; }
+  .hb-inhalt pre {
+    background: #0a0720; border: 1px solid #2a2260; border-radius: 6px; padding: 9px 10px; margin: 0 0 12px;
+    font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: #ffe680; overflow-x: auto; white-space: pre;
+  }
+  .schritt-kopf { font-family: var(--pixel); font-size: 11px; color: var(--neon); line-height: 1.6; margin-bottom: 10px; }
+  .schritt-kopf small { display: block; color: var(--muted); font-size: 8px; margin-bottom: 4px; }
+  .box { border-radius: 8px; padding: 10px 12px 4px; margin-bottom: 12px; }
+  .box h4 { margin: 0 0 8px; font-family: var(--pixel); font-size: 9px; }
+  .box.neu { background: rgba(39,225,255,.07); border: 1px solid rgba(39,225,255,.35); }
+  .box.neu h4 { color: var(--cyan); }
+  .box.auf { background: rgba(255,62,165,.08); border: 1px solid rgba(255,62,165,.45); }
+  .box.auf h4 { color: var(--pink); }
+  details.tipp { background: #120e30; border: 1px solid #2a2260; border-radius: 8px; padding: 8px 12px; margin-bottom: 8px; }
+  details.tipp summary { cursor: pointer; font-family: var(--pixel); font-size: 9px; color: var(--neon); }
+  details.tipp div { margin-top: 8px; }
+  .storyline { color: var(--muted); font-size: 13px; font-style: italic; margin-bottom: 12px; }
+  .ladeknopf { width: 100%; margin: 4px 0 12px; }
+  .geschafft { color: var(--green); font-family: var(--pixel); font-size: 9px; margin-bottom: 10px; line-height: 1.6; }
 
   .cabinet {
     flex: 1; min-width: 0; display: flex; flex-direction: column;
@@ -206,11 +224,7 @@
       <div class="hb-titel">HANDBUCH</div>
       <button class="btn" id="btnZurueck" title="Zur Modulübersicht">◄ ÜBERSICHT</button>
     </div>
-    <div class="tabs">
-      <button data-tab="auftrag" class="an">AUFTRAG</button>
-      <button data-tab="anleitung">ANLEITUNG</button>
-      <button data-tab="bonus">BONUS</button>
-    </div>
+    <div class="tabs" id="schrittleiste"></div>
     <div class="hb-inhalt" id="hbInhalt"></div>
   </aside>
 
@@ -229,15 +243,15 @@
         <button class="btn pink" id="btnPruef">EINWERFEN</button>
       </div>
       <div class="msg" id="msg"></div>
-      <button class="btn" id="btnReset" title="Kaputtes Startprogramm neu laden">↺ ZURÜCKSETZEN</button>
+      <button class="btn" id="btnReset" title="Startprogramm dieses Schritts neu laden">↺ SCHRITT NEU LADEN</button>
     </div>
   </section>
 </div>
 
 <div id="jubel"><div class="box">
-  <div class="t1">✔ MODUL REPARIERT!</div>
+  <div class="t1" id="jubelTitel">✔ MODUL REPARIERT!</div>
   <div class="t2" id="jubelText"></div>
-  <button class="btn" id="jubelOk">WEITER</button>
+  <button class="btn pink" id="jubelWeiter">WEITER</button> <button class="btn" id="jubelOk">SCHLIESSEN</button>
 </div></div>
 
 <script src="module.js"></script>
@@ -267,8 +281,16 @@ function lsDel(k){ try { localStorage.removeItem(k); } catch(e){} }
 let repariert = []; try { repariert = JSON.parse(lsGet(SPEICHER, "[]")) || []; } catch(e){}
 function speichereStand(){ lsSet(SPEICHER, JSON.stringify(repariert)); }
 
-let aktuell = null;
+
+// Schritt-Fortschritt: Anzahl geschaffter Schritte pro Modul
+function geschafft(m){ return Number(lsGet("sa_schritte_" + m.nr, repariert.includes(m.nr) ? m.schritte.length : 0)); }
+function setzeGeschafft(m, n){ if (n > geschafft(m)) lsSet("sa_schritte_" + m.nr, String(n)); }
+
+let aktuell = null;        // Modul in der Werkbank
+let ansicht = 1;           // angezeigter Schritt (Zahl) oder "bonus"
+let imEditor = null;       // {m, s}: welcher Schritt gerade im Editor geladen ist
 let pythonBereit = false;
+let jubelWeiter = null;
 
 function istOffen(m){ return m.offen && (m.nr === 1 || repariert.includes(m.nr - 1)); }
 
@@ -281,7 +303,7 @@ function zeichneRaster(){
     if (repariert.includes(m.nr)) { k = "ok"; s = "REPARIERT"; }
     else if (!m.offen) { k = "zu"; s = "ERSATZTEIL FEHLT"; }
     else if (!istOffen(m)) { k = "warte"; s = "GESPERRT"; }
-    else { k = "defekt"; s = "DEFEKT"; }
+    else { k = "defekt"; s = m.schritte && geschafft(m) > 0 ? "SCHRITT " + Math.min(geschafft(m) + 1, m.schritte.length) + "/" + m.schritte.length : "DEFEKT"; }
     d.className = "mod " + k;
     d.innerHTML = `<span class="st">${s}</span><div class="nr">MODUL ${m.nr}</div><div class="nm">${m.name}</div><div class="kap">${m.kapitel}</div>`;
     d.onclick = () => {
@@ -296,76 +318,128 @@ function zeichneRaster(){
   $("fortschrittText").textContent = `SYSTEMSTATUS: ${p} %  (${repariert.length}/${MODULE.length} MODULE)`;
 }
 function zeigeHinweis(t){ $("hinweis").textContent = t; }
+function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
 
-// =================== WERKBANK ===================
-let tab = "auftrag";
+// =================== HANDBUCH ===================
+function schrittFrei(m, s){ return s <= geschafft(m) + 1; }
+
+function zeichneLeiste(){
+  const m = aktuell; const g = geschafft(m);
+  let h = "";
+  m.schritte.forEach((st, i) => {
+    const s = i + 1;
+    const k = [s === ansicht ? "an" : "", s <= g ? "fertig" : "", !schrittFrei(m, s) ? "gesperrt" : ""].join(" ");
+    h += `<button class="${k}" data-s="${s}" title="Schritt ${s}: ${st.titel}">${s <= g && s !== ansicht ? "✔" : s}</button>`;
+  });
+  h += `<button class="bonus ${ansicht === "bonus" ? "an" : ""}" data-s="bonus" title="Bonus-Level">BONUS</button>`;
+  $("schrittleiste").innerHTML = h;
+  $("schrittleiste").querySelectorAll("button").forEach(b => b.onclick = () => {
+    const s = b.dataset.s === "bonus" ? "bonus" : Number(b.dataset.s);
+    if (s !== "bonus" && !schrittFrei(m, s)) return;
+    zeigeSchritt(s);
+  });
+}
+
 function zeichneHandbuch(){
   const m = aktuell; if (!m) return;
-  document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("an", b.dataset.tab === tab));
+  zeichneLeiste();
   let h = "";
-  if (tab === "auftrag") h = `<p>${m.story}</p><ol>${m.auftrag.map(a => `<li>${a}</li>`).join("")}</ol>`;
-  if (tab === "anleitung") h = `<div class="ref">${m.anleitung.map(r => `<div><code>${esc(r[0])}</code><span>${r[1]}</span></div>`).join("")}</div>`;
-  if (tab === "bonus") h = `<p>Fertig? Dann ab ins Bonus-Level:</p><ul>${m.bonus.map(a => `<li>${a}</li>`).join("")}</ul>`;
+  if (ansicht === "bonus") {
+    h = `<div class="schritt-kopf"><small>MODUL ${m.nr}</small>BONUS-LEVEL</div>
+      <p>Für alle, die fertig sind. Arbeite im Programm des letzten Schritts weiter.</p>
+      <div class="box auf"><h4>IDEEN</h4><ul>${m.bonus.map(a => `<li>${a}</li>`).join("")}</ul></div>`;
+  } else {
+    const st = m.schritte[ansicht - 1];
+    const fertig = ansicht <= geschafft(m);
+    h = `<div class="schritt-kopf"><small>MODUL ${m.nr} · SCHRITT ${ansicht} VON ${m.schritte.length}</small>${st.titel.toUpperCase()}</div>`;
+    if (ansicht === 1) h += `<div class="storyline">${m.story}</div>`;
+    if (fertig) h += `<div class="geschafft">✔ DIESEN SCHRITT HAST DU GESCHAFFT</div>`;
+    h += `<div class="box neu"><h4>► NEU GELERNT</h4>${st.neu}</div>`;
+    h += `<div class="box auf"><h4>► DEINE AUFGABE</h4><ol>${st.aufgabe.map(a => `<li>${a}</li>`).join("")}</ol></div>`;
+    st.tipps.forEach((t, i) => { h += `<details class="tipp"><summary>TIPP ${i + 1}</summary><div>${t}</div></details>`; });
+    if (!imEditor || imEditor.m !== m.nr || imEditor.s !== ansicht) {
+      h += `<button class="btn ladeknopf" id="btnLadeSchritt">▶ SCHRITT ${ansicht} IN DEN AUTOMATEN LADEN</button>`;
+    }
+  }
   $("hbInhalt").innerHTML = h;
   $("hbInhalt").scrollTop = 0;
+  const lk = $("btnLadeSchritt"); if (lk) lk.onclick = () => ladeSchritt(ansicht);
 }
-document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => { tab = b.dataset.tab; zeichneHandbuch(); });
+
+function zeigeSchritt(s){
+  ansicht = s;
+  zeichneHandbuch();
+  // Neuer Schritt, der noch nicht im Editor ist: automatisch laden, wenn er der naechste offene ist
+  if (s !== "bonus" && (!imEditor || imEditor.s !== s) && s === Math.min(geschafft(aktuell) + 1, aktuell.schritte.length) && !lsGet(codeKey(aktuell.nr, s), null)) ladeSchritt(s);
+}
+
 $("hbToggle").onclick = () => {
   const hb = $("handbuch"); hb.classList.toggle("zu");
   $("hbToggle").textContent = hb.classList.contains("zu") ? "►" : "◄";
 };
 $("btnZurueck").onclick = () => { location.hash = ""; };
 
-function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
-
-async function holeStartcode(m){
-  const r = await fetch("module/" + m.code + "?t=" + Date.now(), { cache: "no-store" });
+// =================== EDITOR ===================
+function codeKey(m, s){ return "sa_code_" + m + "_" + s; }
+async function holeStartcode(m, s){
+  const r = await fetch("module/" + m.schritte[s - 1].datei + "?t=" + Date.now(), { cache: "no-store" });
   if (!r.ok) throw new Error("HTTP " + r.status);
   return await r.text();
 }
 function wtpLink(code){ return WTP + "/#?lang=de&fs=" + lzc(JSON.stringify({ files: { "main.py": code }, dirs: [] })); }
+function bildschirm(html){ const s = $("screenMsg"); if (html) { s.innerHTML = html; s.classList.add("an"); } else s.classList.remove("an"); }
 
-async function oeffneWerkbank(m){
-  aktuell = m; tab = "auftrag"; pythonBereit = false;
+async function ladeSchritt(s, frisch){
+  const m = aktuell; if (!m) return;
+  if (imEditor) sichereCode();
+  let code;
+  try { code = (!frisch && lsGet(codeKey(m.nr, s), null)) || await holeStartcode(m, s); }
+  catch (e) { bildschirm(`<div class='big'>FEHLER BEIM LADEN</div><div>${e.message}. Bitte Seite neu laden.</div>`); return; }
+  imEditor = { m: m.nr, s: s };
+  $("codeIn").value = ""; $("msg").textContent = ""; $("msg").className = "msg";
+  if (!window.crossOriginIsolated) { zeigeFallback(code); zeichneHandbuch(); return; }
+  if (pythonBereit && $("wtp").src.startsWith(WTP)) {
+    $("wtp").contentWindow.postMessage({ type: "stop_execution" }, WTP);
+    $("wtp").contentWindow.postMessage({ type: "files", data: [{ name: "main.py", data: code }] }, WTP);
+  } else {
+    pythonBereit = false;
+    bildschirm("<div class='big'>AUTOMAT FÄHRT HOCH …</div>");
+    $("wtp").src = wtpLink(code);
+    clearTimeout(window._ladeTimer);
+    window._ladeTimer = setTimeout(() => { if (!pythonBereit && aktuell === m) zeigeFallback(code); }, 30000);
+  }
+  zeichneHandbuch();
+}
+
+function zeigeFallback(code){
+  bildschirm(`<div class='big'>BILDSCHIRM STREIKT</div>
+    <div>Dieser Browser kann den Editor nicht direkt im Automaten anzeigen.</div>
+    <button class="btn" id="btnTab">► EDITOR IN NEUEM TAB ÖFFNEN</button>
+    <div style="font-size:13px">Den Schrittcode bzw. das Codewort tippst du dann unten von Hand ein.</div>`);
+  $("btnTab").onclick = () => { const t = window.open(wtpLink(code), "_blank"); if (!t) location.href = wtpLink(code); };
+}
+
+function oeffneWerkbank(m){
+  aktuell = m; imEditor = null; pythonBereit = false;
   $("start").style.display = "none";
   $("werkbank").classList.add("an");
   $("cabTitel").textContent = `MODUL ${m.nr} · ${m.name}`;
   setzeLampen();
-  $("codeIn").value = ""; $("msg").textContent = ""; $("msg").className = "msg";
-  zeichneHandbuch();
   window.scrollTo(0, 0);
-  if (!window.crossOriginIsolated) { zeigeFallback(m); return; }
-  bildschirm("<div class='big'>AUTOMAT FÄHRT HOCH …</div>");
-  try {
-    const code = lsGet("sa_code_" + m.nr, null) || await holeStartcode(m);
-    $("wtp").src = wtpLink(code);
-  } catch (e) {
-    bildschirm(`<div class='big'>FEHLER BEIM LADEN</div><div>${e.message}. Bitte Seite neu laden.</div>`);
-  }
-  clearTimeout(window._ladeTimer);
-  window._ladeTimer = setTimeout(() => { if (!pythonBereit && aktuell === m) zeigeFallback(m); }, 30000);
-}
-function bildschirm(html){ const s = $("screenMsg"); if (html) { s.innerHTML = html; s.classList.add("an"); } else s.classList.remove("an"); }
-function zeigeFallback(m){
-  bildschirm(`<div class='big'>BILDSCHIRM STREIKT</div>
-    <div>Dieser Browser kann den Editor nicht direkt im Automaten anzeigen.</div>
-    <button class="btn" id="btnTab">► EDITOR IN NEUEM TAB ÖFFNEN</button>
-    <div style="font-size:13px">Das Codewort tippst du dann unten von Hand ein.</div>`);
-  $("btnTab").onclick = async () => {
-    const t = window.open("", "_blank");
-    const code = lsGet("sa_code_" + m.nr, null) || await holeStartcode(m);
-    if (t) t.location.href = wtpLink(code); else location.href = wtpLink(code);
-  };
+  const s = Math.min(geschafft(m) + 1, m.schritte.length);
+  ansicht = s;
+  zeichneHandbuch();
+  ladeSchritt(s);
 }
 function setzeLampen(){
   const ok = !!(aktuell && repariert.includes(aktuell.nr));
   $("lampe").classList.toggle("ok", ok); $("lampe2").classList.toggle("ok", ok);
 }
 function schliesseWerkbank(){
-  if (aktuell) sichereCode();
+  if (imEditor) sichereCode();
   aktuell = null;
   $("werkbank").classList.remove("an");
-  setTimeout(() => { if (!aktuell) $("wtp").src = "about:blank"; }, 400);
+  setTimeout(() => { if (!aktuell) { $("wtp").src = "about:blank"; imEditor = null; pythonBereit = false; } }, 500);
   bildschirm("");
   $("start").style.display = "block";
   zeichneRaster();
@@ -375,56 +449,72 @@ function schliesseWerkbank(){
 function sichereCode(){ try { $("wtp").contentWindow.postMessage({ type: "get_files" }, WTP); } catch(e){} }
 setInterval(() => { if (aktuell && pythonBereit) sichereCode(); }, 8000);
 
-let letztesModul = null;     // Modul, zu dem der Editor gerade gehoert
 window.addEventListener("message", (e) => {
   if (e.origin !== WTP) return;
   const d = e.data || {};
-  const m = aktuell || letztesModul; if (!m) return;
-  if (d.type === "pythonReady") { pythonBereit = true; letztesModul = m; bildschirm(""); }
-  if ((d.type === "code_run" || d.type === "code") && typeof d.data === "string") lsSet("sa_code_" + m.nr, d.data);
+  if (d.type === "pythonReady") { pythonBereit = true; bildschirm(""); }
+  if (!imEditor) return;
+  const key = codeKey(imEditor.m, imEditor.s);
+  if ((d.type === "code_run" || d.type === "code") && typeof d.data === "string") lsSet(key, d.data);
   if (d.type === "files" && d.data && d.data["main.py"]) {
     const f = d.data["main.py"]; const t = typeof f === "string" ? f : f.data;
-    if (typeof t === "string" && t.length) lsSet("sa_code_" + m.nr, t);
+    if (typeof t === "string" && t.length) lsSet(key, t);
   }
-  if (aktuell && (d.type === "output" || d.type === "full_output")) {
+  if (aktuell && aktuell.nr === imEditor.m && (d.type === "output" || d.type === "full_output")) {
     const txt = typeof d.data === "string" ? d.data : JSON.stringify(d.data);
-    const treffer = /CODEWORT:\s*([A-ZÄÖÜ]+)/.exec(txt || "");
-    if (treffer && hashWort(treffer[1]) === aktuell.hash && !repariert.includes(aktuell.nr)) {
-      $("codeIn").value = treffer[1];
-      pruefeCode();
-    }
+    const r = /(?:SCHRITTCODE|CODEWORT):\s*([A-ZÄÖÜ]+)/.exec(txt || "");
+    if (r) pruefeWort(r[1], true);
   }
 });
 
-// ---------- Codewort ----------
-function pruefeCode(){
-  const m = aktuell; const inp = $("codeIn"); const msg = $("msg");
-  const w = inp.value; if (!w.trim() || !m) return;
-  if (hashWort(w) === m.hash) {
+// ---------- Schrittcodes und Codewort ----------
+function pruefeWort(w, automatisch){
+  const m = aktuell; if (!m || !w.trim()) return;
+  const h = hashWort(w);
+  const idx = m.schritte.findIndex(st => st.hash === h);
+  const msg = $("msg");
+  if (idx < 0) {
+    if (automatisch) return;
+    msg.className = "msg bad"; msg.textContent = "✖ FALSCH";
+    const inp = $("codeIn"); inp.classList.remove("shake"); void inp.offsetWidth; inp.classList.add("shake");
+    return;
+  }
+  const s = idx + 1;
+  if (s > geschafft(m) + 1) { msg.className = "msg bad"; msg.textContent = "ERST DIE SCHRITTE DAVOR!"; return; }
+  const schonGehabt = s <= geschafft(m);
+  setzeGeschafft(m, s);
+  msg.className = "msg good"; msg.textContent = "✔ " + w.trim().toUpperCase();
+  if (s === m.schritte.length) {
     const neu = !repariert.includes(m.nr);
     if (neu) { repariert.push(m.nr); repariert.sort((a,b)=>a-b); speichereStand(); }
-    msg.className = "msg good"; msg.textContent = "✔ REPARIERT";
-    setzeLampen();
-    if (neu) {
-      const n = MODULE.find(x => x.nr === m.nr + 1);
-      $("jubelText").innerHTML = `CODEWORT ${w.trim().toUpperCase()} AKZEPTIERT` +
-        (n && n.offen ? `<br><br>► MODUL ${n.nr}: ${n.name} IST JETZT FREI` : `<br><br>Probier dich noch an den BONUS-LEVELN!`);
-      $("jubel").classList.add("an");
-    }
+    setzeLampen(); zeichneHandbuch();
+    if (schonGehabt && !neu) return;
+    const n = MODULE.find(x => x.nr === m.nr + 1);
+    $("jubelTitel").textContent = "✔ MODUL " + m.nr + " REPARIERT!";
+    $("jubelText").innerHTML = `CODEWORT ${w.trim().toUpperCase()} AKZEPTIERT` + (n && n.offen ? `<br><br>► MODUL ${n.nr}: ${n.name} IST JETZT FREI` : "");
+    jubelWeiter = () => { ansicht = "bonus"; zeichneHandbuch(); };
+    $("jubelWeiter").textContent = "ZUM BONUS-LEVEL";
+    $("jubel").classList.add("an");
   } else {
-    msg.className = "msg bad"; msg.textContent = "✖ FALSCH";
-    inp.classList.remove("shake"); void inp.offsetWidth; inp.classList.add("shake");
+    zeichneHandbuch();
+    if (schonGehabt) return;
+    $("jubelTitel").textContent = "✔ SCHRITT " + s + " GESCHAFFT!";
+    $("jubelText").innerHTML = `NÄCHSTER SCHRITT:<br>${s + 1}. ${m.schritte[s].titel.toUpperCase()}`;
+    jubelWeiter = () => { ansicht = s + 1; ladeSchritt(s + 1); };
+    $("jubelWeiter").textContent = "WEITER ZU SCHRITT " + (s + 1);
+    $("jubel").classList.add("an");
   }
 }
-$("btnPruef").onclick = pruefeCode;
-$("codeIn").addEventListener("keydown", e => { if (e.key === "Enter") pruefeCode(); });
+$("btnPruef").onclick = () => pruefeWort($("codeIn").value, false);
+$("codeIn").addEventListener("keydown", e => { if (e.key === "Enter") pruefeWort($("codeIn").value, false); });
 $("jubelOk").onclick = () => $("jubel").classList.remove("an");
+$("jubelWeiter").onclick = () => { $("jubel").classList.remove("an"); if (jubelWeiter) jubelWeiter(); };
 
 $("btnReset").onclick = () => {
-  if (!aktuell) return;
-  if (!confirm("Kaputtes Startprogramm neu laden? Deine Änderungen an diesem Modul gehen verloren.")) return;
-  lsDel("sa_code_" + aktuell.nr);
-  oeffneWerkbank(aktuell);
+  if (!aktuell || !imEditor) return;
+  if (!confirm("Startprogramm von Schritt " + imEditor.s + " neu laden? Deine Änderungen in diesem Schritt gehen verloren.")) return;
+  lsDel(codeKey(imEditor.m, imEditor.s));
+  ladeSchritt(imEditor.s, true);
 };
 
 // ---------- Spielstand-Code (fuer andere Geraete) ----------
@@ -439,11 +529,11 @@ function ladeCode(c){
   if (isNaN(bits) || (bits * 7 + 13) % 36 !== k) return null;
   return MODULE.filter(m => bits & (1 << (m.nr - 1))).map(m => m.nr);
 }
-$("btnStand").onclick = () => alert("Dein Spielstand-Code:\n\n" + standCode() + "\n\nNotiere ihn dir. Auf einem anderen Gerät gibst du ihn mit »Code laden« ein.");
+$("btnStand").onclick = () => alert("Dein Spielstand-Code:\n\n" + standCode() + "\n\nNotiere ihn dir. Auf einem anderen Gerät gibst du ihn mit »Code laden« ein.\n(Er speichert, welche Module repariert sind.)");
 $("btnLaden").onclick = () => {
   const c = prompt("Spielstand-Code eingeben (z. B. SA-1K):"); if (!c) return;
   const l = ladeCode(c); if (!l) return alert("Dieser Code ist ungültig.");
-  l.forEach(n => { if (!repariert.includes(n)) repariert.push(n); });
+  l.forEach(n => { if (!repariert.includes(n)) repariert.push(n); const m = MODULE.find(x => x.nr === n); if (m && m.schritte) setzeGeschafft(m, m.schritte.length); });
   repariert.sort((a,b)=>a-b); speichereStand(); zeichneRaster();
   alert("Spielstand geladen: " + repariert.length + " Module repariert.");
 };
