@@ -530,8 +530,15 @@ function erklaereFehler(txt){
   if (!fehler) return null;
   // Zeilennummer im Schueler-Code
   const grenze = pruefStart(letzterCode);
-  let nr = null; const re = /(?:main\.py|__wtp_runfile__\.py)", line (\d+)/g; let r;
-  while ((r = re.exec(txt))) { const n = Number(r[1]); if (n > 0 && n < grenze) nr = n; }
+  // Traceback-Eintraege: Datei, Zeile, Codezeile darunter. Interne Zeilen (Pruefmodul, waitForGameLoop) ignorieren.
+  let nr = null, nrRunfile = null; const re = /File "([^"]+)", line (\d+)[^\n]*\n\s*([^\n]*)/g; let r;
+  while ((r = re.exec(txt))) {
+    const datei = r[1], n = Number(r[2]), inhalt = r[3] || "";
+    if (!/main\.py/.test(datei) || n <= 0 || n >= grenze) continue;
+    if (/waitForGameLoop|_pruefmodul|isDisposed|delay\(250\)/.test(inhalt)) continue;
+    if (/__wtp_runfile__/.test(datei)) nrRunfile = n; else nr = n;
+  }
+  if (nrRunfile) nr = nrRunfile;
   let m, hilfe;
   if (/missing 1 required positional argument: 'self'/.test(fehler)) hilfe = "Du hast die <b>Klasse</b> statt der <b>Figur</b> benutzt. Klassen beginnen mit Großbuchstaben (<code>Pac</code>), die Figur im Spiel klein (<code>pac</code>). Schreibe z. B. <code>pac.move()</code>.";
   else if (/UnboundLocalError|referenced before assignment|cannot access local variable/.test(fehler)) { m = /'(\w+)'/.exec(fehler); hilfe = `Die Funktion will die Variable <code>${m ? m[1] : "…"}</code> von außerhalb verändern. Schreibe als erste Zeile in die Funktion: <code>global ${m ? m[1] : "name"}</code>.`; }
