@@ -270,7 +270,7 @@
 <div id="lehrer"><div class="karte" id="lehrerKarte"></div></div>
 
 <script src="module.js?v=5"></script>
-<script src="loesungen.js?v=2"></script>
+<script src="loesungen.js?v=3"></script>
 <script>
 // ---------- LZ-String (compressToEncodedURIComponent) fuer WebTigerPython-Links ----------
 function lzc(s){var key="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-$";var bpc=6;
@@ -413,7 +413,11 @@ async function ladeSchritt(s, frisch){
   const m = aktuell; if (!m) return;
   if (imEditor) sichereCode();
   let code;
-  try { code = (!frisch && lsGet(codeKey(m.nr, s), null)) || await holeStartcode(m, s); }
+  try {
+    const gespeichert = !frisch ? lsGet(codeKey(m.nr, s), null) : null;
+    const start = await holeStartcode(m, s);
+    code = gespeichert ? aktualisierePruefmodul(gespeichert, start) : start;
+  }
   catch (e) { bildschirm(`<div class='big'>FEHLER BEIM LADEN</div><div>${e.message}. Bitte Seite neu laden.</div>`); return; }
   imEditor = { m: m.nr, s: s };
   $("codeIn").value = ""; $("msg").textContent = ""; $("msg").className = "msg";
@@ -429,6 +433,16 @@ async function ladeSchritt(s, frisch){
     window._ladeTimer = setTimeout(() => { if (!pythonBereit && aktuell === m) zeigeFallback(code); }, 30000);
   }
   zeichneHandbuch();
+}
+
+// Gespeicherten Schueler-Code behalten, aber das Testgeraet (Pruefmodul) auf den neuesten Stand bringen
+function aktualisierePruefmodul(alt, start){
+  if (alt.includes("_ap.asyncifier")) return alt;
+  const KOPF = "# ######################################################\n#  TESTGERAET";
+  let i = alt.indexOf(KOPF); if (i < 0) i = alt.indexOf("# ========= PRUEFMODUL");
+  const j = start.indexOf(KOPF);
+  if (i < 0 || j < 0) return alt;
+  return alt.slice(0, i).trimEnd() + "\n" + "\n".repeat(30) + start.slice(j);
 }
 
 function zeigeFallback(code){
