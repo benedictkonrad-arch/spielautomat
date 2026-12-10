@@ -35,6 +35,42 @@ show()
 doRun()
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+# ######################################################
+#  TESTGERAET DES AUTOMATEN  (Pruefmodul)
+#  Ab hier bitte NICHTS aendern - du musst es nicht verstehen.
+#  Es prueft dein Programm und meldet sich unten in der Konsole.
+# ######################################################
 # ========= PRUEFMODUL - BITTE NICHT VERAENDERN =========
 _st = {}
 def _figuren(name):
