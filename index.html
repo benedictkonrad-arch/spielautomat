@@ -189,6 +189,8 @@
   #lehrer td.code { font-family: var(--pixel); font-size: 10px; color: var(--green); }
   #lehrer .reihe { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
   #lehrer .klein { color: var(--muted); font-size: 13px; }
+  #lehrer .lkcode { background: #05040f; border: 1px solid #2a2260; border-radius: 6px; padding: 10px; margin: 4px 0 10px; font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: #ffe680; white-space: pre; overflow-x: auto; max-height: 360px; }
+  #lehrer .btn { padding: 7px 8px; font-size: 8px; }
   @media (max-width: 900px) {
     #werkbank.an { flex-direction: column; height: auto; min-height: 100vh; }
     .handbuch { flex-basis: auto; max-height: 40vh; }
@@ -267,7 +269,8 @@
 
 <div id="lehrer"><div class="karte" id="lehrerKarte"></div></div>
 
-<script src="module.js?v=3"></script>
+<script src="module.js?v=4"></script>
+<script src="loesungen.js?v=1"></script>
 <script>
 // ---------- LZ-String (compressToEncodedURIComponent) fuer WebTigerPython-Links ----------
 function lzc(s){var key="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-$";var bpc=6;
@@ -554,6 +557,13 @@ $("btnLaden").onclick = () => {
 // =================== LEHRKRAFT (Strg + Alt + L) ===================
 const LK = {"1": [[53, 53, 39, 54, 56, 36, 39], [35, 49, 42, 40, 45, 47], [52, 53, 32, 54, 56, 36, 39], [49, 53, 62, 32, 43, 52, 59, 51], [61, 53, 60, 54, 56, 32, 39, 32]], "2": [[39, 49, 58, 49, 45, 53, 32, 38], [33, 53, 42, 45, 56, 50], [33, 57, 42, 45, 56, 52, 59, 51], [62, 49, 60, 32, 62], [57, 63, 48, 54, 56, 40, 54, 63]], "3": [[41, 37, 47, 36, 32, 45], [56, 63, 37, 41, 37, 50, 60, 59, 33], [35, 37, 39, 46, 56, 36], [52, 53, 58, 53, 41, 47, 38, 32], [62, 49, 36, 53, 42, 44, 58, 48, 58, 62]]};
 function lkWort(z){ let w = ""; const k = "spielautomat"; for (let i = 0; i < z.length; i++) w += String.fromCharCode(z[i] ^ k.charCodeAt(i % k.length)); return w; }
+function lkText(id){
+  try {
+    const k = "spielautomat-lehrkraft"; const raw = atob(LKD[id]); const b = new Uint8Array(raw.length);
+    for (let i = 0; i < raw.length; i++) b[i] = raw.charCodeAt(i) ^ k.charCodeAt(i % k.length);
+    return new TextDecoder().decode(b);
+  } catch (e) { return null; }
+}
 function oeffneLehrer(){
   let h = `<h2>LEHRKRAFT</h2><p class="klein">Schrittcodes, Springen und Freischalten. Schließen mit Esc oder erneut Strg + Alt + L.</p>`;
   MODULE.filter(m => m.offen && m.schritte).forEach(m => {
@@ -561,7 +571,10 @@ function oeffneLehrer(){
     m.schritte.forEach((st, i) => {
       const fertig = i + 1 <= geschafft(m) ? "✔ " : "";
       h += `<tr><td>${fertig}Schritt ${i + 1}: ${st.titel}</td><td class="code">${LK[m.nr] ? lkWort(LK[m.nr][i]) : ""}</td>
-        <td style="text-align:right"><button class="btn" data-sprung="${m.nr}:${i + 1}">SPRINGEN</button></td></tr>`;
+        <td style="text-align:right;white-space:nowrap"><button class="btn" data-zeige="${m.nr}_${i + 1}">LÖSUNG</button>
+          <button class="btn pink" data-lade="${m.nr}:${i + 1}" title="Springt zum Schritt und lädt die Lösung in den Automaten">LÖSUNG LADEN</button>
+          <button class="btn" data-sprung="${m.nr}:${i + 1}" title="Springt zum Schritt mit dem Startcode">SPRINGEN</button></td></tr>
+        <tr id="lkz_${m.nr}_${i + 1}" style="display:none"><td colspan="3"><pre class="lkcode"></pre></td></tr>`;
     });
     h += `</table>`;
   });
@@ -569,12 +582,23 @@ function oeffneLehrer(){
       <button class="btn pink" id="lkAlles">ALLE OFFENEN MODULE FREISCHALTEN</button>
       <button class="btn" id="lkReset">FORTSCHRITT IN DIESEM BROWSER LÖSCHEN</button>
       <button class="btn" id="lkZu">SCHLIESSEN</button></div>
-    <p class="klein">„Springen“ schaltet alles davor frei und lädt den Startcode des Schritts. „Freischalten“ markiert alle Schritte als geschafft, ohne Code zu ändern.</p>`;
+    <p class="klein">„Lösung laden“ springt zum Schritt und lädt die Musterlösung in den Automaten – dann nur noch ▶ drücken. „Springen“ schaltet alles davor frei und lädt den Startcode des Schritts. „Freischalten“ markiert alle Schritte als geschafft, ohne Code zu ändern.</p>`;
   $("lehrerKarte").innerHTML = h;
   $("lehrer").classList.add("an");
   $("lehrerKarte").querySelectorAll("[data-sprung]").forEach(b => b.onclick = () => {
     const [nr, s] = b.dataset.sprung.split(":").map(Number);
     springe(nr, s);
+  });
+  $("lehrerKarte").querySelectorAll("[data-zeige]").forEach(b => b.onclick = () => {
+    const z = $("lkz_" + b.dataset.zeige); const offen = z.style.display !== "none";
+    if (!offen) { const t = lkText(b.dataset.zeige) || "Lösung nicht gefunden."; z.querySelector("pre").textContent = t.split("# ========= PRUEFMODUL")[0].trimEnd(); }
+    z.style.display = offen ? "none" : "";
+    b.textContent = offen ? "LÖSUNG" : "AUSBLENDEN";
+  });
+  $("lehrerKarte").querySelectorAll("[data-lade]").forEach(b => b.onclick = () => {
+    const [nr, s] = b.dataset.lade.split(":").map(Number);
+    const t = lkText(nr + "_" + s); if (!t) return alert("Lösung nicht gefunden.");
+    springe(nr, s, t);
   });
   $("lkAlles").onclick = () => {
     MODULE.filter(m => m.offen && m.schritte).forEach(m => {
@@ -592,7 +616,7 @@ function oeffneLehrer(){
   $("lkZu").onclick = schliesseLehrer;
 }
 function schliesseLehrer(){ $("lehrer").classList.remove("an"); }
-function springe(nr, s){
+function springe(nr, s, code){
   // alle Module davor als repariert, im Modul alle Schritte davor als geschafft
   MODULE.forEach(m => {
     if (!m.schritte) return;
@@ -601,9 +625,10 @@ function springe(nr, s){
   const m = MODULE.find(x => x.nr === nr);
   setzeGeschafft(m, s - 1);
   repariert.sort((a,b)=>a-b); speichereStand();
+  if (code) lsSet(codeKey(nr, s), code);
   schliesseLehrer();
-  if (aktuell === m) { ansicht = s; ladeSchritt(s, true); }
-  else { location.hash = "modul" + nr; setTimeout(() => { if (aktuell === m && ansicht !== s) { ansicht = s; ladeSchritt(s, true); } }, 300); }
+  if (aktuell === m) { ansicht = s; ladeSchritt(s, !code); }
+  else { location.hash = "modul" + nr; setTimeout(() => { if (aktuell === m && ansicht !== s) { ansicht = s; ladeSchritt(s, !code); } }, 300); }
 }
 document.addEventListener("keydown", e => {
   if ((e.ctrlKey && e.altKey || (e.getModifierState && e.getModifierState("AltGraph"))) && (e.code === "KeyL" || e.key === "l" || e.key === "L" || e.keyCode === 76)) {
