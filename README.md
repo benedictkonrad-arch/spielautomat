@@ -7,4 +7,4 @@ Programmiert wird im Browser mit WebTigerPython.
 - `module.js` – Moduldaten (Texte, Freischaltung)
 - `module/` – Startprogramme der Schritte (gelbe Felder zum Ausfüllen)
 - `alt/` – frühere Version mit dem Editor von WebTigerPython (Rückfall)
-- `lehrer.html` + `server/` – Live-Übersicht für die Lehrkraft (Cloudflare Worker, noch ausgeschaltet)
+- `lehrer.html` + `server/` – Live-Übersicht für die Lehrkraft (Cloudflare Worker)

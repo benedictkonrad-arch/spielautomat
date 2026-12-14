@@ -6,7 +6,7 @@ in Python repariert. Programmiert wird im Browser mit **WebTigerPython** (ETH Z�
 
 - Live: https://benedictkonrad-arch.github.io/spielautomat/ (GitHub Pages, Branch `main`, Root) – Seite mit **gesperrtem Editor**
 - Alte Version (WTP mit eigenem Editor) als Rückfall: https://benedictkonrad-arch.github.io/spielautomat/alt/
-- Lehrerseite der Live-Übersicht: https://benedictkonrad-arch.github.io/spielautomat/lehrer.html (noch aus, siehe unten)
+- Lehrerseite der Live-Übersicht: https://benedictkonrad-arch.github.io/spielautomat/lehrer.html
 - Schwesterprojekte mit gleichem Muster: `serverausfall` (Klasse 8), `fall012` (Klasse 9)
 - Sprache aller Inhalte: **Deutsch**. Zielgruppe: Schüler ohne Skript, die selbstständig lernen.
 
@@ -73,8 +73,8 @@ Codewörter im Klartext niemals committen.** (Eine automatische Sicherheitsprüf
 
 ## Live-Übersicht (wie Serverausfall/Fall 012)
 
-- Server läuft seit 14.12.2026: https://spielautomat.informatik9.workers.dev (D1 `spielautomat`, EU). Noch offen: Lehrerschlüssel
-  (setzt Herr Konrad mit `wrangler secret put LEHRER_SCHLUESSEL`), danach `LIVE_URL` in `live-config.js` eintragen.
+- Server läuft seit 14.12.2026: https://spielautomat.informatik9.workers.dev (D1 `spielautomat`, EU), Lehrerschlüssel gesetzt,
+  `LIVE_URL` in `live-config.js` eingetragen. Lehrerseite: https://benedictkonrad-arch.github.io/spielautomat/lehrer.html
 
 - Schüler: Startseite → **🏫 Klasse** (beim ersten Besuch automatisch): Klassencode + Deckname, oder „Ohne Klasse weiter“.
   Gespeichert in `sa2_live` = `{k, kn, n}` bzw. `{ohne: 1}` (bleibt beim Zurücksetzen des Fortschritts erhalten).
@@ -117,9 +117,7 @@ Codewörter im Klartext niemals committen.** (Eine automatische Sicherheitsprüf
 ## Offene Aufgaben
 
 1. **Alte Version `alt/` entfernen**, sobald die neue Seite im Unterricht läuft (dann auch `module/*.py` und `PRUEF_KOPF` in `build.py`).
-2. **Live-Übersicht einschalten:** Datenbank und Worker sind angelegt. Lehrerschlüssel setzen (macht Herr Konrad),
-   dann Adresse in `live-config.js` eintragen und veröffentlichen.
-3. **Module 4–9:** Figuren animieren, Maus-Events, MouseTouchListener, GUI-Elemente (ohne GGButton!), Pixelkollision, eigenes Spiel.
+2. **Module 4–9:** Figuren animieren, Maus-Events, MouseTouchListener, GUI-Elemente (ohne GGButton!), Pixelkollision, eigenes Spiel.
 
 ## Testen
 
