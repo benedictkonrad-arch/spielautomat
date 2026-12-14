@@ -17,7 +17,7 @@ in Python repariert. Programmiert wird im Browser mit **WebTigerPython** (ETH Z�
 | `module.js` | Moduldaten: pro Modul `schritte[]` mit `titel`, `neu` (HTML: Erklärung + Beispiel), `aufgabe[]`, `tipps[]`, `datei`, `hash`; dazu `story`, `bonus[]`. Module 4–9 sind Platzhalter (`offen: false`) |
 | `module/mX_sY.py` | Startprogramme der Schritte – **generiert** von `build.py`, nicht von Hand ändern |
 | `loesungen.js` | Musterlösungen, XOR-verschleiert (Schlüssel `spielautomat-lehrkraft`) – **generiert** |
-| `neu/index.html` | **Testseite** mit gesperrtem Editor (CodeMirror 6). Nutzt `../module.js`, `../loesungen.js`, `../coi-serviceworker.js` mit |
+| `neu/index.html` | **Testseite** mit gesperrtem Editor (CodeMirror 6). Nutzt `../module.js`, `../loesungen.js` und `../coi-serviceworker.js` der Live-Seite mit |
 | `neu/module/mX_sY.json` | Startcode **ohne** Prüfmodul (`code`), Lage der Lücken (`luecken`: Zeilen von–bis, 1-basiert) und Prüfmodul (`pruef`) – **generiert** |
 | `neu/module/fix.py` | Nur die Reparatur der WTP-Fehleranzeige (für den freien Modus) – **generiert** |
 | `neu/loesungen_luecken.js` | Musterlösungen pro Lücke, XOR-verschleiert wie `loesungen.js` (`const LKL`) – **generiert** |
