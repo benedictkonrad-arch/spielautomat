@@ -131,7 +131,10 @@
   .hb-knopf { font-family: var(--pixel); font-size: 9px; height: 26px; min-width: 28px; padding: 0 6px; border-radius: 6px; border: 2px solid var(--grey); background: none; color: var(--text); cursor: pointer; flex: 0 0 auto; }
   .hb-knopf:hover { border-color: var(--cyan); color: var(--cyan); }
   .hb-knopf:disabled { opacity: .35; cursor: default; }
-  .handbuch.zu .hb-knopf { display: none; }
+  .handbuch.zu .hb-knopf, .handbuch.zu .gross-knopf { display: none; }
+  .gross-knopf { margin: 8px 10px 0; padding: 9px 8px; border-radius: 6px; cursor: pointer; font-family: var(--pixel); font-size: 9px;
+    background: rgba(255,212,0,.12); color: var(--neon); border: 2px solid var(--neon); }
+  .gross-knopf:hover { background: var(--neon); color: #1a1240; }
   #lesen .karte { width: min(1000px, 94vw); max-height: 92vh; border-color: var(--neon); }
   #lesen .hb-inhalt { --hb: 19px; overflow: visible; padding: 0; }
   #lesen .schritt-kopf { font-size: 15px; } #lesen .schritt-kopf small { font-size: 10px; }
@@ -306,6 +309,7 @@
       <button class="btn" id="btnZurueck" title="Zur Modulübersicht">◄ ÜBERSICHT</button>
     </div>
     <div class="tabs" id="schrittleiste"></div>
+    <button class="gross-knopf" id="hbGross" title="Zeigt die Erklärung groß über dem Automaten (Esc schließt)">⤢ ERKLÄRUNG GROSS ANZEIGEN</button>
     <div class="hb-inhalt" id="hbInhalt"></div>
   </aside>
 
@@ -512,6 +516,7 @@ function setzeSchrift(){
 $("hbKleiner").onclick = () => { if (hbStufe > 0) { hbStufe--; setzeSchrift(); } };
 $("hbGroesser").onclick = () => { if (hbStufe < HB_GROESSEN.length - 1) { hbStufe++; setzeSchrift(); } };
 setzeSchrift();
+$("hbGross").onclick = () => $("hbLesen").click();
 $("hbLesen").onclick = () => {
   $("lesenInhalt").innerHTML = $("hbInhalt").innerHTML;
   $("lesen").classList.add("an"); $("lesen").querySelector(".karte").scrollTop = 0;
