@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <title>Spielautomat · Live-Übersicht für Lehrkräfte</title>
-<!-- Aufbau wie die Live-Übersicht von "Serverausfall". Server: ../server/worker.js, Adresse: live-config.js -->
+<!-- Aufbau wie die Live-Übersicht von "Serverausfall". Server: server/worker.js, Adresse: live-config.js -->
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#eceaf2,#141020);--panel:light-dark(#fff,#1e1830);--ink:light-dark(#1d1830,#e9e5f3);--mute:light-dark(#625b77,#a39cb8);
 --line:light-dark(#d9d4e4,#342c4a);--head:light-dark(#2a2040,#0e0a18);--red:#c0262d;--ok:#2f8a4c;--warn:#c27c0e;--bar:light-dark(#e2dcf0,#2a2340)}
@@ -77,7 +77,7 @@ textarea{width:100%;min-height:140px;font-family:ui-monospace,monospace;font-siz
 <header><h1>🕹️ Spielautomat · Live-Übersicht</h1><span class="s" id="zeit"></span><span class="sp"></span>
  <a class="btn" href="./" target="_blank" rel="noopener">Zum Spielautomaten</a><button class="btn" id="abmelden" hidden>Abmelden</button></header>
 <main>
- <div class="card hint" id="aus" hidden>Die Live-Übersicht ist ausgeschaltet: In <code>neu/live-config.js</code> ist noch keine Server-Adresse eingetragen (siehe <code>server/README.md</code>).</div>
+ <div class="card hint" id="aus" hidden>Die Live-Übersicht ist ausgeschaltet: In <code>live-config.js</code> ist noch keine Server-Adresse eingetragen (siehe <code>server/README.md</code>).</div>
 
  <div class="card" id="login" hidden>
   <h2 style="margin-top:0;font-size:17px">Anmelden</h2>
@@ -127,10 +127,10 @@ textarea{width:100%;min-height:140px;font-family:ui-monospace,monospace;font-siz
 </main>
 <div id="gross" title="Klicken zum Schließen"><div class="t" id="gName"></div><div class="code" id="gCode"></div><div class="t">Im Spielautomaten unter <b>🏫 Klasse</b> eingeben, dazu einen <b>Decknamen</b> wählen</div></div>
 <script src="live-config.js?v=1"></script>
-<script src="../module.js?v=6"></script>
+<script src="module.js?v=6"></script>
 <script>
 {
-/* MODS: Module mit Schritten aus ../module.js. Ein Schritt heißt "Modul-Schritt", z. B. "2-3" (ab 1 gezählt).
+/* MODS: Module mit Schritten aus module.js. Ein Schritt heißt "Modul-Schritt", z. B. "2-3" (ab 1 gezählt).
    Die Seite meldet schritt = Anzahl Schritte + 1 für das Bonus-Level und modul = 0 für die Modulübersicht. */
 const MODS=MODULE.filter(m=>m.offen&&m.schritte);
 const NSCH=MODS.reduce((a,m)=>a+m.schritte.length,0);

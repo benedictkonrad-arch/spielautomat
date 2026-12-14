@@ -2,7 +2,7 @@
 
 Ein kleiner Cloudflare Worker mit D1-Datenbank (Daten in der EU), aufgebaut wie bei „Serverausfall“, aber ein
 **eigener** Server mit eigener Datenbank. Er nimmt den Fortschritt aus dem Spielautomaten entgegen und liefert ihn an die
-Lehrerseite `neu/lehrer.html`. Der Spielautomat selbst bleibt auf GitHub Pages.
+Lehrerseite `lehrer.html`. Der Spielautomat selbst bleibt auf GitHub Pages.
 
 - `worker.js` – der Server (Schnittstellen stehen oben in der Datei)
 - `schema.sql` – Tabellen
@@ -22,12 +22,12 @@ wrangler deploy                                       # Adresse: https://spielau
 wrangler secret put LEHRER_SCHLUESSEL                 # eigenen Lehrerschlüssel eintippen (mind. 12 Zeichen)
 ```
 
-Danach die Adresse in `neu/live-config.js` bei `LIVE_URL` eintragen und veröffentlichen.
+Danach die Adresse in `live-config.js` bei `LIVE_URL` eintragen und veröffentlichen.
 Erst ab dann fragt der Spielautomat nach Klassencode und Deckname. Leer = aus (nichts wird gesendet).
 
 ## Benutzen
 
-1. `https://benedictkonrad-arch.github.io/spielautomat/neu/lehrer.html` öffnen (oder in der Lehrkraft-Ansicht,
+1. `https://benedictkonrad-arch.github.io/spielautomat/lehrer.html` öffnen (oder in der Lehrkraft-Ansicht,
    Strg + Alt + L → „Live-Übersicht der Klasse“), mit dem Lehrerschlüssel anmelden.
 2. **Neue Klasse** anlegen. Den Klassencode an die Tafel schreiben oder mit „Code groß zeigen“ projizieren.
 3. Die SuS geben auf der Startseite unter **🏫 Klasse** den Klassencode und einen **Decknamen** ein.
@@ -47,7 +47,7 @@ Decknamen weitermacht, löscht also nichts in der Übersicht (auch ohne Spielsta
 - Lokal testen: `.dev.vars` mit `LEHRER_SCHLUESSEL=...` und `ERLAUBT=http://127.0.0.1:8765` anlegen (wird nie eingecheckt),
   `wrangler d1 execute spielautomat --local --persist-to %USERPROFILE%\Tools\wrangler\state-spa --file schema.sql`, dann
   `wrangler dev --local --port 8787 --persist-to %USERPROFILE%\Tools\wrangler\state-spa`.
-  In `neu/live-config.js` vorübergehend `http://127.0.0.1:8787` eintragen (**nicht committen**). Eine Seite auf localhost
+  In `live-config.js` vorübergehend `http://127.0.0.1:8787` eintragen (**nicht committen**). Eine Seite auf localhost
   spricht nie mit dem echten Server, nur mit einem lokalen.
 - Lehrerschlüssel ändern: `wrangler secret put LEHRER_SCHLUESSEL` erneut ausführen.
 - Alles abschalten: `LIVE_URL` leeren und veröffentlichen, dann `wrangler delete` und `wrangler d1 delete spielautomat`.
