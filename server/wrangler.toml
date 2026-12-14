@@ -1,0 +1,26 @@
+# Cloudflare Worker für die Live-Übersicht des Spielautomaten.
+# Einrichtung: siehe server/README.md
+name = "spielautomat"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+preview_urls = false
+
+# Keine Aufrufprotokolle bei Cloudflare speichern (Datenschutz).
+[observability]
+enabled = false
+
+[vars]
+# Nur diese Seite darf den Server benutzen (Spielautomat und Lehrerseite auf GitHub Pages).
+# Zum lokalen Testen steht ERLAUBT mit den localhost-Adressen zusätzlich in .dev.vars (gilt nur für wrangler dev).
+ERLAUBT = "https://benedictkonrad-arch.github.io"
+# Einträge ohne Lebenszeichen werden nach so vielen Tagen automatisch gelöscht.
+AUFBEWAHRUNG_TAGE = "120"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "spielautomat"
+database_id = "HIER-DIE-ID-AUS-wrangler-d1-create-EINTRAGEN"   # mit --jurisdiction eu anlegen
+
+[triggers]
+crons = ["37 3 * * *"]
