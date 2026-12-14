@@ -225,6 +225,11 @@
   .overlay td.code { font-family: var(--pixel); font-size: 10px; color: var(--green); }
   .overlay .reihe { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
   .overlay .klein { color: var(--muted); font-size: 13px; }
+  .overlay .feld { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 10px 0; }
+  .overlay .feld label { font-family: var(--pixel); font-size: 9px; color: var(--pink); width: 150px; }
+  .overlay .feld input { flex: 1; min-width: 160px; font-family: var(--pixel); font-size: 12px; padding: 9px; background: #0a0720; color: var(--neon); border: 2px solid var(--grey); border-radius: 6px; }
+  .overlay .warn { background: #2a2208; border-left: 3px solid var(--neon); border-radius: 6px; padding: 8px 12px; font-size: 13px; margin: 10px 0; }
+  .overlay details { font-size: 13px; color: var(--muted); margin: 8px 0; } .overlay details summary { cursor: pointer; }
   .overlay .lkcode { background: #05040f; border: 1px solid #2a2260; border-radius: 6px; padding: 10px; margin: 4px 0 10px; font-family: var(--mono); font-size: 12px; color: #ffe680; white-space: pre; overflow: auto; max-height: 360px; }
   #lehrer .btn { padding: 7px 8px; font-size: 8px; }
   #altcode .lkcode { max-height: 60vh; }
@@ -272,6 +277,7 @@
     </div>
     <button class="btn" id="btnStand">SPIELSTAND-CODE</button>
     <button class="btn" id="btnLaden">CODE LADEN</button>
+    <button class="btn" id="btnKlasse" hidden></button>
   </div>
 
   <div class="grid" id="grid"></div>
@@ -335,8 +341,19 @@
   <pre class="lkcode" id="altcodeText"></pre>
   <div class="reihe"><button class="btn" id="altcodeKopie">IN DIE ZWISCHENABLAGE</button><button class="btn pink" id="altcodeZu">SCHLIESSEN</button></div>
 </div></div>
+<div class="overlay" id="klasse"><div class="karte">
+  <h2>🏫 DEINE KLASSE</h2>
+  <p class="klein">Deine Lehrkraft sieht in einer Übersicht, wie weit du beim Reparieren bist, auch wenn du zu Hause arbeitest. Dafür brauchst du den <b>Klassencode</b> von deiner Lehrkraft und einen <b>Decknamen</b>.</p>
+  <div class="feld"><label for="klCode">KLASSENCODE</label><input id="klCode" maxlength="12" autocomplete="off" spellcheck="false" placeholder="z. B. K7Q-2MX"></div>
+  <div class="feld"><label for="klName">DECKNAME</label><input id="klName" maxlength="20" autocomplete="off" spellcheck="false" placeholder="z. B. Falke 27"><button class="btn" id="klWuerfel" type="button">🎲 WÜRFELN</button></div>
+  <div class="warn">Bitte <b>nicht</b> deinen echten Vor- oder Nachnamen, kein Geburtsdatum und nicht den Namen, den du bei Instagram, TikTok oder in Spielen benutzt. Nimm den Decknamen von deiner Lehrkraft oder würfle einen. <b>Merk ihn dir:</b> Du brauchst ihn auch an einem anderen Gerät.</div>
+  <details><summary>Was wird übertragen?</summary>Nur Klassencode, Deckname, in welchem Modul und Schritt du bist, welche Schritte du geschafft hast und wann du zuletzt gearbeitet hast. Dein Programmcode und deine Fehlermeldungen bleiben auf deinem Gerät.</details>
+  <div class="msg" id="klMsg" role="status"></div>
+  <div class="reihe"><button class="btn" id="klOhne">OHNE KLASSE WEITER</button><button class="btn pink" id="klOk">LOS GEHT’S ►</button></div>
+</div></div>
 <div class="testband">TESTSEITE</div>
 
+<script src="live-config.js?v=1"></script>
 <script src="../module.js?v=6"></script>
 <script src="../loesungen.js?v=3"></script>
 <script src="loesungen_luecken.js?v=1"></script>
@@ -372,7 +389,7 @@ function speichereStand(){ lsSet(SPEICHER, JSON.stringify(repariert)); }
 
 // Schritt-Fortschritt: Anzahl geschaffter Schritte pro Modul
 function geschafft(m){ return Number(lsGet("sa_schritte_" + m.nr, repariert.includes(m.nr) ? m.schritte.length : 0)); }
-function setzeGeschafft(m, n){ if (n > geschafft(m)) lsSet("sa_schritte_" + m.nr, String(n)); }
+function setzeGeschafft(m, n){ if (n > geschafft(m)) { lsSet("sa_schritte_" + m.nr, String(n)); liveSoon(); } }
 
 let aktuell = null;        // Modul in der Werkbank
 let ansicht = 1;           // angezeigter Schritt (Zahl) oder "bonus"
@@ -642,6 +659,7 @@ async function ladeSchritt(s, frisch){
   $("codeIn").value = ""; zeigeMeldung("");
   $("btnReset").title = s === "bonus" ? "Dein Programm aus dem letzten Schritt wieder laden" : "Startprogramm dieses Schritts neu laden";
   aktualisiereAltKnopf();
+  liveSoon();
 }
 
 // ---------- Alter Code (von der Live-Seite), nur lesen ----------
@@ -755,6 +773,7 @@ function schliesseWerkbank(){
   bildschirm("");
   $("start").style.display = "block";
   zeichneRaster();
+  liveSoon();
 }
 window.addEventListener("beforeunload", () => { if (imEditor) sichereCode(); });
 
@@ -980,6 +999,7 @@ function oeffneLehrer(){
   h += `<div class="reihe">
       <button class="btn pink" id="lkAlles">ALLE OFFENEN MODULE FREISCHALTEN</button>
       <button class="btn" id="lkReset">FORTSCHRITT IN DIESEM BROWSER LÖSCHEN</button>
+      <a class="btn" href="lehrer.html" target="_blank" rel="noopener" style="text-decoration:none">LIVE-ÜBERSICHT DER KLASSE</a>
       <button class="btn" id="lkZu">SCHLIESSEN</button></div>
     <p class="klein">„Lösung laden“ springt zum Schritt und schreibt die Musterlösung in die gelben Felder – dann nur noch ▶ START drücken. „Springen“ schaltet alles davor frei und lädt den Startcode des Schritts. „Freischalten“ markiert alle Schritte als geschafft, ohne Code zu ändern.</p>`;
   $("lehrerKarte").innerHTML = h;
@@ -1010,7 +1030,7 @@ function oeffneLehrer(){
   $("lkReset").onclick = () => {
     if (!confirm("Gesamten Fortschritt und gespeicherten Code in diesem Browser löschen?")) return;
     imEditor = null;
-    try { Object.keys(localStorage).filter(k => k.startsWith("sa_") || k.startsWith("sa2_") || k === SPEICHER).forEach(k => localStorage.removeItem(k)); } catch(e){}
+    try { Object.keys(localStorage).filter(k => k.startsWith("sa_") || (k.startsWith("sa2_") && k !== "sa2_live") || k === SPEICHER).forEach(k => localStorage.removeItem(k)); } catch(e){}
     repariert.length = 0; schliesseLehrer(); location.hash = ""; location.reload();
   };
   $("lkZu").onclick = schliesseLehrer;
@@ -1036,7 +1056,7 @@ document.addEventListener("keydown", e => {
     e.preventDefault();
     if ($("lehrer").classList.contains("an")) schliesseLehrer(); else oeffneLehrer();
   }
-  if (e.key === "Escape") { schliesseLehrer(); $("altcode").classList.remove("an"); }
+  if (e.key === "Escape") { schliesseLehrer(); $("altcode").classList.remove("an"); $("klasse").classList.remove("an"); }
 }, true);
 // Zweiter Weg: 5-mal schnell auf den Titel "DER SPIELAUTOMAT" klicken, oder Adresse mit #lehrer
 let lkKlicks = 0, lkZeit = 0;
@@ -1048,6 +1068,100 @@ document.querySelector(".marquee h1").addEventListener("click", titelKlick);
 $("cabTitel").addEventListener("click", titelKlick);
 if (location.hash === "#lehrer") { history.replaceState(null, "", location.pathname); setTimeout(oeffneLehrer, 300); }
 
+// =================== LIVE-UEBERSICHT (Klassencode + Deckname, Server: ../server/worker.js) ===================
+// Nur aktiv, wenn in live-config.js LIVE_URL steht und die Seite ueber http(s) laeuft.
+// Eine lokale Kopie (localhost) spricht nie mit dem echten Server, nur mit einem lokalen (wrangler dev).
+// Gesendet wird nur liveSnap(): Klasse, Deckname, Modul, Schritt, Name des Schritts, geschaffte Schritte.
+// NIE Programmcode oder Fehlermeldungen. Gespeichert in sa2_live = {k, kn (Klassenname), n (Deckname)} oder {ohne: 1}.
+const LOKAL = h => /^(localhost|127\.0\.0\.1|\[::1\])$/.test(h);
+const LIVE = typeof LIVE_URL === "string" && /^https?:\/\//.test(LIVE_URL) && /^https?:$/.test(location.protocol)
+  && (!LOKAL(location.hostname) || LOKAL(new URL(LIVE_URL).hostname)) ? LIVE_URL.replace(/\/+$/, "") : "";
+const klKey = v => String(v || "").normalize("NFC").toLocaleLowerCase("de").replace(/[^\p{L}\p{N}]/gu, "");
+const klNameOk = v => /^[\p{L}\p{N}][\p{L}\p{N} .'’-]{1,19}$/u.test(v) && klKey(v).length >= 2;
+const kFmt = k => k.slice(0, 3) + "-" + k.slice(3);
+const TIERE = ["Falke","Dachs","Fuchs","Luchs","Otter","Igel","Biber","Eule","Wiesel","Rabe","Specht","Hecht","Elster","Marder","Kauz","Kranich","Storch","Robbe","Gecko","Möwe","Krake","Panda","Puma","Lurch"];
+let KL = {}; try { KL = JSON.parse(lsGet("sa2_live", "{}")) || {}; } catch (e) {}
+let liveLast = "", liveBusy = false, liveT = null, liveStat = "", lastIn = Date.now(), lastDa = 0, klPend = "";
+const liveApi = (p, o) => fetch(LIVE + p, { method: "POST", headers: { "Content-Type": "text/plain;charset=UTF-8" }, body: JSON.stringify(o) })
+  .then(async r => ({ s: r.status, j: await r.json().catch(() => ({})) }));
+const liveReady = () => !!(LIVE && KL.k && KL.n);
+function liveSnap(){
+  const d = [];
+  MODULE.forEach(m => { if (m.schritte) for (let i = 1; i <= Math.min(geschafft(m), m.schritte.length); i++) d.push(m.nr + "-" + i); });
+  let m = 0, s = 0, a = "Modulübersicht";
+  if (aktuell && imEditor && imEditor.m === aktuell.nr) {
+    m = aktuell.nr;
+    if (imEditor.s === "bonus") { s = aktuell.schritte.length + 1; a = "Bonus"; }
+    else { s = imEditor.s; a = aktuell.schritte[s - 1].titel; }
+  }
+  return { k: KL.k, n: KL.n, m, s, a, d };
+}
+async function liveSend(){
+  if (!liveReady() || liveBusy) return;
+  const o = liveSnap(), j = JSON.stringify(o); if (j === liveLast) return;
+  liveBusy = true;
+  try {
+    const r = await liveApi("/api/stand", o);
+    if (r.s === 200) { liveLast = j; liveStat = "ok"; lastDa = Date.now(); }
+    else if (r.s === 404) { liveStat = ""; KL = { ohne: 1 }; lsSet("sa2_live", JSON.stringify(KL)); alert("Deine Klasse gibt es in der Übersicht nicht mehr. Du arbeitest ohne Klasse weiter."); }
+    else liveStat = "fehler";
+  } catch (e) { liveStat = "offline"; }
+  liveBusy = false; zeigeKlasse();
+}
+function liveSoon(){ if (!liveReady()) return; clearTimeout(liveT); liveT = setTimeout(liveSend, 1500); }
+["pointerdown", "keydown"].forEach(t => addEventListener(t, () => { lastIn = Date.now(); }, true));
+// Alle 30 s: nicht Uebertragenes nachholen. Hoechstens alle 2 min ein Lebenszeichen, solange jemand am Geraet aktiv ist.
+// (Tippen im WTP-iframe zaehlt nicht als Aktivitaet, Tippen im Editor schon.)
+setInterval(() => {
+  if (!liveReady()) return;
+  if (JSON.stringify(liveSnap()) !== liveLast) { liveSend(); return; }
+  if (document.visibilityState === "visible" && Date.now() - lastIn < 300000 && Date.now() - lastDa > 110000) {
+    lastDa = Date.now();
+    liveApi("/api/da", { k: KL.k, n: KL.n }).then(() => { liveStat = "ok"; zeigeKlasse(); }, () => { liveStat = "offline"; zeigeKlasse(); });
+  }
+}, 30000);
+addEventListener("online", () => liveSend());
+function zeigeKlasse(){
+  const b = $("btnKlasse"); b.hidden = !LIVE; if (!LIVE) return;
+  const st = { ok: "✔", offline: "OFFLINE", fehler: "GESTÖRT" }[liveStat] || "…";
+  b.textContent = KL.k ? `🏫 ${KL.kn} · ${KL.n} ${st}` : "🏫 KLASSE EINTRAGEN";
+  b.title = KL.k ? "Klasse oder Deckname ändern" : "Klassencode deiner Lehrkraft eingeben";
+}
+function klMeldung(t, art){ const e = $("klMsg"); e.textContent = t; e.className = "msg" + (art ? " " + art : ""); }
+function klDialog(){
+  if (!LIVE) return; klPend = "";
+  $("klCode").value = KL.k ? kFmt(KL.k) : ""; $("klName").value = KL.n || ""; klMeldung("");
+  $("klasse").classList.add("an");
+  setTimeout(() => $(KL.k ? "klName" : "klCode").focus(), 50);
+}
+$("klWuerfel").onclick = () => { $("klName").value = TIERE[Math.floor(Math.random() * TIERE.length)] + " " + (10 + Math.floor(Math.random() * 90)); };
+$("klOhne").onclick = () => { KL = { ohne: 1 }; lsSet("sa2_live", JSON.stringify(KL)); $("klasse").classList.remove("an"); zeigeKlasse(); };
+$("klOk").onclick = async () => {
+  const code = $("klCode").value, n = $("klName").value.trim().replace(/\s+/g, " ");
+  if (!code.trim()) return klMeldung("Bitte den Klassencode von deiner Lehrkraft eingeben.", "bad");
+  if (!klNameOk(n)) return klMeldung("Deckname: 2 bis 20 Zeichen, nur Buchstaben, Ziffern, Leerzeichen und Bindestrich.", "bad");
+  klMeldung("Einen Moment …", "info");
+  let r;
+  try { r = await liveApi("/api/klasse", { k: code, n }); }
+  catch (e) { return klMeldung("Keine Verbindung zum Server. Prüfe das Internet oder arbeite erst einmal ohne Klasse weiter.", "bad"); }
+  if (r.s === 404) return klMeldung("Diesen Klassencode gibt es nicht. Bitte genau abschreiben.", "bad");
+  if (r.s !== 200) return klMeldung("Das hat nicht geklappt. Bitte gleich nochmal versuchen.", "bad");
+  const gleich = KL.k === r.j.code && klKey(KL.n) === klKey(n), pk = r.j.code + "|" + klKey(n);
+  if (r.j.vergeben && !gleich && klPend !== pk) {
+    klPend = pk;
+    return klMeldung(`Den Decknamen „${n}“ gibt es in der Klasse ${r.j.klasse} schon. Nimm bitte einen anderen. Bist du das selbst, z. B. an einem anderen Gerät? Dann klick nochmal auf „Los geht’s“.`, "bad");
+  }
+  KL = { k: r.j.code, kn: r.j.klasse, n }; lsSet("sa2_live", JSON.stringify(KL));
+  liveLast = ""; liveStat = ""; $("klasse").classList.remove("an"); zeigeKlasse(); liveSend();
+};
+["klCode", "klName"].forEach(id => $(id).addEventListener("keydown", e => { if (e.key === "Enter") $("klOk").click(); }));
+$("btnKlasse").onclick = klDialog;
+function liveStart(){
+  zeigeKlasse(); if (!LIVE) return;
+  if (!KL.k && !KL.ohne && location.hash !== "#lehrer") klDialog();
+  liveSend();
+}
+
 // ---------- Navigation ----------
 function route(){
   const r = /^#modul(\d+)$/.exec(location.hash);
@@ -1058,6 +1172,7 @@ function route(){
 window.addEventListener("hashchange", route);
 zeichneRaster();
 route();
+liveStart();
 </script>
 </body>
 </html>

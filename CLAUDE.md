@@ -22,6 +22,9 @@ in Python repariert. Programmiert wird im Browser mit **WebTigerPython** (ETH Z�
 | `neu/module/fix.py` | Nur die Reparatur der WTP-Fehleranzeige (für den freien Modus) – **generiert** |
 | `neu/loesungen_luecken.js` | Musterlösungen pro Lücke, XOR-verschleiert wie `loesungen.js` (`const LKL`) – **generiert** |
 | `neu/cm6.js` | CodeMirror 6, mit esbuild gebündelt (IIFE, global `CM`) aus `neu/cm6-einstieg.js`. Liegt im Repo, damit die Seite nicht von einem CDN abhängt |
+| `neu/lehrer.html` | **Live-Übersicht** für die Lehrkraft (Klassen, Modul-Raster, Detail je Modul, Liste). Lehrerschlüssel nötig |
+| `neu/live-config.js` | `LIVE_URL` = Adresse des Cloudflare Workers. **Leer = aus** (kein Dialog, nichts wird gesendet). Nie eine localhost-Adresse committen |
+| `server/` | Cloudflare Worker + D1 (EU) für die Live-Übersicht: `worker.js`, `schema.sql`, `wrangler.toml`, `README.md`, `DATENSCHUTZ.md` |
 | `coi-serviceworker.js` | Setzt COOP/COEP-Header (GitHub Pages kann das nicht), damit WebTigerPython eingebettet laufen kann. Holt eigene Dateien mit `cache: no-cache` |
 
 **Nicht im Repo (bewusst):** `build.py` (Generator) und die `*_loesung.py` liegen beim Lehrer im Ordner
@@ -73,6 +76,17 @@ Codewörter im Klartext niemals committen.** (Eine automatische Sicherheitsprüf
   im Bonus wird er als Startpunkt übernommen (ohne Prüfmodul), falls es noch keinen `sa2_frei_N` gibt.
 - Lehrkraft „Lösung laden“ schreibt die Musterlösung in die Lücken (`LKL`).
 
+## Live-Übersicht (wie Serverausfall/Fall 012, Stand: Voransicht, noch nicht deployt)
+
+- Schüler: Startseite → **🏫 Klasse** (beim ersten Besuch automatisch): Klassencode + Deckname, oder „Ohne Klasse weiter“.
+  Gespeichert in `sa2_live` = `{k, kn, n}` bzw. `{ohne: 1}` (bleibt beim Zurücksetzen des Fortschritts erhalten).
+- Gesendet (`text/plain`, 1,5 s verzögert, plus Lebenszeichen höchstens alle 2 min) wird nur `liveSnap()`:
+  `{k, n, m: Modul (0 = Übersicht), s: Schritt (Bonus = Anzahl + 1), a: Titel, d: ["1-1", …]}`. **Nie Code oder Fehlermeldungen.**
+- Der Server vereinigt `d` mit dem schon Gemeldeten → ein neues Gerät überschreibt keinen Fortschritt.
+- Lokal (localhost) spricht die Seite nie mit dem echten Server. Test: `server/README.md`.
+- **Vor jedem `wrangler deploy` und vor jedem Push nach `main` Herrn Konrad fragen. Den Lehrerschlüssel setzt nur er
+  (`wrangler secret put`), nie danach fragen.**
+
 ## Eigenheiten von WebTigerPython (getestet Dez. 2026)
 
 - **Fehlt:** `GGButton`, `GGButtonListener`, `inputString`, `msgDlg` (Ersatz: `input()`, eigene Buttons per MouseTouchListener).
@@ -108,7 +122,9 @@ Codewörter im Klartext niemals committen.** (Eine automatische Sicherheitsprüf
    (Pfade `../` anpassen) und den alten Startcode-Weg (`module/*.py` mit Prüfmodul) erst danach entfernen.
 2. **Live-Seite, Fehler-Doktor:** Fehler in `act()`/Event-Funktionen zeigen dort eine falsche Zeilennummer (Nummer aus `__wtp_runfile__`).
    Lösung wie `findeZeile` in `neu/index.html` – wird mit der Freigabe der Testseite erledigt.
-3. **Module 4–9:** Figuren animieren, Maus-Events, MouseTouchListener, GUI-Elemente (ohne GGButton!), Pixelkollision, eigenes Spiel.
+3. **Live-Übersicht online schalten:** D1-Datenbank anlegen (EU), `database_id` eintragen, `wrangler deploy`,
+   Lehrerschlüssel setzen (macht Herr Konrad), Adresse in `neu/live-config.js` eintragen. Vorher Datenschutz klären.
+4. **Module 4–9:** Figuren animieren, Maus-Events, MouseTouchListener, GUI-Elemente (ohne GGButton!), Pixelkollision, eigenes Spiel.
 
 ## Testen
 
