@@ -71,7 +71,10 @@ Codewörter im Klartext niemals committen.** (Eine automatische Sicherheitsprüf
 - Fallback ohne Cross-Origin-Isolation: WTP-Editor in neuem Tab.
 - **Spielstand-Code** `SA-XXXX-XXXX`: 4 Zeichen verwürfelter Modulstand + 4 Zeichen Prüfsumme (`standCode`/`ladeCode`).
 
-## Live-Übersicht (wie Serverausfall/Fall 012, Stand: Voransicht, noch nicht deployt)
+## Live-Übersicht (wie Serverausfall/Fall 012)
+
+- Server läuft seit 14.12.2026: https://spielautomat.informatik9.workers.dev (D1 `spielautomat`, EU). Noch offen: Lehrerschlüssel
+  (setzt Herr Konrad mit `wrangler secret put LEHRER_SCHLUESSEL`), danach `LIVE_URL` in `live-config.js` eintragen.
 
 - Schüler: Startseite → **🏫 Klasse** (beim ersten Besuch automatisch): Klassencode + Deckname, oder „Ohne Klasse weiter“.
   Gespeichert in `sa2_live` = `{k, kn, n}` bzw. `{ohne: 1}` (bleibt beim Zurücksetzen des Fortschritts erhalten).
@@ -114,8 +117,8 @@ Codewörter im Klartext niemals committen.** (Eine automatische Sicherheitsprüf
 ## Offene Aufgaben
 
 1. **Alte Version `alt/` entfernen**, sobald die neue Seite im Unterricht läuft (dann auch `module/*.py` und `PRUEF_KOPF` in `build.py`).
-2. **Live-Übersicht online schalten:** D1-Datenbank anlegen (EU), `database_id` eintragen, `wrangler deploy`,
-   Lehrerschlüssel setzen (macht Herr Konrad), Adresse in `live-config.js` eintragen. Vorher Datenschutz klären.
+2. **Live-Übersicht einschalten:** Datenbank und Worker sind angelegt. Lehrerschlüssel setzen (macht Herr Konrad),
+   dann Adresse in `live-config.js` eintragen und veröffentlichen.
 3. **Module 4–9:** Figuren animieren, Maus-Events, MouseTouchListener, GUI-Elemente (ohne GGButton!), Pixelkollision, eigenes Spiel.
 
 ## Testen

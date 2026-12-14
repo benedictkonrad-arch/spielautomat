@@ -20,7 +20,7 @@ AUFBEWAHRUNG_TAGE = "120"
 [[d1_databases]]
 binding = "DB"
 database_name = "spielautomat"
-database_id = "HIER-DIE-ID-AUS-wrangler-d1-create-EINTRAGEN"   # mit --jurisdiction eu anlegen
+database_id = "4d746db3-bf27-4a2a-9479-3e9b028fbc2e"   # angelegt mit --jurisdiction eu
 
 [triggers]
 crons = ["37 3 * * *"]
