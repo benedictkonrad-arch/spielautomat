@@ -51,6 +51,8 @@ Codewörter im Klartext niemals committen.** (Eine automatische Sicherheitsprüf
 ## Seite (`index.html`, gesperrter Editor)
 
 - Navigation per Hash `#modulN`. Werkbank: Schrittleiste 1–5 + BONUS, Handbuch („Neu gelernt“, „Deine Aufgabe“, Tipps, Hilfe zu Fehlermeldungen).
+- Lesbarkeit: Handbuch-Schrift mit A−/A+ in 5 Stufen (`sa2_schrift`, CSS-Variable `--hb`), ⤢ = Großansicht der Erklärung als Overlay (`#lesen`, Esc schließt).
+  Die Breite des Handbuchs bleibt fest (340 px), damit Editor und Spielfenster ihre Größe behalten.
 - Eigener Editor (CodeMirror 6): im Schritt nur die **gelben Lücken** bearbeitbar (`lueckenFeld` + `changeFilter`), Rest grau;
   `>>> HIER`-Zeilen gelb hervorgehoben. **Bonus = freier Modus** (alles bearbeitbar). Strg + Enter = Start.
 - WTP zeigt nur Spielfenster + Konsole: `#?lang=de&hide_topbar=true&layout=[[{"type":"Canvas","size":72},{"type":"Console","size":28}]]`.

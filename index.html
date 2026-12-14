@@ -93,7 +93,8 @@
   .handbuch.zu { flex-basis: 46px; }
   .handbuch.zu .hb-inhalt, .handbuch.zu .tabs, .handbuch.zu .hb-titel, .handbuch.zu #btnZurueck { display: none; }
   .hb-kopf { display: flex; align-items: center; gap: 8px; padding: 10px; border-bottom: 2px solid #2a2260; }
-  .hb-titel { font-family: var(--pixel); font-size: 10px; color: var(--pink); flex: 1; }
+  .hb-titel { font-family: var(--pixel); font-size: 10px; color: var(--pink); flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; }
+  .hb-kopf #btnZurueck { flex: 0 0 auto; }
   .hb-toggle { width: 26px; height: 26px; border-radius: 6px; border: 2px solid var(--grey); background: none; color: var(--text); cursor: pointer; flex: 0 0 auto; padding: 0; }
   .tabs { display: flex; gap: 6px; padding: 10px; border-bottom: 2px solid #2a2260; flex-wrap: wrap; }
   .tabs button {
@@ -104,28 +105,38 @@
   .tabs button.an { background: var(--neon); color: #1a1240; border-color: var(--neon); }
   .tabs button.gesperrt { opacity: .35; cursor: not-allowed; }
   .tabs button.bonus { flex: 1.6 1 0; font-size: 8px; }
-  .hb-inhalt { overflow: auto; padding: 14px 16px 20px; font-size: 14px; flex: 1; }
+  .handbuch { --hb: 15px; }
+  .hb-inhalt { overflow: auto; padding: 14px 16px 20px; font-size: var(--hb); line-height: 1.6; flex: 1; }
   .hb-inhalt p { margin: 0 0 10px; }
   .hb-inhalt ol, .hb-inhalt ul { padding-left: 20px; margin: 0 0 6px; }
   .hb-inhalt li { margin-bottom: 8px; }
   .hb-inhalt pre {
     background: #0a0720; border: 1px solid #2a2260; border-radius: 6px; padding: 9px 10px; margin: 0 0 12px;
-    font-family: var(--mono); font-size: 12px; color: #ffe680; overflow-x: auto; white-space: pre;
+    font-family: var(--mono); font-size: .87em; line-height: 1.5; color: #ffe680; overflow-x: auto; white-space: pre;
   }
-  .schritt-kopf { font-family: var(--pixel); font-size: 11px; color: var(--neon); line-height: 1.6; margin-bottom: 10px; }
-  .schritt-kopf small { display: block; color: var(--muted); font-size: 8px; margin-bottom: 4px; }
+  .schritt-kopf { font-family: var(--pixel); font-size: 12px; color: var(--neon); line-height: 1.6; margin-bottom: 10px; }
+  .schritt-kopf small { display: block; color: var(--muted); font-size: 9px; margin-bottom: 4px; }
   .box { border-radius: 8px; padding: 10px 12px 4px; margin-bottom: 12px; }
-  .box h4 { margin: 0 0 8px; font-family: var(--pixel); font-size: 9px; }
+  .box h4 { margin: 0 0 8px; font-family: var(--pixel); font-size: 10px; }
   .box.neu { background: rgba(39,225,255,.07); border: 1px solid rgba(39,225,255,.35); }
   .box.neu h4 { color: var(--cyan); }
   .box.auf { background: rgba(255,62,165,.08); border: 1px solid rgba(255,62,165,.45); }
   .box.auf h4 { color: var(--pink); }
   details.tipp { background: #120e30; border: 1px solid #2a2260; border-radius: 8px; padding: 8px 12px; margin-bottom: 8px; }
-  details.tipp summary { cursor: pointer; font-family: var(--pixel); font-size: 9px; color: var(--neon); }
+  details.tipp summary { cursor: pointer; font-family: var(--pixel); font-size: 10px; color: var(--neon); }
   details.tipp div { margin-top: 8px; }
-  .storyline { color: var(--muted); font-size: 13px; font-style: italic; margin-bottom: 12px; }
-  .geschafft { color: var(--green); font-family: var(--pixel); font-size: 9px; margin-bottom: 10px; line-height: 1.6; }
-  .klein-info { font-size: 12px; color: var(--muted); }
+  .storyline { color: var(--muted); font-size: .93em; font-style: italic; margin-bottom: 12px; }
+  .geschafft { color: var(--green); font-family: var(--pixel); font-size: 10px; margin-bottom: 10px; line-height: 1.6; }
+  .klein-info { font-size: .87em; color: var(--muted); }
+  .hb-knopf { font-family: var(--pixel); font-size: 9px; height: 26px; min-width: 28px; padding: 0 6px; border-radius: 6px; border: 2px solid var(--grey); background: none; color: var(--text); cursor: pointer; flex: 0 0 auto; }
+  .hb-knopf:hover { border-color: var(--cyan); color: var(--cyan); }
+  .hb-knopf:disabled { opacity: .35; cursor: default; }
+  .handbuch.zu .hb-knopf { display: none; }
+  #lesen .karte { width: min(1000px, 94vw); max-height: 92vh; border-color: var(--neon); }
+  #lesen .hb-inhalt { --hb: 19px; overflow: visible; padding: 0; }
+  #lesen .schritt-kopf { font-size: 15px; } #lesen .schritt-kopf small { font-size: 10px; }
+  #lesen .box h4, #lesen details.tipp summary { font-size: 11px; }
+  #lesen .lesen-kopf { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
   .gelb { background: rgba(255,212,0,.22); border-left: 3px solid var(--neon); padding: 0 4px; color: var(--text); }
 
   .cabinet {
@@ -288,7 +299,10 @@
   <aside class="handbuch" id="handbuch">
     <div class="hb-kopf">
       <button class="hb-toggle" id="hbToggle" title="Handbuch ein-/ausklappen">◄</button>
-      <div class="hb-titel">HANDBUCH</div>
+      <div class="hb-titel" title="Handbuch" style="font-size:16px">📖</div>
+      <button class="hb-knopf" id="hbKleiner" title="Schrift kleiner">A−</button>
+      <button class="hb-knopf" id="hbGroesser" title="Schrift größer">A+</button>
+      <button class="hb-knopf" id="hbLesen" title="Erklärung groß lesen (Esc schließt)">⤢</button>
       <button class="btn" id="btnZurueck" title="Zur Modulübersicht">◄ ÜBERSICHT</button>
     </div>
     <div class="tabs" id="schrittleiste"></div>
@@ -334,6 +348,10 @@
 </div></div>
 
 <div class="overlay" id="lehrer"><div class="karte" id="lehrerKarte"></div></div>
+<div class="overlay" id="lesen"><div class="karte">
+  <div class="lesen-kopf"><span class="klein">Großansicht · zurück zum Programmieren mit Esc oder</span><button class="btn pink" id="lesenZu">ZURÜCK ZUM EDITOR</button></div>
+  <div class="hb-inhalt" id="lesenInhalt"></div>
+</div></div>
 <div class="overlay" id="altcode"><div class="karte">
   <h2>DEIN ALTER CODE</h2>
   <p class="klein" id="altcodeInfo"></p>
@@ -483,6 +501,23 @@ $("hbToggle").onclick = () => {
   $("hbToggle").textContent = hb.classList.contains("zu") ? "►" : "◄";
 };
 $("btnZurueck").onclick = () => { location.hash = ""; };
+// Lesbarkeit: Schriftgroesse des Handbuchs (gespeichert) und Grossansicht
+const HB_GROESSEN = [14, 15, 17, 19, 21];
+let hbStufe = Math.min(HB_GROESSEN.length - 1, Math.max(0, Number(lsGet("sa2_schrift", "1")) || 0));
+function setzeSchrift(){
+  $("handbuch").style.setProperty("--hb", HB_GROESSEN[hbStufe] + "px");
+  $("hbKleiner").disabled = hbStufe === 0; $("hbGroesser").disabled = hbStufe === HB_GROESSEN.length - 1;
+  lsSet("sa2_schrift", String(hbStufe));
+}
+$("hbKleiner").onclick = () => { if (hbStufe > 0) { hbStufe--; setzeSchrift(); } };
+$("hbGroesser").onclick = () => { if (hbStufe < HB_GROESSEN.length - 1) { hbStufe++; setzeSchrift(); } };
+setzeSchrift();
+$("hbLesen").onclick = () => {
+  $("lesenInhalt").innerHTML = $("hbInhalt").innerHTML;
+  $("lesen").classList.add("an"); $("lesen").querySelector(".karte").scrollTop = 0;
+};
+$("lesenZu").onclick = () => $("lesen").classList.remove("an");
+$("lesen").addEventListener("click", e => { if (e.target === $("lesen")) $("lesen").classList.remove("an"); });
 
 // =================== EDITOR (CodeMirror 6) ===================
 // Gesperrter Modus: nur die Luecken (gelbe Felder) sind bearbeitbar. Freier Modus (Bonus): alles.
@@ -1054,7 +1089,7 @@ document.addEventListener("keydown", e => {
     e.preventDefault();
     if ($("lehrer").classList.contains("an")) schliesseLehrer(); else oeffneLehrer();
   }
-  if (e.key === "Escape") { schliesseLehrer(); $("altcode").classList.remove("an"); $("klasse").classList.remove("an"); }
+  if (e.key === "Escape") { schliesseLehrer(); $("altcode").classList.remove("an"); $("klasse").classList.remove("an"); $("lesen").classList.remove("an"); }
 }, true);
 // Zweiter Weg: 5-mal schnell auf den Titel "DER SPIELAUTOMAT" klicken, oder Adresse mit #lehrer
 let lkKlicks = 0, lkZeit = 0;
