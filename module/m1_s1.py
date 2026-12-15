@@ -6,10 +6,12 @@
 from gamegrid import *
 
 # Das Spielfenster
-# >>> HIER: Erzeuge ein Spielfenster: 10 Kaestchen breit, 6 Kaestchen hoch,
-#           60 Pixel pro Kaestchen, weisses Gitter, ohne Buttons.
+# >>> HIER: Erzeuge ein Spielfenster: 10 Kaestchen breit,
+#           6 hoch, 60 Pixel pro Kaestchen, weisses Gitter,
+#           ohne Buttons.
 
-# >>> HIER: Hintergrundfarbe dunkelblau (20, 20, 60) und Titel "Spielautomat"
+# >>> HIER: Hintergrund dunkelblau (20, 20, 60) und
+#           Titel "Spielautomat"
 
 show()
 doRun()

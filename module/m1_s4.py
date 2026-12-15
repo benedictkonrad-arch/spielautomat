@@ -1,5 +1,5 @@
 # ======================================================
-#  DER SPIELAUTOMAT  -  Modul 1, Schritt 4: PAC LAEUFT
+#  DER SPIELAUTOMAT  -  Modul 1, Schritt 4: ERDBEERREIHE
 #  Was zu tun ist, steht links im HANDBUCH.
 #  Aendere nur die Stellen mit  >>> HIER
 # ======================================================
@@ -10,15 +10,15 @@ class Pac(Actor):
     def __init__(self):
         Actor.__init__(self, True, "sprites/pacman.gif")
 
-    # act() wird in jedem Takt automatisch aufgerufen
-    def act(self):
-        # >>> HIER: Pac soll in jedem Takt ein Kaestchen weitergehen.
-        pass
-
 # Die Geister
 class Geist(Actor):
     def __init__(self):
         Actor.__init__(self, "sprites/ghost.png")
+
+# Die Erdbeeren
+class Erdbeere(Actor):
+    def __init__(self):
+        Actor.__init__(self, "sprites/strawberry.gif", 2)
 
 # Das Spielfenster
 makeGameGrid(10, 6, 60, Color.white, False)
@@ -28,6 +28,9 @@ setTitle("Spielautomat")
 addActor(Pac(), Location(0, 2), 0)
 for x in [2, 5, 8]:
     addActor(Geist(), Location(x, 4))
+
+# >>> HIER: Lege mit for und range in JEDE Spalte von
+#           Zeile 0 eine Erdbeere (Spalten 0 bis 9).
 
 show()
 doRun()
@@ -96,16 +99,22 @@ def _wort(z):
         w = w + chr(z[i] ^ ord(k[i % len(k)]))
     return w
 
+def _reihe():
+    beeren = _figuren("Erdbeere")
+    if len(beeren) != 10:
+        return "Es liegen " + str(len(beeren)) + " Erdbeeren im Fenster. Es sollen genau 10 sein."
+    xs = []
+    for b in beeren:
+        if b.getY() != 0:
+            return "Alle Erdbeeren sollen in Zeile 0 liegen."
+        xs.append(b.getX())
+    xs.sort()
+    if xs != list(range(10)):
+        return "In jeder Spalte von 0 bis 9 soll genau eine Erdbeere liegen."
+    return ""
+
 def _pruefe():
-    pacs = _figuren("Pac")
-    if len(pacs) != 1:
-        return "Pac fehlt."
-    p = pacs[0]
-    if p.getX() >= 3 or not p.isInGrid():
-        return ""
-    if _st["t"] > 12:
-        return "Pac bewegt sich noch nicht. Steht self.move() in der Methode act()?"
-    return "Beobachte Pac ..."
+    return _reihe()
 
 def _pruefmodul():
     gesagt = ""
@@ -121,7 +130,7 @@ def _pruefmodul():
         if hinweis == "":
             print("")
             print("*** SCHRITT 4 GESCHAFFT! ***")
-            print("SCHRITTCODE:", _wort([49, 53, 62, 32, 43, 52, 59, 51]))
+            print("SCHRITTCODE:", _wort([60, 50, 58, 49, 39, 46, 39, 54]))
             return
         if hinweis != gesagt:
             gesagt = hinweis

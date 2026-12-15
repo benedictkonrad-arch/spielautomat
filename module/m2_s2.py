@@ -18,7 +18,8 @@ UNTEN = 40
 
 def onKeyPressed(e):
     keyCode = e.getKeyCode()
-    # >>> HIER: Wenn keyCode gleich RECHTS ist, soll Pac einen Schritt gehen.
+    # >>> HIER: Wenn keyCode gleich RECHTS ist,
+    #           soll Pac einen Schritt gehen.
     pass
 
 # Das Spielfenster hoert auf die Tastatur

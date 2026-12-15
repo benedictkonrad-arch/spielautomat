@@ -10,6 +10,7 @@ class Pac(Actor):
     def __init__(self):
         Actor.__init__(self, True, "sprites/pacman.gif")
 
+# Die Erdbeeren
 class Erdbeere(Actor):
     def __init__(self):
         Actor.__init__(self, "sprites/strawberry.gif", 2)
@@ -40,7 +41,8 @@ setTitle("Spielautomat - Mampfmodus")
 pac = Pac()
 addActor(pac, Location(0, 0))
 
-# >>> HIER: Lege mit einer for-Schleife 10 Erdbeeren in zufaellige LEERE Kaestchen.
+# >>> HIER: Lege mit einer for-Schleife 10 Erdbeeren
+#           in zufaellige LEERE Kaestchen.
 
 show()
 doRun()

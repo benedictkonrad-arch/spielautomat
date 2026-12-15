@@ -2,14 +2,15 @@
 //  DER SPIELAUTOMAT - Moduldaten
 //  Jedes Modul besteht aus Schritten. Jeder Schritt hat:
 //   titel, neu (Erklaerung + Beispiel), aufgabe (Liste), tipps (Liste),
-//   datei (Startprogramm im Ordner module/), hash (Pruefsumme des Schrittcodes)
+//   datei (Startprogramm im Ordner module/), hash (Pruefsumme des Schrittcodes),
+//   art: "fehler" = Fehlersuche-Schritt (Schritte 8-10)
 //  Neue Module freischalten: "offen: true" setzen und Schritte ergaenzen.
 // =====================================================
 const MODULE = [
   {
     nr: 1, name: "SYSTEMSTART", offen: true, hash: "18idzrd",
     kapitel: "Wiederholung: Spielfenster, Figuren, bewegte Figuren",
-    story: "Ihr drückt den Startknopf. Der Bildschirm bleibt schwarz: <b>FEHLER IM STARTPROGRAMM</b>. Baut das Startprogramm Schritt für Schritt neu auf – vom leeren Fenster bis zum laufenden Pac.",
+    story: "Ihr drückt den Startknopf. Der Bildschirm bleibt schwarz: <b>FEHLER IM STARTPROGRAMM</b>. Baut das Startprogramm Schritt für Schritt neu auf – vom leeren Fenster bis zum laufenden Pac. Am Ende spürt ihr als Fehlerdetektive versteckte Fehler auf.",
     schritte: [
       {
         titel: "Spielfenster",
@@ -75,8 +76,24 @@ setTitle("Mein Spiel")     # Text oben im Fenster</pre>
         ]
       },
       {
+        titel: "Erdbeerreihe",
+        datei: "m1_s4.py", hash: "1glyolh",
+        neu: `<p>Für eine lange Reihe ist eine Liste wie <code>[0, 1, 2, 3, ...]</code> mühsam. <code>range</code> erzeugt die Zahlen für dich:</p>
+<pre>for y in range(4):                 # y = 0, 1, 2, 3
+    addActor(Stein(), Location(7, y))</pre>
+<p><code>range(4)</code> beginnt bei <b>0</b> und hört <b>vor</b> der 4 auf. Das Beispiel setzt also 4 Steine untereinander in Spalte 7.</p>`,
+        aufgabe: [
+          "Lege mit <code>for</code> und <code>range</code> in <b>jede Spalte</b> von <b>Zeile 0</b> eine Erdbeere – von Spalte 0 bis Spalte 9.",
+          "Starte. Oben liegt eine lückenlose Reihe aus 10 Erdbeeren."
+        ],
+        tipps: [
+          "Es gibt 10 Spalten (0 bis 9). Welche Zahl gehört also in <code>range(...)</code>?",
+          "<code>for x in range(10):</code> und darunter eingerückt <code>addActor(Erdbeere(), Location(x, 0))</code>"
+        ]
+      },
+      {
         titel: "Pac läuft",
-        datei: "m1_s4.py", hash: "y8q5xz",
+        datei: "m1_s5.py", hash: "y8q5xz",
         neu: `<p>Eine Figur bewegt sich, wenn ihre Klasse eine Methode <code>act</code> hat. <code>act</code> wird vom Spiel <b>in jedem Takt automatisch</b> aufgerufen (etwa 5-mal pro Sekunde).</p>
 <pre>class Rakete(Actor):
     ...
@@ -93,7 +110,7 @@ setTitle("Mein Spiel")     # Text oben im Fenster</pre>
       },
       {
         titel: "Umkehren",
-        datei: "m1_s5.py", hash: "18idzrd",
+        datei: "m1_s6.py", hash: "12dbjbp",
         neu: `<p>Mit <code>self.getX()</code> fragst du ab, in welcher <b>Spalte</b> die Figur steht (<code>self.getY()</code> liefert die Zeile). Mit einer <b>if-Abfrage</b> reagierst du darauf:</p>
 <pre>    def act(self):
         self.move()
@@ -103,24 +120,90 @@ setTitle("Mein Spiel")     # Text oben im Fenster</pre>
         aufgabe: [
           "Ergänze in <code>act</code>: Wenn Pac in <b>Spalte 9</b> steht, dreht er um.",
           "Ergänze: Wenn Pac in <b>Spalte 0</b> steht, dreht er ebenfalls um.",
-          "Starte. Pac soll endlos hin und her laufen. Dann erscheint das <b>Codewort</b> für Modul 1."
+          "Starte. Pac soll endlos hin und her laufen."
         ],
         tipps: [
           "Zwei if-Abfragen untereinander, beide genauso eingerückt wie <code>self.move()</code>.",
           "<code>if self.getX() == 9:</code> und darunter eingerückt <code>self.turn(180)</code> – das Gleiche noch einmal mit 0."
+        ]
+      },
+      {
+        titel: "Geistertanz",
+        datei: "m1_s7.py", hash: "smcb64",
+        neu: `<p>Auch die Geister bekommen jetzt eine <code>act</code>-Methode. Statt zwei if-Abfragen kannst du beide Bedingungen mit <code>or</code> (oder) verbinden:</p>
+<pre>        if self.getY() == 0 or self.getY() == 5:
+            self.turn(180)</pre>
+<p>Die if-Abfrage ist wahr, wenn <b>mindestens eine</b> der beiden Bedingungen stimmt.</p>`,
+        aufgabe: [
+          "Ersetze in <code>act</code> der Geister das <code>pass</code>: Die Geister gehen in jedem Takt weiter.",
+          "Sie drehen um, wenn sie in Spalte 9 <b>oder</b> in Spalte 0 stehen. Benutze <b>eine</b> if-Abfrage mit <code>or</code>.",
+          "Starte. Alle drei Geister tanzen in Zeile 4 hin und her."
+        ],
+        tipps: [
+          "Vergleiche mit der act-Methode von Pac. Hier sind es drei Zeilen.",
+          "<code>self.move()</code>, dann <code>if self.getX() == 9 or self.getX() == 0:</code> und eingerückt <code>self.turn(180)</code>"
+        ]
+      },
+      {
+        titel: "Fehlersuche: Startbild",
+        datei: "m1_s8.py", hash: "idnhk1", art: "fehler",
+        neu: `<p><b>Jetzt bist du Fehlerdetektiv!</b> Im gelben Feld steckt ein fertiges Programmstück – aber mit <b>3 Fehlern</b>. Programmierer nennen das <b>Debugging</b> (Käfer jagen).</p>
+<p>So gehst du vor:</p>
+<ul><li>Starte das Programm und lies die Meldung im <b>Fehler-Doktor</b>. Die Zeile wird rot markiert.</li>
+<li>Repariere den Fehler und starte erneut – bis keine Fehlermeldung mehr kommt.</li>
+<li>Manche Fehler melden sich nicht: Das Programm läuft, macht aber das Falsche. Vergleiche dann mit dem Handbuch und den Hinweisen des Prüfmoduls.</li></ul>`,
+        aufgabe: [
+          "Finde und repariere die <b>3 Fehler</b> im gelben Feld.",
+          "Am Ende soll alles wie in Schritt 7 laufen: Pac läuft in Zeile 2 hin und her."
+        ],
+        tipps: [
+          "Ein Fehler ist eine fehlende Klammer, einer ein falsch geschriebener Befehl (Groß/Klein!).",
+          "Der dritte Fehler meldet sich nicht: Wo soll Pac starten – Spalte 0, Zeile 2? Schau genau auf <code>Location(...)</code>."
+        ]
+      },
+      {
+        titel: "Fehlersuche: Schleifen",
+        datei: "m1_s9.py", hash: "16zkuwb", art: "fehler",
+        neu: `<p>Schleifen haben ihre ganz eigenen Fehler. Prüfe bei jeder for-Schleife:</p>
+<ul><li>Steht am Ende der for-Zeile ein <b>Doppelpunkt</b>?</li>
+<li>Ist alles, was wiederholt werden soll, <b>eingerückt</b>?</li>
+<li>Läuft die Schleife <b>genauso oft</b> wie nötig? <code>range(5)</code> liefert 0, 1, 2, 3, 4 – also 5 Zahlen.</li></ul>`,
+        aufgabe: [
+          "Finde und repariere die <b>3 Fehler</b> im gelben Feld.",
+          "Am Ende: 3 Geister tanzen in Zeile 4, oben liegt eine vollständige Reihe aus 10 Erdbeeren."
+        ],
+        tipps: [
+          "Zwei Fehler meldet Python selbst. Lies den Fehler-Doktor genau.",
+          "Zähle die Erdbeeren oben! Fehlt eine, stimmt die Zahl in <code>range(...)</code> nicht."
+        ]
+      },
+      {
+        titel: "Fehlersuche: Laufweg",
+        datei: "m1_s10.py", hash: "18idzrd", art: "fehler",
+        neu: `<p>Der letzte Fall: Pac bewegt sich falsch. Typische Fehler bei Bewegungen:</p>
+<ul><li><code>=</code> heißt „wird zu“ (Zuweisung), <code>==</code> heißt „ist gleich?“ (Vergleich).</li>
+<li>Ein Befehl braucht immer Klammern: <code>self.move()</code> – ohne <code>()</code> passiert gar nichts.</li>
+<li>Umdrehen heißt <code>turn(180)</code>. Mit <code>turn(90)</code> biegt die Figur nur ab.</li></ul>`,
+        aufgabe: [
+          "Finde und repariere die <b>3 Fehler</b> im gelben Feld.",
+          "Pac soll wieder in Zeile 2 hin und her laufen. Dann erscheint das <b>Codewort</b> für Modul 1."
+        ],
+        tipps: [
+          "Nur ein Fehler wird von Python gemeldet. Die anderen zwei siehst du, wenn du Pac beobachtest.",
+          "Pac steht still? Dann fehlt etwas an <code>self.move</code>. Pac läuft nach unten weg? Dann stimmt eine Zahl bei <code>turn</code> nicht."
         ]
       }
     ],
     bonus: [
       "Pac steht auf dem Rückweg auf dem Kopf. Schreibe beim Umdrehen zusätzlich <code>self.setVertMirror(True)</code> bzw. <code>False</code>.",
       "Mach das Spiel schneller: <code>setSimulationPeriod(100)</code> nach <code>makeGameGrid</code> (Millisekunden pro Takt).",
-      "Gib den Geistern eine eigene <code>act</code>-Methode, damit sie in Zeile 4 hin und her laufen."
+      "Lege mit <b>zwei</b> for-Schleifen ineinander ein ganzes Feld voller Erdbeeren (alle Kästchen der Zeilen 0 und 1)."
     ]
   },
   {
     nr: 2, name: "STEUERKREUZ", offen: true, hash: "1oc5grz",
     kapitel: "Tastatursteuerung",
-    story: "Der Automat läuft wieder – aber das Steuerkreuz ist tot. Pac lässt sich nicht bewegen. Ihr lernt Schritt für Schritt, wie ein Programm auf Tasten reagiert.",
+    story: "Der Automat läuft wieder – aber das Steuerkreuz ist tot. Pac lässt sich nicht bewegen. Ihr lernt Schritt für Schritt, wie ein Programm auf Tasten reagiert – und wie man Fehler in der Steuerung findet.",
     schritte: [
       {
         titel: "Tasten belauschen",
@@ -199,24 +282,105 @@ setTitle("Mein Spiel")     # Text oben im Fenster</pre>
         ]
       },
       {
+        titel: "Spurenleger",
+        datei: "m2_s5.py", hash: "1pq5tjk",
+        neu: `<p>Pac soll mit der <b>Leertaste</b> (Tastencode <b>32</b>) eine Spur hinterlassen. Eine neue Figur kommt genau in Pacs Kästchen:</p>
+<pre>    if keyCode == 10:                     # Eingabetaste
+        addActor(Stein(), rakete.getLocation())
+        return</pre>
+<p><code>getLocation()</code> liefert das Kästchen, in dem eine Figur gerade steht.</p>
+<p><code>return</code> beendet die Funktion <b>sofort</b>. Der Rest von <code>onKeyPressed</code> wird dann nicht mehr ausgeführt – Pac läuft also nicht zusätzlich los.</p>`,
+        aufgabe: [
+          "Ergänze am Anfang von <code>onKeyPressed</code>: Bei der Leertaste wird eine <code>Spur</code> in Pacs Kästchen gelegt.",
+          "Danach soll die Funktion mit <code>return</code> sofort enden.",
+          "Starte und lege mindestens 3 Spuren."
+        ],
+        tipps: [
+          "Drei Zeilen: if-Abfrage mit 32, darunter eingerückt <code>addActor(...)</code> und <code>return</code>.",
+          "<code>addActor(Spur(), pac.getLocation())</code>"
+        ]
+      },
+      {
+        titel: "Heimweg",
+        datei: "m2_s6.py", hash: "1m2xbrt",
+        neu: `<p>Mit <code>setLocation</code> versetzt du eine Figur sofort in ein anderes Kästchen – wie beim Beamen:</p>
+<pre>rakete.setLocation(Location(0, 7))</pre>
+<p>Die Taste <b>H</b> hat den Tastencode <b>72</b>.</p>`,
+        aufgabe: [
+          "Ergänze in <code>onKeyPressed</code>: Bei der Taste <b>H</b> springt Pac zurück nach Hause – in das Kästchen <b>(4, 3)</b>.",
+          "Auch hier endet die Funktion danach mit <code>return</code>.",
+          "Starte, laufe mindestens 3 Kästchen weg und drücke H."
+        ],
+        tipps: [
+          "Schau dir an, wie die Leertaste darüber gemacht ist. Es ist fast gleich.",
+          "<code>if keyCode == 72:</code>, darunter <code>pac.setLocation(Location(4, 3))</code> und <code>return</code>"
+        ]
+      },
+      {
         titel: "Mission Chip",
-        datei: "m2_s5.py", hash: "1oc5grz",
+        datei: "m2_s7.py", hash: "5iblt6",
         neu: `<p>Die Steuerung funktioniert! Jetzt kommt die Mission. Die Klassen <code>Chip</code> und <code>Ausgang</code> sind schon fertig – du musst die Figuren nur noch ins Fenster setzen.</p>
 <p>Unten rechts ist bei 10 × 8 Kästchen das Kästchen <code>(9, 7)</code>, oben links ist <code>(0, 0)</code>.</p>`,
         aufgabe: [
           "Setze den <b>Chip</b> unten rechts und den <b>Ausgang</b> oben links ins Fenster.",
-          "Starte und steuere Pac: erst zum Chip, dann zum Ausgang. Dann erscheint das <b>Codewort</b> für Modul 2."
+          "Starte und steuere Pac: erst zum Chip, dann zum Ausgang."
         ],
         tipps: [
           "Genauso wie Pac: <code>addActor(Chip(), Location(..., ...))</code>",
           "<code>addActor(Chip(), Location(9, 7))</code> und <code>addActor(Ausgang(), Location(0, 0))</code>"
+        ]
+      },
+      {
+        titel: "Fehlersuche: Richtungen",
+        datei: "m2_s8.py", hash: "1m0pin8", art: "fehler",
+        neu: `<p><b>Fehlerdetektiv-Einsatz!</b> In der Richtungssteuerung stecken <b>3 Fehler</b>.</p>
+<ul><li>Starte und lies den <b>Fehler-Doktor</b>. Repariere, starte erneut.</li>
+<li>Läuft das Programm, teste <b>jede</b> Pfeiltaste einzeln. Läuft Pac in die richtige Richtung?</li></ul>
+<p>Zur Erinnerung: <b>0</b> = rechts, <b>90</b> = unten, <b>180</b> = links, <b>270</b> = oben.</p>`,
+        aufgabe: [
+          "Finde und repariere die <b>3 Fehler</b> im gelben Feld.",
+          "Teste: Pac muss in alle vier Richtungen richtig laufen."
+        ],
+        tipps: [
+          "Zwei Fehler meldet Python: Achte auf Doppelpunkte und auf <code>=</code> statt <code>==</code>.",
+          "Drück ↓. Läuft Pac nach oben? Dann stimmt bei UNTEN die Richtung nicht."
+        ]
+      },
+      {
+        titel: "Fehlersuche: Spur und Rand",
+        datei: "m2_s9.py", hash: "1yu68hm", art: "fehler",
+        neu: `<p>Manche Fehler zeigen sich erst, wenn man eine <b>bestimmte Taste</b> drückt. Teste deshalb alles:</p>
+<ul><li>Leertaste: Erscheint eine Spur?</li>
+<li>Laufe gegen jede Wand: Bleibt Pac stehen?</li></ul>
+<p>Ein Tipp für Tastencodes: Lass dir mit <code>print(keyCode)</code> anzeigen, was wirklich ankommt.</p>`,
+        aufgabe: [
+          "In den beiden gelben Feldern stecken zusammen <b>3 Fehler</b>. Finde und repariere sie.",
+          "Lege mindestens 2 Spuren und laufe gegen eine Wand."
+        ],
+        tipps: [
+          "Die Leertaste hat den Code 32. Und Groß/Klein bei Befehlen: <code>getLocation</code>.",
+          "Pac läuft trotzdem aus dem Fenster? Für den Randschutz brauchst du das <b>nächste</b> Kästchen: <code>getNextMoveLocation()</code>."
+        ]
+      },
+      {
+        titel: "Fehlersuche: Anmeldung",
+        datei: "m2_s10.py", hash: "1oc5grz", art: "fehler",
+        neu: `<p>Der schwierigste Fall: Das Programm startet, aber <b>keine Taste wirkt</b>. Dann ist meistens die Funktion nicht beim Spielfenster angemeldet.</p>
+<p>Prüfe außerdem, ob alle Figuren dort liegen, wo sie hingehören. Bei 10 × 8 Kästchen gibt es Spalten 0 bis 9 und Zeilen 0 bis 7.</p>`,
+        aufgabe: [
+          "In den drei gelben Feldern steckt je <b>1 Fehler</b>. Finde und repariere sie.",
+          "Erfülle die Mission: Chip unten rechts holen, dann zum Ausgang oben links. Dann erscheint das <b>Codewort</b> für Modul 2."
+        ],
+        tipps: [
+          "Nach <code>def ...(...)</code> steht immer ein Doppelpunkt.",
+          "Vergleiche die Zeile mit <code>makeGameGrid</code> mit Schritt 1. Und wo genau liegt der Chip?"
         ]
       }
     ],
     bonus: [
       "Pac soll auch mit <b>W A S D</b> steuerbar sein. Finde die Tastencodes mit <code>print</code> heraus und erweitere die if-Abfragen mit <code>or</code>.",
       "Zähle die Schritte und zeige sie im Titel an: <code>setTitle(\"Schritte: \" + str(schritte))</code> (Tipp: <code>global schritte</code>).",
-      "Lege ein paar Mauern (z. B. <code>sprites/box.gif</code>) ins Fenster, durch die Pac nicht hindurch darf."
+      "Lege ein paar Mauern (z. B. <code>sprites/stone_0.gif</code>) ins Fenster, durch die Pac nicht hindurch darf."
     ]
   },
   {
@@ -283,11 +447,27 @@ setStatusText("Punkte: " + str(punkte))  # str() macht aus der Zahl einen Text</
         ]
       },
       {
+        titel: "Gewonnen!",
+        datei: "m3_s4.py", hash: "1k9ihis",
+        neu: `<p>Einen Text im Spielfenster zeigst du mit einem <code>TextActor</code> an. Das Spiel hält mit <code>doPause()</code> an:</p>
+<pre>if zeit == 0:
+    addActor(TextActor("ZEIT UM"), Location(3, 3))
+    doPause()</pre>`,
+        aufgabe: [
+          "Ergänze direkt nach dem Hochzählen der Punkte (gleich weit eingerückt): Hat Pac <b>10 Punkte</b>, erscheint <code>\"GEWONNEN\"</code> in Kästchen (3, 3) und das Spiel hält an.",
+          "Starte und friss alle 10 Erdbeeren."
+        ],
+        tipps: [
+          "Die if-Abfrage steht unter <code>setStatusText(...)</code> und ist genauso weit eingerückt.",
+          "<code>if punkte == 10:</code>, darunter eingerückt <code>addActor(TextActor(\"GEWONNEN\"), Location(3, 3))</code> und <code>doPause()</code>"
+        ]
+      },
+      {
         titel: "Game Over",
-        datei: "m3_s4.py", hash: "fiuidq",
+        datei: "m3_s5.py", hash: "fiuidq",
         neu: `<p>Jetzt wird es gefährlich: <b>Geister</b>! Die Kollision mit einem Geist prüfst du genauso wie bei den Erdbeeren – nur mit der Klasse <code>Geist</code>.</p>
-<p>Einen Text zeigst du mit einem <code>TextActor</code> an. Das Spiel hält mit <code>doPause()</code> an:</p>
-<pre>addActor(TextActor("GEWONNEN"), Location(3, 3))
+<p>Zur Erinnerung:</p>
+<pre>addActor(TextActor("VERLOREN"), Location(3, 3))
 doPause()</pre>`,
         aufgabe: [
           "Lege unten mit einer for-Schleife <b>3 Geister</b> in zufällige leere Kästchen.",
@@ -300,9 +480,9 @@ doPause()</pre>`,
         ]
       },
       {
-        titel: "Mission Mampf",
-        datei: "m3_s5.py", hash: "nknhuo",
-        neu: `<p>Fast fertig! Ein Fehler ist noch drin: Nach GAME OVER lässt sich Pac immer noch steuern. Deshalb merkt sich das Spiel in einer Variablen, ob es vorbei ist. Sie kann nur zwei Werte haben: <code>True</code> (wahr) oder <code>False</code> (falsch).</p>
+        titel: "Spielende",
+        datei: "m3_s6.py", hash: "q06999",
+        neu: `<p>Ein Fehler ist noch drin: Nach GAME OVER lässt sich Pac immer noch steuern. Deshalb merkt sich das Spiel in einer Variablen, ob es vorbei ist. Sie kann nur zwei Werte haben: <code>True</code> (wahr) oder <code>False</code> (falsch).</p>
 <pre>spielVorbei = False       # am Anfang: Spiel läuft
 
 # bei GAME OVER:
@@ -315,22 +495,272 @@ spielVorbei = True</pre>
         aufgabe: [
           "Unten im GAME-OVER-Block: Setze <code>spielVorbei</code> auf <code>True</code>.",
           "Am Anfang von <code>onKeyPressed</code> (nach der global-Zeile): Wenn <code>spielVorbei</code> wahr ist, soll die Funktion sofort enden.",
-          "Teste: Nach GAME OVER darf sich Pac nicht mehr bewegen.",
-          "Mission: Friss <b>alle 10 Erdbeeren</b>, ohne einen Geist zu berühren. Dann erscheint das <b>Codewort</b> für Modul 3."
+          "Teste: Laufe in einen Geist und drücke danach noch ein paar Pfeiltasten. Pac darf sich nicht mehr bewegen."
         ],
         tipps: [
           "Bei <code>if spielVorbei:</code> brauchst du kein <code>== True</code> – die Variable ist ja schon wahr oder falsch.",
+          "Zwei Zeilen oben: <code>if spielVorbei:</code> und eingerückt <code>return</code>. Unten: <code>spielVorbei = True</code>"
+        ]
+      },
+      {
+        titel: "Mission Mampf",
+        datei: "m3_s7.py", hash: "7hotia",
+        neu: `<p>Auch nach <b>GEWONNEN</b> ist das Spiel vorbei – Pac soll dann ebenfalls stehen bleiben.</p>
+<p>Dann gilt es: Alle Erdbeeren fressen, ohne einen Geist zu berühren!</p>`,
+        aufgabe: [
+          "Setze im GEWONNEN-Block ebenfalls <code>spielVorbei</code> auf <code>True</code>.",
+          "Mission: Friss <b>alle 10 Erdbeeren</b>, ohne einen Geist zu berühren."
+        ],
+        tipps: [
+          "Die Zeile steht unter <code>doPause()</code> im GEWONNEN-Block, genauso weit eingerückt.",
           "Die Geister liegen bei jedem Start woanders. Erwischt? Einfach neu starten mit ▶."
+        ]
+      },
+      {
+        titel: "Fehlersuche: Mampf",
+        datei: "m3_s8.py", hash: "4ynhxn", art: "fehler",
+        neu: `<p><b>Fehlerdetektiv-Einsatz!</b> Beim Fressen läuft einiges schief – im gelben Feld stecken <b>3 Fehler</b>.</p>
+<ul><li><code>==</code> heißt „ist gleich“, <code>!=</code> heißt „ist ungleich“. Ein Zeichen kann alles umdrehen!</li>
+<li>Wer wird gelöscht? <code>beere.removeSelf()</code> und <code>pac.removeSelf()</code> sind ein großer Unterschied.</li>
+<li>Text und Zahl kann man nicht einfach mit <code>+</code> verbinden.</li></ul>`,
+        aufgabe: [
+          "Finde und repariere die <b>3 Fehler</b> im gelben Feld.",
+          "Friss mindestens 3 Erdbeeren. Die Punkte müssen stimmen."
+        ],
+        tipps: [
+          "Pac verschwindet beim ersten Schritt? Lies den if-Block langsam laut vor.",
+          "Fehler-Doktor meldet „Text und Zahl“: Dann fehlt <code>str(...)</code>."
+        ]
+      },
+      {
+        titel: "Fehlersuche: Zählen",
+        datei: "m3_s9.py", hash: "1sm01so", art: "fehler",
+        neu: `<p>Diesmal sind die Fehler verstreut: In <b>drei</b> gelben Feldern steckt je <b>1 Fehler</b>.</p>
+<ul><li>Eine Funktion darf eine Variable von außen nur verändern, wenn sie mit <code>global</code> angemeldet ist.</li>
+<li>Vergleichen mit <code>==</code>, zuweisen mit <code>=</code>.</li>
+<li>Zähle nach: Wie viele Erdbeeren liegen im Fenster?</li></ul>`,
+        aufgabe: [
+          "Finde und repariere die <b>3 Fehler</b>.",
+          "Friss mindestens 3 Erdbeeren. Die Punkte müssen stimmen."
+        ],
+        tipps: [
+          "<i>UnboundLocalError</i> bedeutet fast immer: <code>global</code> fehlt für diese Variable.",
+          "Es sollen genau 10 Erdbeeren sein. Prüfe <code>range(...)</code>."
+        ]
+      },
+      {
+        titel: "Fehlersuche: Spuk",
+        datei: "m3_s10.py", hash: "nknhuo", art: "fehler",
+        neu: `<p>Der letzte Fall von Modul 3. In drei gelben Feldern steckt je <b>1 Fehler</b>. Einer verhindert, dass Pac sich überhaupt bewegt!</p>
+<p>Denk daran: <code>if spielVorbei:</code> ist wahr, wenn das Spiel <b>vorbei</b> ist. Nur dann soll die Funktion mit <code>return</code> enden.</p>`,
+        aufgabe: [
+          "Finde und repariere die <b>3 Fehler</b>.",
+          "Mission: Friss alle 10 Erdbeeren, ohne einen Geist zu berühren. Dann erscheint das <b>Codewort</b> für Modul 3."
+        ],
+        tipps: [
+          "Pac bewegt sich gar nicht? Dann endet <code>onKeyPressed</code> zu früh.",
+          "Wie heißt die Klasse der Geister genau? Und bei wie vielen Punkten ist man fertig?"
         ]
       }
     ],
     bonus: [
-      "<b>Gewonnen:</b> Wenn alle Erdbeeren gefressen sind, erscheint <code>TextActor(\"GEWONNEN\")</code>. (Tipp: <code>punkte == 10</code>)",
-      "Lass die Geister herumlaufen: eigene <code>act</code>-Methode, die mit <code>from random import *</code> und <code>randint</code> eine zufällige Richtung wählt.",
-      "Füge Superbeeren hinzu, die 5 Punkte bringen."
+      "Lass die Geister herumlaufen: eigene <code>act</code>-Methode, die mit <code>from random import randint</code> eine zufällige Richtung wählt.",
+      "Füge eine <b>Superbeere</b> hinzu (z. B. <code>sprites/token_1.png</code>), die 5 Punkte bringt.",
+      "Gib Pac <b>3 Leben</b>: Bei einem Geist verliert er ein Leben und startet wieder bei (0, 0). Erst bei 0 Leben: GAME OVER."
     ]
   },
-  { nr: 4, name: "TRICKFILM",  kapitel: "Figuren animieren", offen: false },
+  {
+    nr: 4, name: "TRICKFILM", offen: true, hash: "16miftl",
+    kapitel: "Figuren animieren",
+    story: "Bisher gleiten die Figuren wie Pappfiguren über den Bildschirm. Jetzt lernt der Automat Trickfilm: Figuren wechseln ihre Bilder, schauen in Laufrichtung, patrouillieren am Rand – und am Ende läuft alles flüssig Pixel für Pixel.",
+    schritte: [
+      {
+        titel: "Daumenkino",
+        datei: "m4_s1.py", hash: "mv9bcr",
+        neu: `<p>Ein Trickfilm ist wie ein <b>Daumenkino</b>: Mehrere Bilder werden schnell nacheinander gezeigt.</p>
+<p>Eine Figur kann mehrere Bilder haben. Die Dateien heißen dann z. B. <code>rakete_0.png</code>, <code>rakete_1.png</code>, <code>rakete_2.png</code>. Beim Erzeugen gibst du den Namen <b>ohne</b> Nummer an und dahinter die Anzahl der Bilder:</p>
+<pre>Actor.__init__(self, "bilder/rakete.png", 3)</pre>
+<p>Mit <code>showNextSprite()</code> zeigt die Figur ihr nächstes Bild. Nach dem letzten Bild kommt wieder das erste:</p>
+<pre>def act(self):
+    self.showNextSprite()</pre>`,
+        aufgabe: [
+          "Pac bekommt <b>2 Bilder</b>: Ergänze in <code>Actor.__init__</code> hinter dem Bildnamen die Anzahl <code>2</code>.",
+          "Ersetze in <code>act</code> das <code>pass</code>: Pac soll in jedem Takt sein nächstes Bild zeigen.",
+          "Starte. Pac steht still, aber er kaut."
+        ],
+        tipps: [
+          "Die Bilder heißen <code>sprites/pacman_0.gif</code> und <code>sprites/pacman_1.gif</code>. Im Code steht trotzdem nur <code>\"sprites/pacman.gif\"</code>.",
+          "<code>Actor.__init__(self, \"sprites/pacman.gif\", 2)</code> und in act: <code>self.showNextSprite()</code>"
+        ]
+      },
+      {
+        titel: "Spiegelbild",
+        datei: "m4_s2.py", hash: "10ye86",
+        neu: `<p>Pac läuft jetzt hin und her. Diesmal ist er <b>nicht drehbar</b> (kein <code>True</code> beim Erzeugen). Sonst stünde er auf dem Rückweg auf dem Kopf.</p>
+<p><code>turn(180)</code> ändert dann nur die <b>Laufrichtung</b>, das Bild bleibt gleich. Die Figur liefe also rückwärts. Deshalb wird das Bild <b>gespiegelt</b>:</p>
+<pre>self.setHorzMirror(True)    # Bild links-rechts gespiegelt
+self.setHorzMirror(False)   # Bild wieder normal</pre>
+<p>Beispiel: Ein Auto, das an Spalte 7 umkehrt:</p>
+<pre>if self.getX() == 7:
+    self.turn(180)
+    self.setHorzMirror(True)</pre>`,
+        aufgabe: [
+          "Am <b>rechten Rand</b> (Spalte 9): Pac dreht um (<code>turn(180)</code>) und wird gespiegelt.",
+          "Am <b>linken Rand</b> (Spalte 0): Pac dreht um und wird wieder normal angezeigt.",
+          "Starte. Pac muss immer in Laufrichtung schauen."
+        ],
+        tipps: [
+          "Pac läuft rückwärts? Dann passt <code>True</code>/<code>False</code> bei <code>setHorzMirror</code> nicht zur Seite.",
+          "Rechts: <code>if self.getX() == 9:</code>, darunter eingerückt <code>self.turn(180)</code> und <code>self.setHorzMirror(True)</code>. Links genauso mit <code>0</code> und <code>False</code>."
+        ]
+      },
+      {
+        titel: "Alien-Patrouille",
+        datei: "m4_s3.py", hash: "1xus6h2",
+        neu: `<p>Statt jede Randspalte einzeln abzufragen, gibt es eine Abkürzung:</p>
+<pre>if self.isNearBorder():
+    self.turn(180)</pre>
+<p><code>isNearBorder()</code> ist <code>True</code>, wenn die Figur in einem <b>Randkästchen</b> steht: ganz links, ganz rechts, ganz oben oder ganz unten.</p>
+<p>Beim Hinzufügen kannst du die Startrichtung angeben (0 = rechts, 180 = links):</p>
+<pre>addActor(Ufo(), Location(2, 3), 180)</pre>`,
+        aufgabe: [
+          "Ergänze <code>act</code> der Aliens: weitergehen, nächstes Bild zeigen und mit <code>isNearBorder()</code> am Rand umdrehen.",
+          "Setze unten zwei Aliens ins Fenster: eins auf Spalte 3, Zeile 1 mit Richtung <code>0</code>, eins auf Spalte 6, Zeile 4 mit Richtung <code>180</code>.",
+          "Starte. Beide Aliens blinken und fliegen zwischen den Rändern hin und her."
+        ],
+        tipps: [
+          "Schau dir die act-Methode von Pac an. Bei den Aliens sind es nur drei Befehle plus die if-Abfrage.",
+          "<code>self.move()</code>, <code>self.showNextSprite()</code>, <code>if self.isNearBorder():</code> und eingerückt <code>self.turn(180)</code>. Unten: <code>addActor(Alien(), Location(3, 1), 0)</code> usw."
+        ]
+      },
+      {
+        titel: "Nachschub",
+        datei: "m4_s4.py", hash: "8ymniz",
+        neu: `<p>Unten läuft ein <b>Fließband</b> mit Erdbeeren. Rollt eine Erdbeere aus dem Fenster, soll sie gelöscht werden und eine neue am Anfang erscheinen.</p>
+<p><code>self.isInGrid()</code> ist <code>True</code>, solange die Figur <b>im</b> Fenster ist. Mit <code>not</code> kehrst du das um:</p>
+<pre>if not self.isInGrid():           # Figur ist draußen
+    self.removeSelf()             # sich selbst löschen
+    addActor(Stein(), Location(0, 3), 0)   # neuen Stein erzeugen</pre>`,
+        aufgabe: [
+          "Ergänze in <code>act</code> der Erdbeere: Ist sie <b>nicht</b> mehr im Fenster, löscht sie sich selbst.",
+          "Gleich danach erscheint eine <b>neue</b> Erdbeere in Spalte 0, Zeile 5 mit Richtung 0.",
+          "Starte. Es soll immer genau eine Erdbeere auf dem Fließband sein."
+        ],
+        tipps: [
+          "Die Erdbeere verschwindet und nichts kommt nach? Dann fehlt <code>addActor(...)</code> im if-Block.",
+          "<code>if not self.isInGrid():</code>, darunter eingerückt <code>self.removeSelf()</code> und <code>addActor(Erdbeere(), Location(0, 5), 0)</code>"
+        ]
+      },
+      {
+        titel: "Pixelraum",
+        datei: "m4_s5.py", hash: "16z0gc3",
+        neu: `<p>Kästchen von 60 Pixeln machen Bewegungen ruckelig. Für einen flüssigen Film wird jedes Kästchen nur <b>1 Pixel</b> groß:</p>
+<pre>makeGameGrid(600, 360, 1, None, False)
+#            │    │    └ 1 Pixel pro Kästchen
+#            │    └ 360 Pixel hoch
+#            └ 600 Pixel breit</pre>
+<p>Jetzt ist jede <code>Location</code> eine <b>Pixel-Koordinate</b>: <code>Location(0, 0)</code> ist oben links, <code>Location(599, 359)</code> unten rechts.</p>
+<p>Mit <code>range(start, ende, schritt)</code> zählst du in Sprüngen:</p>
+<pre>for y in range(40, 360, 80):      # y = 40, 120, 200, 280
+    addActor(Stein(), Location(20, y))</pre>`,
+        aufgabe: [
+          "Setze mit <code>for</code> und <code>range</code> 6 Kugeln in die Höhe <b>y = 60</b>, und zwar bei <b>x = 50, 150, 250, 350, 450, 550</b>.",
+          "Setze Pac genau in die <b>Mitte</b> des Fensters.",
+          "Starte und schau dir an, wo die Kugeln liegen."
+        ],
+        tipps: [
+          "Bei <code>range(50, 600, 100)</code> beginnst du bei 50 und springst immer um 100 weiter.",
+          "Die Mitte von 600 ist 300, die Mitte von 360 ist 180: <code>addActor(Pac(), Location(300, 180))</code>"
+        ]
+      },
+      {
+        titel: "Zeitlupe",
+        datei: "m4_s6.py", hash: "tl00u7",
+        neu: `<p>Wie weit eine Figur pro Takt geht, gibst du jetzt in Pixeln an:</p>
+<pre>self.move(4)     # 4 Pixel weiter</pre>
+<p>Wie schnell der Takt ist, stellst du in Millisekunden ein:</p>
+<pre>setSimulationPeriod(80)   # alle 80 ms ein Takt</pre>
+<p>Je kleiner die Zahl, desto mehr Takte pro Sekunde – der Film läuft flüssiger.</p>`,
+        aufgabe: [
+          "Pac soll pro Takt <b>6 Pixel</b> weit gehen.",
+          "Stelle unten den Takt auf <b>50 Millisekunden</b>.",
+          "Starte. Pac läuft jetzt flüssig nach rechts (und noch aus dem Fenster – das reparierst du gleich)."
+        ],
+        tipps: [
+          "Die Zahl kommt in die Klammern von <code>move</code>.",
+          "<code>self.move(6)</code> und <code>setSimulationPeriod(50)</code>"
+        ]
+      },
+      {
+        titel: "Mission Trickfilm",
+        datei: "m4_s7.py", hash: "ncw5qp",
+        neu: `<p>Am Rand umdrehen – aber wie? <code>isNearBorder()</code> hilft hier nicht mehr, denn das Randkästchen ist nur 1 Pixel breit. Darum fragst du die Position selbst ab, z. B.:</p>
+<pre>if self.getX() >= 450:
+    ...</pre>
+<p><code>&gt;=</code> heißt „größer oder gleich“, <code>&lt;=</code> heißt „kleiner oder gleich“.</p>`,
+        aufgabe: [
+          "Ändere die beiden Rand-Abfragen: Pac dreht um, wenn er <b>30 Pixel oder weniger</b> vom rechten Rand (600) bzw. vom linken Rand (0) entfernt ist.",
+          "Mission: Pac läuft flüssig einmal nach rechts und zurück."
+        ],
+        tipps: [
+          "Rechts: 600 − 30 = 570.",
+          "<code>if self.getX() &gt;= 570:</code> und <code>if self.getX() &lt;= 30:</code>"
+        ]
+      },
+      {
+        titel: "Fehlersuche: Bilder",
+        datei: "m4_s8.py", hash: "hh9osc", art: "fehler",
+        neu: `<p><b>Fehlerdetektiv-Einsatz im Filmstudio!</b> In den beiden gelben Feldern stecken zusammen <b>3 Fehler</b>.</p>
+<ul><li>Zwischen den Werten in Klammern steht immer ein <b>Komma</b>.</li>
+<li>Groß/Klein: <code>showNextSprite</code> – jedes neue Wort beginnt groß.</li>
+<li>Schaut Pac immer in Laufrichtung? Sonst stimmt die Spiegelung nicht.</li></ul>`,
+        aufgabe: [
+          "Finde und repariere die <b>3 Fehler</b>.",
+          "Pac muss flüssig hin und her laufen und dabei immer nach vorn schauen."
+        ],
+        tipps: [
+          "Zwei Fehler meldet der Fehler-Doktor.",
+          "Am linken Rand muss Pac wieder <b>normal</b> angezeigt werden: <code>setHorzMirror(False)</code>."
+        ]
+      },
+      {
+        titel: "Fehlersuche: Kugeln",
+        datei: "m4_s9.py", hash: "18jggo3", art: "fehler",
+        neu: `<p>Die Kugelreihe ist kaputt. In den beiden gelben Feldern stecken zusammen <b>3 Fehler</b>.</p>
+<ul><li>Klassen wie <code>Actor</code> beginnen mit einem <b>Großbuchstaben</b>.</li>
+<li>Jede geöffnete Klammer muss wieder geschlossen werden.</li>
+<li>Zähle die Kugeln: Sind es wirklich 6?</li></ul>`,
+        aufgabe: [
+          "Finde und repariere die <b>3 Fehler</b>.",
+          "Am Ende liegen genau 6 Kugeln bei y = 60."
+        ],
+        tipps: [
+          "Zähle bei <code>addActor(Kugel(), Location(x, 60)</code> die Klammern.",
+          "Viel zu viele Kugeln? Dann ist der Sprung in <code>range(50, 600, ...)</code> zu klein."
+        ]
+      },
+      {
+        titel: "Fehlersuche: Pixelfilm",
+        datei: "m4_s10.py", hash: "16miftl", art: "fehler",
+        neu: `<p>Die Premiere steht kurz bevor – aber der Film läuft nicht richtig. In den gelben Feldern stecken zusammen <b>3 Fehler</b>.</p>
+<p>Ein Fehler zeigt sich erst, wenn Pac am linken Rand ankommt. Beobachte also bis zum Schluss!</p>`,
+        aufgabe: [
+          "Finde und repariere die <b>3 Fehler</b>.",
+          "Pac läuft flüssig mit 6 Pixeln pro Takt einmal nach rechts und zurück. Dann erscheint das <b>Codewort</b> für Modul 4."
+        ],
+        tipps: [
+          "Das Prüfmodul sagt dir, ob Pac zu langsam ist oder die falsche Schrittweite hat.",
+          "Groß/Klein bei <code>getX</code>! Und wie viele Millisekunden soll ein Takt dauern?"
+        ]
+      }
+    ],
+    bonus: [
+      "<b>Wütender Pac:</b> Es gibt sogar 3 Pac-Bilder. Was passiert mit <code>Actor.__init__(self, \"sprites/pacman.gif\", 3)</code>?",
+      "<b>Disco:</b> <code>sprites/peg.png</code> hat 6 Bilder in verschiedenen Farben. Lass eine Kugel über den Bildschirm hüpfen und dabei die Farbe wechseln.",
+      "Setze ins Pixel-Fenster eine Figur, die mit <code>isNearBorder()</code> umkehren soll. Was fällt dir auf? Warum?",
+      "Lass auch die Aliens im Pixel-Fenster fliegen – schneller als Pac: <code>self.move(10)</code>."
+    ]
+  },
   { nr: 5, name: "MAUSKLICK",  kapitel: "Maus-Events", offen: false },
   { nr: 6, name: "GREIFARM",   kapitel: "Maus-Events mit MouseTouchListener", offen: false },
   { nr: 7, name: "BEDIENFELD", kapitel: "GUI-Elemente: Buttons und Texte", offen: false },

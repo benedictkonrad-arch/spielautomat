@@ -12,10 +12,12 @@ class Pac(Actor):
 
 # Diese Funktion wird bei JEDEM Tastendruck aufgerufen.
 def onKeyPressed(e):
-    # >>> HIER: Hole den Tastencode mit e.getKeyCode() und gib ihn mit print aus.
+    # >>> HIER: Hole den Tastencode mit e.getKeyCode()
+    #           und gib ihn mit print aus.
     pass
 
-# >>> HIER: Melde die Funktion beim Spielfenster an:  keyPressed = onKeyPressed
+# >>> HIER: Melde die Funktion beim Spielfenster an:
+#           keyPressed = onKeyPressed
 makeGameGrid(10, 8, 60, Color.white, False)
 setBgColor(20, 20, 60)
 setTitle("Spielautomat - Steuerkreuz")
@@ -23,7 +25,8 @@ setTitle("Spielautomat - Steuerkreuz")
 pac = Pac()
 addActor(pac, Location(4, 3))
 
-# >>> HIER: Trage die Tastencodes ein, die du herausgefunden hast.
+# >>> HIER: Trage die Tastencodes ein, die du
+#           herausgefunden hast.
 LINKS = 0
 OBEN = 0
 RECHTS = 0

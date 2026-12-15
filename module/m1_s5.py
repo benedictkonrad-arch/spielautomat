@@ -1,5 +1,5 @@
 # ======================================================
-#  DER SPIELAUTOMAT  -  Modul 1, Schritt 5: UMKEHREN
+#  DER SPIELAUTOMAT  -  Modul 1, Schritt 5: PAC LAEUFT
 #  Was zu tun ist, steht links im HANDBUCH.
 #  Aendere nur die Stellen mit  >>> HIER
 # ======================================================
@@ -10,15 +10,21 @@ class Pac(Actor):
     def __init__(self):
         Actor.__init__(self, True, "sprites/pacman.gif")
 
+    # act() wird in jedem Takt automatisch aufgerufen
     def act(self):
-        self.move()
-        # >>> HIER: Am rechten Rand (Spalte 9) umdrehen ...
-        # >>> HIER: ... und am linken Rand (Spalte 0) auch.
+        # >>> HIER: Pac soll in jedem Takt ein Kaestchen
+        #           weitergehen.
+        pass
 
 # Die Geister
 class Geist(Actor):
     def __init__(self):
         Actor.__init__(self, "sprites/ghost.png")
+
+# Die Erdbeeren
+class Erdbeere(Actor):
+    def __init__(self):
+        Actor.__init__(self, "sprites/strawberry.gif", 2)
 
 # Das Spielfenster
 makeGameGrid(10, 6, 60, Color.white, False)
@@ -28,6 +34,8 @@ setTitle("Spielautomat")
 addActor(Pac(), Location(0, 2), 0)
 for x in [2, 5, 8]:
     addActor(Geist(), Location(x, 4))
+for x in range(10):
+    addActor(Erdbeere(), Location(x, 0))
 
 show()
 doRun()
@@ -101,15 +109,11 @@ def _pruefe():
     if len(pacs) != 1:
         return "Pac fehlt."
     p = pacs[0]
-    if not p.isInGrid():
-        return "Pac ist aus dem Fenster gelaufen. Er muss am Rand umdrehen. Starte neu."
-    if p.getX() == 9:
-        _st["rechts"] = True
-    if _st.get("rechts") and p.getX() == 0:
-        _st["links"] = True
-    if _st.get("links") and p.getX() >= 2:
+    if p.getX() >= 3 or not p.isInGrid():
         return ""
-    return "Beobachte: Pac muss am rechten UND am linken Rand umdrehen ..."
+    if _st["t"] > 12:
+        return "Pac bewegt sich noch nicht. Steht self.move() in der Methode act()?"
+    return "Beobachte Pac ..."
 
 def _pruefmodul():
     gesagt = ""
@@ -124,8 +128,8 @@ def _pruefmodul():
             hinweis = "Da fehlt noch etwas (" + str(fehler) + ")."
         if hinweis == "":
             print("")
-            print("*** MODUL 1 REPARIERT! ***")
-            print("CODEWORT:", _wort([61, 53, 60, 54, 56, 32, 39, 32]))
+            print("*** SCHRITT 5 GESCHAFFT! ***")
+            print("SCHRITTCODE:", _wort([49, 53, 62, 32, 43, 52, 59, 51]))
             return
         if hinweis != gesagt:
             gesagt = hinweis

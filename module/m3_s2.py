@@ -10,6 +10,7 @@ class Pac(Actor):
     def __init__(self):
         Actor.__init__(self, True, "sprites/pacman.gif")
 
+# Die Erdbeeren
 class Erdbeere(Actor):
     def __init__(self):
         Actor.__init__(self, "sprites/strawberry.gif", 2)
@@ -33,7 +34,8 @@ def onKeyPressed(e):
     if isInGrid(pac.getNextMoveLocation()):
         pac.move()
 
-    # >>> HIER: Liegt im Kaestchen von Pac eine Erdbeere? Dann soll sie verschwinden.
+    # >>> HIER: Liegt im Kaestchen von Pac eine Erdbeere?
+    #           Dann soll sie verschwinden.
 
 makeGameGrid(10, 8, 60, Color.white, False, keyPressed = onKeyPressed)
 setBgColor(20, 20, 60)

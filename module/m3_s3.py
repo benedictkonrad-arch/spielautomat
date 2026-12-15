@@ -10,6 +10,7 @@ class Pac(Actor):
     def __init__(self):
         Actor.__init__(self, True, "sprites/pacman.gif")
 
+# Die Erdbeeren
 class Erdbeere(Actor):
     def __init__(self):
         Actor.__init__(self, "sprites/strawberry.gif", 2)
@@ -23,7 +24,8 @@ UNTEN = 40
 punkte = 0
 
 def onKeyPressed(e):
-    # >>> HIER: punkte ist eine globale Variable. Sag das der Funktion:
+    # >>> HIER: punkte ist eine globale Variable.
+    #           Sag das der Funktion:
     keyCode = e.getKeyCode()
     if keyCode == RECHTS:
         pac.setDirection(0)
@@ -39,12 +41,14 @@ def onKeyPressed(e):
     beere = getOneActorAt(pac.getLocation(), Erdbeere)
     if beere != None:
         beere.removeSelf()
-        # >>> HIER: punkte um 1 erhoehen und in der Statusleiste anzeigen.
+        # >>> HIER: punkte um 1 erhoehen und in der
+        #           Statusleiste anzeigen.
 
 makeGameGrid(10, 8, 60, Color.white, False, keyPressed = onKeyPressed)
 setBgColor(20, 20, 60)
 setTitle("Spielautomat - Mampfmodus")
-# >>> HIER: Statusleiste (30 Pixel hoch) einschalten und "Punkte: 0" anzeigen.
+# >>> HIER: Statusleiste (30 Pixel hoch) einschalten
+#           und "Punkte: 0" anzeigen.
 
 pac = Pac()
 addActor(pac, Location(0, 0))
@@ -118,13 +122,22 @@ def _wort(z):
         w = w + chr(z[i] ^ ord(k[i % len(k)]))
     return w
 
-def _pruefe():
-    gefressen = 10 - len(_figuren("Erdbeere"))
-    if gefressen < 2:
-        return "Friss mindestens 2 Erdbeeren und beobachte die Statusleiste."
+def _fressen(mind):
+    if len(_figuren("Pac")) == 0:
+        return "Pac ist verschwunden! Wer wird bei removeSelf() eigentlich geloescht?"
+    n = len(_figuren("Erdbeere"))
+    _st["max"] = max(_st.get("max", 0), n)
+    if _st["max"] > 10:
+        return "Am Anfang liegen " + str(_st["max"]) + " Erdbeeren im Fenster. Es sollen genau 10 sein."
+    gefressen = 10 - n
+    if gefressen < mind:
+        return "Friss mindestens " + str(mind) + " Erdbeeren und beobachte die Statusleiste."
     if punkte != gefressen:
         return "Die Variable punkte ist " + str(punkte) + ", gefressen hast du aber " + str(gefressen) + " Erdbeeren."
     return ""
+
+def _pruefe():
+    return _fressen(2)
 
 def _pruefmodul():
     gesagt = ""
