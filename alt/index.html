@@ -278,8 +278,8 @@
 
 <div id="lehrer"><div class="karte" id="lehrerKarte"></div></div>
 
-<script src="../module.js?v=6"></script>
-<script src="../loesungen.js?v=3"></script>
+<script src="../module.js?v=8"></script>
+<script src="../loesungen.js?v=5"></script>
 <script>
 // ---------- LZ-String (compressToEncodedURIComponent) fuer WebTigerPython-Links ----------
 function lzc(s){var key="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-$";var bpc=6;
@@ -663,7 +663,7 @@ $("btnLaden").onclick = () => {
 };
 
 // =================== LEHRKRAFT (Strg + Alt + L) ===================
-const LK = {"1": [[53, 53, 39, 54, 56, 36, 39], [35, 49, 42, 40, 45, 47], [52, 53, 32, 54, 56, 36, 39], [49, 53, 62, 32, 43, 52, 59, 51], [61, 53, 60, 54, 56, 32, 39, 32]], "2": [[39, 49, 58, 49, 45, 53, 32, 38], [33, 53, 42, 45, 56, 50], [33, 57, 42, 45, 56, 52, 59, 51], [62, 49, 60, 32, 62], [57, 63, 48, 54, 56, 40, 54, 63]], "3": [[41, 37, 47, 36, 32, 45], [56, 63, 37, 41, 37, 50, 60, 59, 33], [35, 37, 39, 46, 56, 36], [52, 53, 58, 53, 41, 47, 38, 32], [62, 49, 36, 53, 42, 44, 58, 48, 58, 62]]};
+// Codewoerter (LK) stehen verschleiert in ../loesungen.js
 function lkWort(z){ let w = ""; const k = "spielautomat"; for (let i = 0; i < z.length; i++) w += String.fromCharCode(z[i] ^ k.charCodeAt(i % k.length)); return w; }
 function lkText(id){
   try {

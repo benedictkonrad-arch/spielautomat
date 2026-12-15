@@ -1,5 +1,5 @@
 # ======================================================
-#  DER SPIELAUTOMAT  -  Modul 2, Schritt 5: MISSION CHIP
+#  DER SPIELAUTOMAT  -  Modul 2, Schritt 5: SPURENLEGER
 #  Was zu tun ist, steht links im HANDBUCH.
 #  Aendere nur die Stellen mit  >>> HIER
 # ======================================================
@@ -10,13 +10,10 @@ class Pac(Actor):
     def __init__(self):
         Actor.__init__(self, True, "sprites/pacman.gif")
 
-class Chip(Actor):
+# Spuren, die Pac mit der Leertaste legt
+class Spur(Actor):
     def __init__(self):
-        Actor.__init__(self, "sprites/token_0.png")
-
-class Ausgang(Actor):
-    def __init__(self):
-        Actor.__init__(self, "sprites/redtarget.gif")
+        Actor.__init__(self, "sprites/peg_0.png")
 
 # Tastencodes der Pfeiltasten
 LINKS = 37
@@ -26,6 +23,9 @@ UNTEN = 40
 
 def onKeyPressed(e):
     keyCode = e.getKeyCode()
+    # >>> HIER: Bei der Leertaste (Code 32) eine Spur in
+    #           Pacs Kaestchen legen und die Funktion
+    #           sofort mit return beenden.
     if keyCode == RECHTS:
         pac.setDirection(0)
     elif keyCode == LINKS:
@@ -41,8 +41,6 @@ def onKeyPressed(e):
 makeGameGrid(10, 8, 60, Color.white, False, keyPressed = onKeyPressed)
 setBgColor(20, 20, 60)
 setTitle("Spielautomat - Steuerkreuz")
-
-# >>> HIER: Lege den Chip unten rechts (9, 7) und den Ausgang oben links (0, 0) ab.
 
 pac = Pac()
 addActor(pac, Location(4, 3))
@@ -115,28 +113,10 @@ def _wort(z):
     return w
 
 def _pruefe():
-    ausgaenge = _figuren("Ausgang")
-    chips = _figuren("Chip")
-    if len(ausgaenge) == 0:
-        return "Der Ausgang fehlt noch im Spielfenster."
-    a = ausgaenge[0]
-    if a.getX() != 0 or a.getY() != 0:
-        return "Der Ausgang soll oben links liegen: Location(0, 0)."
-    if not _st.get("chip"):
-        if len(chips) == 0:
-            return "Der Chip fehlt noch im Spielfenster."
-        c = chips[0]
-        if c.getX() != 9 or c.getY() != 7:
-            return "Der Chip soll unten rechts liegen: Location(9, 7)."
-        if pac.getX() == 9 and pac.getY() == 7:
-            c.hide()
-            _st["chip"] = True
-            print("Pruefmodul: Chip eingesammelt! Jetzt schnell zum Ausgang oben links.")
-        else:
-            return "Mission: Hol den Chip unten rechts!"
-    if pac.getX() == 0 and pac.getY() == 0:
+    n = len(_figuren("Spur"))
+    if n >= 3:
         return ""
-    return "Jetzt zum Ausgang oben links!"
+    return "Lege mit der Leertaste mindestens 3 Spuren (bisher: " + str(n) + ")."
 
 def _pruefmodul():
     gesagt = ""
@@ -151,8 +131,8 @@ def _pruefmodul():
             hinweis = "Da fehlt noch etwas (" + str(fehler) + ")."
         if hinweis == "":
             print("")
-            print("*** MODUL 2 REPARIERT! ***")
-            print("CODEWORT:", _wort([57, 63, 48, 54, 56, 40, 54, 63]))
+            print("*** SCHRITT 5 GESCHAFFT! ***")
+            print("SCHRITTCODE:", _wort([56, 34, 60, 32, 33, 36, 57]))
             return
         if hinweis != gesagt:
             gesagt = hinweis

@@ -98,13 +98,16 @@
   .hb-toggle { width: 26px; height: 26px; border-radius: 6px; border: 2px solid var(--grey); background: none; color: var(--text); cursor: pointer; flex: 0 0 auto; padding: 0; }
   .tabs { display: flex; gap: 6px; padding: 10px; border-bottom: 2px solid #2a2260; flex-wrap: wrap; }
   .tabs button {
-    flex: 1 1 0; min-width: 34px; padding: 8px 0; border-radius: 6px; cursor: pointer;
+    flex: 1 0 calc(20% - 5px); min-width: 34px; padding: 8px 0; border-radius: 6px; cursor: pointer;
     font-family: var(--pixel); font-size: 10px; background: #0a0720; color: var(--muted); border: 2px solid #3a3270;
   }
   .tabs button.fertig { border-color: var(--green); color: var(--green); }
   .tabs button.an { background: var(--neon); color: #1a1240; border-color: var(--neon); }
   .tabs button.gesperrt { opacity: .35; cursor: not-allowed; }
-  .tabs button.bonus { flex: 1.6 1 0; font-size: 8px; }
+  .tabs button.bonus { flex: 1 0 100%; font-size: 8px; }
+  .tabs button.fs { border-style: dashed; border-color: #ff8a5c; color: #ffb08a; }
+  .tabs button.fs.fertig { border-color: var(--green); color: var(--green); }
+  .tabs button.fs.an { background: #ff8a5c; color: #1a1240; border-color: #ff8a5c; }
   .handbuch { --hb: 15px; }
   .hb-inhalt { overflow: auto; padding: 14px 16px 20px; font-size: var(--hb); line-height: 1.6; flex: 1; }
   .hb-inhalt p { margin: 0 0 10px; }
@@ -374,9 +377,9 @@
 </div></div>
 
 <script src="live-config.js?v=1"></script>
-<script src="module.js?v=6"></script>
-<script src="loesungen.js?v=3"></script>
-<script src="loesungen_luecken.js?v=1"></script>
+<script src="module.js?v=8"></script>
+<script src="loesungen.js?v=5"></script>
+<script src="loesungen_luecken.js?v=3"></script>
 <script src="cm6.js?v=1"></script>
 <script>
 // ---------- LZ-String (compressToEncodedURIComponent) fuer WebTigerPython-Links ----------
@@ -406,6 +409,17 @@ function lsSet(k, v){ try { localStorage.setItem(k, v); } catch(e){} }
 function lsDel(k){ try { localStorage.removeItem(k); } catch(e){} }
 let repariert = []; try { repariert = JSON.parse(lsGet(SPEICHER, "[]")) || []; } catch(e){}
 function speichereStand(){ lsSet(SPEICHER, JSON.stringify(repariert)); }
+// Umstellung Dez. 2026: Module 1-3 hatten 5 Schritte, jetzt 10 (7 programmieren + 3 Fehlersuche).
+// Alter Fortschritt wird auf die neuen Schrittnummern umgerechnet; reparierte Module bleiben repariert.
+if (!lsGet("sa3_umgestellt", "")) {
+  const ALT = { 1: [0, 1, 2, 3, 5, 10], 2: [0, 1, 2, 3, 4, 10], 3: [0, 1, 2, 3, 5, 10] };
+  for (const nr in ALT) {
+    const k = "sa_schritte_" + nr, v = lsGet(k, null);
+    if (repariert.includes(Number(nr))) lsSet(k, "10");
+    else if (v !== null) lsSet(k, String(ALT[nr][Math.min(5, Number(v) || 0)]));
+  }
+  lsSet("sa3_umgestellt", "1");
+}
 
 // Schritt-Fortschritt: Anzahl geschaffter Schritte pro Modul
 function geschafft(m){ return Number(lsGet("sa_schritte_" + m.nr, repariert.includes(m.nr) ? m.schritte.length : 0)); }
@@ -453,8 +467,8 @@ function zeichneLeiste(){
   let h = "";
   m.schritte.forEach((st, i) => {
     const s = i + 1;
-    const k = [s === ansicht ? "an" : "", s <= g ? "fertig" : "", !schrittFrei(m, s) ? "gesperrt" : ""].join(" ");
-    h += `<button class="${k}" data-s="${s}" title="Schritt ${s}: ${st.titel}">${s <= g && s !== ansicht ? "✔" : s}</button>`;
+    const k = [s === ansicht ? "an" : "", s <= g ? "fertig" : "", !schrittFrei(m, s) ? "gesperrt" : "", st.art === "fehler" ? "fs" : ""].join(" ");
+    h += `<button class="${k}" data-s="${s}" title="${st.art === "fehler" ? "Fehlersuche – " : ""}Schritt ${s}: ${st.titel}">${s <= g && s !== ansicht ? "✔" : s}</button>`;
   });
   h += `<button class="bonus ${ansicht === "bonus" ? "an" : ""}" data-s="bonus" title="Bonus-Level (freier Modus)">BONUS</button>`;
   $("schrittleiste").innerHTML = h;
@@ -559,7 +573,11 @@ function baueDekoration(state){
       else { k = "cm-gesperrt"; auftrag = false; }
     }
     if (n === fz) k = (k ? k + " " : "") + "cm-fehler";
-    if (k) deko.push(Decoration.line({ class: k }).range(z.from));
+    // Haengender Einzug: umgebrochene Fortsetzung beginnt eingerueckt unter dem Text, nicht am linken Rand
+    const ein = z.text.length - z.text.trimStart().length, rest = z.text.slice(ein);
+    const h = ein + (/^# >>> HIER: /.test(rest) ? 12 : /^#\s{3,}/.test(rest) ? (/^#\s+/.exec(rest)[0].length) : rest.startsWith("#") ? 2 : 4);
+    const attr = { style: `padding-left: calc(${h}ch + 6px); text-indent: -${h}ch;` };
+    deko.push(Decoration.line(k ? { class: k, attributes: attr } : { attributes: attr }).range(z.from));
   }
   return Decoration.set(deko);
 }
@@ -638,9 +656,12 @@ function lueckenTexte(){
 }
 
 // ---------- Speichern ----------
-function lueckenKey(m, s){ return "sa2_luecken_" + m + "_" + s; }
+function lueckenKey(m, s){ return "sa3_luecken_" + m + "_" + s; }
 function freiKey(m){ return "sa2_frei_" + m; }
 function altKey(m, s){ return "sa_code_" + m + "_" + s; }       // Code der alten Seite (nur lesen)
+// Die alte Seite hatte 5 Schritte pro Modul: neuer Schritt -> alter Schritt (Bonus = alter Schritt 5)
+const ALT_SCHRITT = { 1: { 1: 1, 2: 2, 3: 3, 5: 4, 6: 5 }, 2: { 1: 1, 2: 2, 3: 3, 4: 4, 7: 5 }, 3: { 1: 1, 2: 2, 3: 3, 5: 4, 7: 5 } };
+function altSchritt(m, s){ if (s === "bonus") return ALT_SCHRITT[m] ? 5 : null; return (ALT_SCHRITT[m] || {})[s] || null; }
 function sichereCode(){
   if (!imEditor) return;
   if (imEditor.s === "bonus") lsSet(freiKey(imEditor.m), editor.state.doc.toString());
@@ -679,7 +700,7 @@ async function ladeSchritt(s, frisch){
       const letzter = m.schritte.length;
       const d = await holeDaten(m, letzter);
       let text = !frisch ? lsGet(freiKey(m.nr), null) : null;
-      if (!text && !frisch) { const alt = lsGet(altKey(m.nr, letzter), null); if (alt) text = ohnePruefmodul(alt); }
+      if (!text && !frisch) { const as = altSchritt(m.nr, "bonus"); const alt = as ? lsGet(altKey(m.nr, as), null) : null; if (alt) text = ohnePruefmodul(alt); }
       if (!text) text = baueDoc(d, gespeicherteLuecken(m.nr, letzter)).text;
       if (nr !== ladeNr) return;
       imEditor = { m: m.nr, s: "bonus" };
@@ -703,7 +724,7 @@ async function ladeSchritt(s, frisch){
 // ---------- Alter Code (von der Live-Seite), nur lesen ----------
 function altCodeFuer(){
   if (!imEditor || !aktuell) return null;
-  const s = imEditor.s === "bonus" ? aktuell.schritte.length : imEditor.s;
+  const s = altSchritt(aktuell.nr, imEditor.s); if (!s) return null;
   const t = lsGet(altKey(aktuell.nr, s), null);
   return t ? { s, text: ohnePruefmodul(t) } : null;
 }
@@ -874,7 +895,7 @@ function erklaereFehler(txt){
     else if (/einger(ü|ue)ckt|Einr(ü|ue)ckung/i.test(text)) hilfe = "Die <b>Einrückung</b> stimmt nicht. " + esc(text);
     else if (/Klammer/i.test(text)) hilfe = "Mit den <b>Klammern</b> stimmt etwas nicht. " + esc(text);
     const inhalt = nr ? (letzterCode.split("\n")[nr - 1] || "").trim() : "";
-    return { html: `<div>${hilfe}</div>` + (nr ? `<div class="zeile">➜ <b>Zeile ${nr}</b> (im Editor rot markiert)${inhalt ? ": <code>" + esc(inhalt) + "</code>" : ""}</div>` : "") + `<div class="zeile">Meldung: <code>${esc(text.slice(0, 160))}</code></div>`, nr };
+    return { html: `<div>${hilfe}</div>` + (nr ? `<div class="zeile">➜ <b>Zeile ${nr}</b> (im Editor rot markiert)${inhalt ? ": <code>" + esc(inhalt) + "</code>" : ""}</div>` : ""), nr };
   }
   let nr = null, nrRunfile = null; const re = /File "([^"]+)", line (\d+)[^\n]*\n\s*([^\n]*)/g; let r;
   while ((r = re.exec(txt))) {
@@ -910,7 +931,7 @@ function erklaereFehler(txt){
     const inhalt = (letzterCode.split("\n")[nr - 1] || "").trim();
     zeileHtml = `<div class="zeile">➜ <b>Zeile ${nr}</b> (im Editor rot markiert)${inhalt ? ": <code>" + esc(inhalt) + "</code>" : ""}</div>`;
   }
-  return { html: `<div>${hilfe}</div>${zeileHtml}<div class="zeile">Original: <code>${esc(fehler.slice(0, 160))}</code></div>`, nr };
+  return { html: `<div>${hilfe}</div>${zeileHtml}`, nr };
 }
 window.addEventListener("message", (e) => {
   if (e.origin !== WTP || !aktuell) return;
@@ -1011,7 +1032,7 @@ $("btnLaden").onclick = () => {
 };
 
 // =================== LEHRKRAFT (Strg + Alt + L) ===================
-const LK = {"1": [[53, 53, 39, 54, 56, 36, 39], [35, 49, 42, 40, 45, 47], [52, 53, 32, 54, 56, 36, 39], [49, 53, 62, 32, 43, 52, 59, 51], [61, 53, 60, 54, 56, 32, 39, 32]], "2": [[39, 49, 58, 49, 45, 53, 32, 38], [33, 53, 42, 45, 56, 50], [33, 57, 42, 45, 56, 52, 59, 51], [62, 49, 60, 32, 62], [57, 63, 48, 54, 56, 40, 54, 63]], "3": [[41, 37, 47, 36, 32, 45], [56, 63, 37, 41, 37, 50, 60, 59, 33], [35, 37, 39, 46, 56, 36], [52, 53, 58, 53, 41, 47, 38, 32], [62, 49, 36, 53, 42, 44, 58, 48, 58, 62]]};
+// Codewoerter (LK) und Loesungen (LKD) stehen verschleiert in loesungen.js
 function lkWort(z){ let w = ""; const k = "spielautomat"; for (let i = 0; i < z.length; i++) w += String.fromCharCode(z[i] ^ k.charCodeAt(i % k.length)); return w; }
 function lkEntschluessle(s){
   const k = "spielautomat-lehrkraft"; const raw = atob(s); const b = new Uint8Array(raw.length);
@@ -1032,6 +1053,14 @@ function oeffneLehrer(){
           <button class="btn" data-sprung="${m.nr}:${i + 1}" title="Springt zum Schritt mit dem Startcode">SPRINGEN</button></td></tr>
         <tr id="lkz_${m.nr}_${i + 1}" style="display:none"><td colspan="3"><pre class="lkcode"></pre></td></tr>`;
     });
+    (m.bonus || []).forEach((b, i) => {
+      const id = m.nr + "_b" + (i + 1);
+      if (typeof LKD === "undefined" || !LKD[id]) return;
+      const kurz = b.replace(/<[^>]+>/g, "").slice(0, 70);
+      h += `<tr><td colspan="2">Bonus ${i + 1}: <span class="klein">${kurz}${kurz.length >= 70 ? "…" : ""}</span></td>
+        <td style="text-align:right;white-space:nowrap"><button class="btn" data-zeige="${id}">LÖSUNGSVORSCHLAG</button></td></tr>
+        <tr id="lkz_${id}" style="display:none"><td colspan="3"><pre class="lkcode"></pre></td></tr>`;
+    });
     h += `</table>`;
   });
   h += `<div class="reihe">
@@ -1050,7 +1079,7 @@ function oeffneLehrer(){
     const z = $("lkz_" + b.dataset.zeige); const offen = z.style.display !== "none";
     if (!offen) { const t = lkText(b.dataset.zeige) || "Lösung nicht gefunden."; z.querySelector("pre").textContent = t.split("# ========= PRUEFMODUL")[0].replace(/\n# #+\n#  TESTGERAET[\s\S]*$/, "").trimEnd(); }
     z.style.display = offen ? "none" : "";
-    b.textContent = offen ? "LÖSUNG" : "AUSBLENDEN";
+    b.textContent = offen ? (b.dataset.zeige.includes("_b") ? "LÖSUNGSVORSCHLAG" : "LÖSUNG") : "AUSBLENDEN";
   });
   $("lehrerKarte").querySelectorAll("[data-lade]").forEach(b => b.onclick = () => {
     const [nr, s] = b.dataset.lade.split(":").map(Number);

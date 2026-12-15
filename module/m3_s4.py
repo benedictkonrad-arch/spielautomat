@@ -1,5 +1,5 @@
 # ======================================================
-#  DER SPIELAUTOMAT  -  Modul 3, Schritt 4: GAME OVER
+#  DER SPIELAUTOMAT  -  Modul 3, Schritt 4: GEWONNEN
 #  Was zu tun ist, steht links im HANDBUCH.
 #  Aendere nur die Stellen mit  >>> HIER
 # ======================================================
@@ -10,14 +10,10 @@ class Pac(Actor):
     def __init__(self):
         Actor.__init__(self, True, "sprites/pacman.gif")
 
+# Die Erdbeeren
 class Erdbeere(Actor):
     def __init__(self):
         Actor.__init__(self, "sprites/strawberry.gif", 2)
-
-# Die Geister
-class Geist(Actor):
-    def __init__(self):
-        Actor.__init__(self, "sprites/ghost.png")
 
 # Tastencodes der Pfeiltasten
 LINKS = 37
@@ -46,8 +42,8 @@ def onKeyPressed(e):
         beere.removeSelf()
         punkte = punkte + 1
         setStatusText("Punkte: " + str(punkte))
-
-    # >>> HIER: Steht Pac auf einem Geist? Dann GAME OVER anzeigen und das Spiel anhalten.
+        # >>> HIER: Bei 10 Punkten "GEWONNEN" anzeigen
+        #           und das Spiel anhalten.
 
 makeGameGrid(10, 8, 60, Color.white, False, keyPressed = onKeyPressed)
 setBgColor(20, 20, 60)
@@ -59,8 +55,6 @@ pac = Pac()
 addActor(pac, Location(0, 0))
 for i in range(10):
     addActor(Erdbeere(), getRandomEmptyLocation())
-
-# >>> HIER: Lege mit einer for-Schleife 3 Geister in zufaellige leere Kaestchen.
 
 show()
 doRun()
@@ -130,13 +124,12 @@ def _wort(z):
     return w
 
 def _pruefe():
-    if len(_figuren("Geist")) != 3:
-        return "Es sollen genau 3 Geister im Fenster sein."
-    if len(_figuren("TextActor")) > 0:
-        if getOneActorAt(pac.getLocation(), Geist) != None:
-            return ""
-        return "GAME OVER ist zu sehen, aber Pac steht auf keinem Geist."
-    return "Teste: Laufe absichtlich in einen Geist. Dann soll GAME OVER erscheinen."
+    n = len(_figuren("Erdbeere"))
+    if n > 0:
+        return "Friss alle 10 Erdbeeren. Noch da: " + str(n)
+    if len(_figuren("TextActor")) == 0:
+        return "Alle Erdbeeren sind weg, aber GEWONNEN wird nicht angezeigt."
+    return ""
 
 def _pruefmodul():
     gesagt = ""
@@ -152,7 +145,7 @@ def _pruefmodul():
         if hinweis == "":
             print("")
             print("*** SCHRITT 4 GESCHAFFT! ***")
-            print("SCHRITTCODE:", _wort([52, 53, 58, 53, 41, 47, 38, 32]))
+            print("SCHRITTCODE:", _wort([35, 63, 34, 36, 32]))
             return
         if hinweis != gesagt:
             gesagt = hinweis

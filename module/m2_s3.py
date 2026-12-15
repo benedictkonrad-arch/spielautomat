@@ -20,7 +20,8 @@ def onKeyPressed(e):
     keyCode = e.getKeyCode()
     if keyCode == RECHTS:
         pac.setDirection(0)
-    # >>> HIER: Ergaenze mit elif die Richtungen LINKS (180), OBEN (270) und UNTEN (90).
+    # >>> HIER: Ergaenze mit elif die Richtungen
+    #           LINKS (180), OBEN (270) und UNTEN (90).
     pac.move()
 
 # Das Spielfenster hoert auf die Tastatur
@@ -98,7 +99,7 @@ def _wort(z):
         w = w + chr(z[i] ^ ord(k[i % len(k)]))
     return w
 
-def _pruefe():
+def _richtungen():
     x = pac.getX()
     y = pac.getY()
     if "x" in _st:
@@ -119,6 +120,9 @@ def _pruefe():
     if len(fehlt) == 0:
         return ""
     return "Steuere Pac in jede Richtung. Es fehlt noch: " + ", ".join(fehlt)
+
+def _pruefe():
+    return _richtungen()
 
 def _pruefmodul():
     gesagt = ""

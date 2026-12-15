@@ -1,5 +1,5 @@
 # ======================================================
-#  DER SPIELAUTOMAT  -  Modul 3, Schritt 5: MISSION MAMPF
+#  DER SPIELAUTOMAT  -  Modul 3, Schritt 5: GAME OVER
 #  Was zu tun ist, steht links im HANDBUCH.
 #  Aendere nur die Stellen mit  >>> HIER
 # ======================================================
@@ -10,6 +10,7 @@ class Pac(Actor):
     def __init__(self):
         Actor.__init__(self, True, "sprites/pacman.gif")
 
+# Die Erdbeeren
 class Erdbeere(Actor):
     def __init__(self):
         Actor.__init__(self, "sprites/strawberry.gif", 2)
@@ -26,11 +27,9 @@ RECHTS = 39
 UNTEN = 40
 
 punkte = 0
-spielVorbei = False
 
 def onKeyPressed(e):
-    global punkte, spielVorbei
-    # >>> HIER: Wenn das Spiel vorbei ist, soll die Funktion sofort enden.
+    global punkte
     keyCode = e.getKeyCode()
     if keyCode == RECHTS:
         pac.setDirection(0)
@@ -48,12 +47,12 @@ def onKeyPressed(e):
         beere.removeSelf()
         punkte = punkte + 1
         setStatusText("Punkte: " + str(punkte))
+        if punkte == 10:
+            addActor(TextActor("GEWONNEN"), Location(3, 3))
+            doPause()
 
-    geist = getOneActorAt(pac.getLocation(), Geist)
-    if geist != None:
-        addActor(TextActor("GAME OVER"), Location(3, 3))
-        doPause()
-        # >>> HIER: Merke dir, dass das Spiel jetzt vorbei ist.
+    # >>> HIER: Steht Pac auf einem Geist? Dann GAME OVER
+    #           anzeigen und das Spiel anhalten.
 
 makeGameGrid(10, 8, 60, Color.white, False, keyPressed = onKeyPressed)
 setBgColor(20, 20, 60)
@@ -65,8 +64,9 @@ pac = Pac()
 addActor(pac, Location(0, 0))
 for i in range(10):
     addActor(Erdbeere(), getRandomEmptyLocation())
-for i in range(3):
-    addActor(Geist(), getRandomEmptyLocation())
+
+# >>> HIER: Lege mit einer for-Schleife 3 Geister in
+#           zufaellige leere Kaestchen.
 
 show()
 doRun()
@@ -136,14 +136,13 @@ def _wort(z):
     return w
 
 def _pruefe():
+    if len(_figuren("Geist")) != 3:
+        return "Es sollen genau 3 Geister im Fenster sein."
     if len(_figuren("TextActor")) > 0:
-        if not spielVorbei:
-            return "GAME OVER ist zu sehen, aber spielVorbei ist noch False. Setze es auf True."
-        return "GAME OVER! Starte neu und weiche den Geistern aus."
-    n = len(_figuren("Erdbeere"))
-    if n == 0 and punkte == 10:
-        return ""
-    return "Mission: Friss alle 10 Erdbeeren, ohne einen Geist zu beruehren. Noch da: " + str(n)
+        if getOneActorAt(pac.getLocation(), Geist) != None:
+            return ""
+        return "Ein Text ist zu sehen, aber Pac steht auf keinem Geist."
+    return "Teste: Laufe absichtlich in einen Geist. Dann soll GAME OVER erscheinen."
 
 def _pruefmodul():
     gesagt = ""
@@ -158,8 +157,8 @@ def _pruefmodul():
             hinweis = "Da fehlt noch etwas (" + str(fehler) + ")."
         if hinweis == "":
             print("")
-            print("*** MODUL 3 REPARIERT! ***")
-            print("CODEWORT:", _wort([62, 49, 36, 53, 42, 44, 58, 48, 58, 62]))
+            print("*** SCHRITT 5 GESCHAFFT! ***")
+            print("SCHRITTCODE:", _wort([52, 53, 58, 53, 41, 47, 38, 32]))
             return
         if hinweis != gesagt:
             gesagt = hinweis

@@ -22,8 +22,8 @@ setTitle("Spielautomat")
 
 addActor(Pac(), Location(0, 2), 0)
 
-# >>> HIER: Setze mit EINER for-Schleife drei Geister in Zeile 4,
-#           und zwar in die Spalten 2, 5 und 8.
+# >>> HIER: Setze mit EINER for-Schleife drei Geister in
+#           Zeile 4, und zwar in die Spalten 2, 5 und 8.
 
 show()
 doRun()

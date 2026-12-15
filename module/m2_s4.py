@@ -26,7 +26,8 @@ def onKeyPressed(e):
         pac.setDirection(270)
     elif keyCode == UNTEN:
         pac.setDirection(90)
-    # >>> HIER: Pac darf nur gehen, wenn das naechste Kaestchen im Spielfenster liegt.
+    # >>> HIER: Pac darf nur gehen, wenn das naechste
+    #           Kaestchen im Spielfenster liegt.
     pac.move()
 
 # Das Spielfenster hoert auf die Tastatur
@@ -104,11 +105,13 @@ def _wort(z):
         w = w + chr(z[i] ^ ord(k[i % len(k)]))
     return w
 
-def _pruefe():
+def _mauer():
     if not pac.isInGrid():
         _st["raus"] = True
     if _st.get("raus"):
-        return "Pac ist aus dem Spielfenster gelaufen! Baue den Randschutz ein und starte neu."
+        return "Pac ist aus dem Spielfenster gelaufen! Der Randschutz fehlt oder stimmt nicht. Starte neu."
+    if _st.get("mauer"):
+        return ""
     d = pac.getDirection()
     x = pac.getX()
     y = pac.getY()
@@ -118,8 +121,12 @@ def _pruefe():
     else:
         _st["n"] = 0
     if _st["n"] >= 8:
+        _st["mauer"] = True
         return ""
     return "Laufe gegen eine Wand und druecke weiter in diese Richtung. Pac muss am Rand stehen bleiben."
+
+def _pruefe():
+    return _mauer()
 
 def _pruefmodul():
     gesagt = ""

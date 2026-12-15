@@ -8,7 +8,8 @@ from gamegrid import *
 # Die Spielfigur Pac
 class Pac(Actor):
     def __init__(self):
-        # >>> HIER: Bild "sprites/pacman.gif" festlegen. Pac soll sich mitdrehen (True).
+        # >>> HIER: Bild "sprites/pacman.gif" festlegen.
+        #           Pac soll sich mitdrehen (True).
         pass
 
 # Das Spielfenster
@@ -16,7 +17,8 @@ makeGameGrid(10, 6, 60, Color.white, False)
 setBgColor(20, 20, 60)
 setTitle("Spielautomat")
 
-# >>> HIER: Setze Pac in Spalte 0, Zeile 2. Blickrichtung: nach rechts (0).
+# >>> HIER: Setze Pac in Spalte 0, Zeile 2.
+#           Blickrichtung: nach rechts (0).
 
 show()
 doRun()
