@@ -22,10 +22,14 @@ Lernumgebung funktioniert vollständig. Den Fortschritt kann man dann wie bisher
 | Deckname (kein echter Name, siehe unten) | `Falke 27` |
 | Modul und Schritt, in dem man gerade ist, mit dem Namen des Schritts | `Modul 2 · Schritt 4 · Randschutz` |
 | geschaffte Schritte | `1-1, 1-2, …` |
+| reparierte Module | `1, 2` |
 | Zeitpunkte: erste Meldung, letzter Fortschritt, letztes Lebenszeichen | |
 
 **Nicht** gespeichert werden: echte Namen, E-Mail-Adressen, IP-Adressen, Programmcode, Fehlermeldungen, Gerätedaten.
 Es gibt kein Konto und kein Passwort für Schülerinnen und Schüler.
+
+Aus den reparierten Modulen berechnet die Lehrerseite den **Spielstand-Code** (z. B. `SA-33D0-U9WT`), damit die Lehrkraft
+einen verlorenen Code nachschauen kann. Der Code enthält nur die reparierten Module, keine weiteren Daten.
 
 ## Decknamen (Pseudonymisierung)
 
@@ -61,5 +65,6 @@ Hinweis: Weil die Lehrkraft die Decknamen zuordnen kann, sind die Daten pseudony
 
 > Im Spielautomaten könnt ihr einen Klassencode eingeben. Dann sehe ich in einer Übersicht, in welchem Modul ihr seid
 > und wo ihr gerade hängt, damit ich gezielt helfen kann. Ihr arbeitet mit einem Decknamen, nicht mit eurem echten Namen.
-> Gespeichert werden nur Deckname, Modul, Schritt, geschaffte Schritte und die Uhrzeit, nicht euer Programmcode.
+> Gespeichert werden nur Deckname, Modul, Schritt, geschaffte Schritte, reparierte Module und die Uhrzeit, nicht euer Programmcode.
+> Wer seinen Spielstand-Code verloren hat, kann ihn bei mir erfragen.
 > Das fließt nicht in die Note ein. Wer nicht mitmachen möchte, klickt auf „Ohne Klasse weiter“. Am Schuljahresende lösche ich alles.

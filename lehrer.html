@@ -39,6 +39,9 @@ th[data-s]:hover{color:var(--ink)}
 .x{border:0;background:none;cursor:pointer;color:var(--mute);font-size:16px;padding:2px 6px}.x:hover{color:var(--red)}
 .hint{background:light-dark(#fff6e0,#3a2f14);border-left:3px solid var(--warn);border-radius:6px;padding:8px 12px;font-size:13px}
 #gross{position:fixed;inset:0;background:var(--panel);display:none;flex-direction:column;align-items:center;justify-content:center;gap:20px;z-index:9;cursor:pointer;text-align:center;padding:20px}
+#sc{border:2px solid var(--ok);border-radius:12px;background:var(--panel);color:inherit;padding:22px;max-width:440px}#sc::backdrop{background:rgba(0,0,0,.45)}
+#sc .code{font:700 30px/1.2 ui-monospace,Consolas,monospace;letter-spacing:2px;margin:10px 0;user-select:all}#sc .knopf{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+.sk{border:0;background:none;cursor:pointer;font-size:14px;padding:0 4px;opacity:.75}.sk:hover{opacity:1}
 #gross.on{display:flex}#gross .code{font-size:min(16vw,140px)}#gross .t{font-size:min(5vw,32px)}
 #login{max-width:460px}
 details summary{cursor:pointer;font-weight:600}
@@ -125,6 +128,10 @@ textarea{width:100%;min-height:140px;font-family:ui-monospace,monospace;font-siz
   </div>
  </div>
 </main>
+<dialog id="sc"><div class="mute">Spielstand-Code für</div><b id="scName"></b><div class="code" id="scCode"></div>
+<p class="mute" id="scWas" style="margin:0"></p>
+<p class="mute" style="font-size:13px">Im Spielautomaten auf der Startseite unter <b>CODE LADEN</b> eingeben. Der Code stellt nur die <b>reparierten Module</b> wieder her, nicht angefangene Schritte, Lösungen in den gelben Feldern oder Bonus-Programme.</p>
+<div class="knopf"><button class="btn" id="scKopie" type="button">Kopieren</button><button class="btn" id="scZu" type="button">Schließen</button></div></dialog>
 <div id="gross" title="Klicken zum Schließen"><div class="t" id="gName"></div><div class="code" id="gCode"></div><div class="t">Im Spielautomaten unter <b>🏫 Klasse</b> eingeben, dazu einen <b>Decknamen</b> wählen</div></div>
 <script src="live-config.js?v=1"></script>
 <script src="module.js?v=8"></script>
@@ -133,6 +140,11 @@ textarea{width:100%;min-height:140px;font-family:ui-monospace,monospace;font-siz
 /* MODS: Module mit Schritten aus module.js. Ein Schritt heißt "Modul-Schritt", z. B. "2-3" (ab 1 gezählt).
    Die Seite meldet schritt = Anzahl Schritte + 1 für das Bonus-Level und modul = 0 für die Modulübersicht. */
 const MODS=MODULE.filter(m=>m.offen&&m.schritte);
+/* Spielstand-Code: dasselbe Verfahren wie standCode() in index.html (nur reparierte Module) */
+function hashWort(w){w=w.trim().toUpperCase();let h=2166136261;for(const c of w){h^=c.charCodeAt(0);h=Math.imul(h,16777619)>>>0;}return h.toString(36);}
+function spielCode(rep){let bits=0;rep.forEach(n=>bits|=(1<<(n-1)));const v=(bits*7919+104729)%1679616;
+ const teil=v.toString(36).toUpperCase().padStart(4,'0');const pruef=hashWort('PAC'+teil+'AUTOMAT10').padStart(6,'0').slice(-4).toUpperCase();return 'SA-'+teil+'-'+pruef}
+const SCK=e=>`<button class="sk" type="button" data-sc="${esc(e.nkey)}" title="Spielstand-Code anzeigen">🔑</button>`;
 const NSCH=MODS.reduce((a,m)=>a+m.schritte.length,0);
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -171,8 +183,10 @@ function status(e,jetzt){if(jetzt-e.aktiv<=4*60000)return imSchritt(e)&&jetzt-e.
 function wo(e){const m=modVon(e.modul);if(!m)return 'Modulübersicht';const n=m.schritte.length;
  return `Modul ${m.nr} · `+(e.schritt>n?'⭐ Bonus':`Schritt ${e.schritt}/${n}`)}
 function aufbereiten(e,jetzt,zu){const er=new Set(e.erledigt?e.erledigt.split(','):[]);
- const mods=MODS.map(m=>{let n=0;for(let i=1;i<=m.schritte.length;i++)if(er.has(m.nr+'-'+i))n++;return {n,ok:n===m.schritte.length}});
- return {...e,er,mods,st:status(e,jetzt),echt:zu[e.nkey]||'',rep:mods.filter(x=>x.ok).length,sch:er.size}}
+ const rp=new Set(e.repariert?e.repariert.split(',').map(Number):[]);   // vom Spiel gemeldet (auch per Spielstand-Code geladene Module)
+ const mods=MODS.map(m=>{let n=0;for(let i=1;i<=m.schritte.length;i++)if(er.has(m.nr+'-'+i))n++;return {n,ok:n===m.schritte.length||rp.has(m.nr)}});
+ MODS.forEach((m,c)=>{if(mods[c].ok)rp.add(m.nr)});
+ return {...e,er,mods,rp:[...rp].filter(n=>n>=1&&n<=9).sort((a,b)=>a-b),st:status(e,jetzt),echt:zu[e.nkey]||'',rep:mods.filter(x=>x.ok).length,sch:er.size}}
 function zeig(){if(!daten)return;const jetzt=Date.now()+diff,zu=zuordnung(),echt=Object.keys(zu).length>0;
  const k=daten.klasse;$('kName').textContent=k.name;$('kCode').textContent=kFmt(k.code);$('gName').textContent=k.name;$('gCode').textContent=kFmt(k.code);
  if($('zu').dataset.kl!==cur){$('zu').dataset.kl=cur;$('zu').value=localStorage.getItem(SK+'-zu-'+cur)||''}
@@ -184,7 +198,7 @@ function zeig(){if(!daten)return;const jetzt=Date.now()+diff,zu=zuordnung(),echt
  $('tb').innerHTML=rows.map(e=>{const p=Math.round(e.sch/Math.max(1,NSCH)*100);
   const s=e.st===3?'<span class="dot an"></span>arbeitet':e.st===2?`<span class="dot fest"></span>seit ${Math.round((jetzt-e.fortschritt)/60000)} min hier`:'<span class="dot"></span>offline';
   const m=modVon(e.modul);
-  return `<tr><td style="white-space:nowrap">${s}</td><td><b>${esc(e.name)}</b></td>${echt?`<td>${esc(e.echt)||'<span class="mute">?</span>'}</td>`:''}
+  return `<tr><td style="white-space:nowrap">${s}</td><td style="white-space:nowrap"><b>${esc(e.name)}</b> ${SCK(e)}</td>${echt?`<td>${esc(e.echt)||'<span class="mute">?</span>'}</td>`:''}
    <td style="white-space:nowrap">${wo(e)}${m?`<div class="mute" style="font-size:12px">${esc(m.name)}</div>`:''}</td>
    <td>${esc(e.aufgabe)}</td><td>${e.rep} / ${MODS.length}</td><td>${e.sch} / ${NSCH}<div class="bar"><i style="width:${p}%"></i></div></td>
    <td style="white-space:nowrap">${vor(jetzt-e.aktiv)}</td><td><button class="x" data-del="${esc(e.nkey)}" data-n="${esc(e.name)}" title="Eintrag löschen">🗑</button></td></tr>`}).join('');
@@ -200,7 +214,7 @@ function raster(rows,jetzt,echt){
   const hier=rows.filter(e=>e.modul===m.nr).length,ok=rows.filter(e=>e.mods[c].ok).length;
   return `<th class="kh${det===m.nr?' sel':''}" data-k="${m.nr}" title="Modul ${m.nr}: ${esc(m.name)} (${esc(m.kapitel)}) · klicken für alle Schritte">Modul ${m.nr}<small>${esc(m.name)}</small><small>${hier?hier+' hier':'&nbsp;'}${ok?' · '+ok+' ✔':''}</small></th>`}).join('')+'</tr></thead><tbody>';
  rows.forEach(e=>{const cls=e.st===3?' an':e.st===2?' fest':'';
-  h+=`<tr><td class="nm"><span class="dot${cls}"></span><b>${esc(e.name)}</b>${echt&&e.echt?`<small>${esc(e.echt)}</small>`:''}</td>`;
+  h+=`<tr><td class="nm"><span class="dot${cls}"></span><b>${esc(e.name)}</b> ${SCK(e)}${echt&&e.echt?`<small>${esc(e.echt)}</small>`:''}</td>`;
   MODS.forEach((m,c)=>{const x=e.mods[c],n=m.schritte.length,hier=e.modul===m.nr,bonus=hier&&e.schritt>n;
    const wann=e.st===2?`, seit ${Math.round((jetzt-e.fortschritt)/60000)} min am selben Schritt`:e.st===3?', arbeitet gerade':', zuletzt '+vor(jetzt-e.aktiv);
    if(hier&&!x.ok){const p=Math.round(x.n/n*100);
@@ -224,21 +238,21 @@ function detail(rows,jetzt,echt){const el=$('detail'),m=modVon(det);if(!m||ansic
  h+='<table class="ras det"><thead><tr><th class="nm">Deckname</th>'+sp.map((t,j)=>{const c=tab.filter(r=>r[j]==='ok').length,hier=tab.filter(r=>r[j]==='jetzt').length;
   return `<th class="ah" title="${j<n?'Schritt '+(j+1)+': ':''}${esc(t)}">${j<n?j+1:'⭐'}<small>${j<n?(c||'&nbsp;'):'Bonus'}</small><small>${hier?hier+' ●':'&nbsp;'}</small></th>`}).join('')+'<th class="ah">Σ</th></tr></thead><tbody>';
  rows.forEach((e,r)=>{const cls=e.st===3?' an':e.st===2?' fest':'';
-  h+=`<tr><td class="nm"><span class="dot${cls}"></span><b>${esc(e.name)}</b>${echt&&e.echt?`<small>${esc(e.echt)}</small>`:''}</td>`+tab[r].map((v,j)=>{
+  h+=`<tr><td class="nm"><span class="dot${cls}"></span><b>${esc(e.name)}</b> ${SCK(e)}${echt&&e.echt?`<small>${esc(e.echt)}</small>`:''}</td>`+tab[r].map((v,j)=>{
    const tt=`${esc(e.name)} · ${j<n?'Schritt '+(j+1)+' ('+esc(sp[j])+')':'Bonus'}: `+({ok:'geschafft',jetzt:'ist gerade hier'+(e.st===2?`, seit ${Math.round((jetzt-e.fortschritt)/60000)} min`:''),'':j<n?'noch nicht geschafft':'nicht hier'})[v];
    return `<td class="a ${v}${v==='jetzt'?cls:''}" title="${tt}">${{ok:'✔',jetzt:'●','':''}[v]}</td>`}).join('')+`<td class="a sum" title="geschaffte Schritte">${e.mods[i].n}/${n}</td></tr>`});
  h+='</tbody></table><div class="leg mute"><span>✔ geschafft</span><span>● ist gerade hier (Rahmenfarbe wie oben)</span><span>Kopfzeile: Schrittnummer · wie viele geschafft · wie viele gerade hier</span><span>Maus auf eine Spalte zeigt den Titel des Schritts</span></div>';
  el.innerHTML=h}
-$('detail').onclick=e=>{const b=e.target.closest('[data-dk]');if(!b||b.disabled)return;det=+b.dataset.dk||0;zeig();if(det)$('detail').scrollIntoView({block:'nearest'})};
+$('detail').onclick=e=>{if(zeigeCode(e))return;const b=e.target.closest('[data-dk]');if(!b||b.disabled)return;det=+b.dataset.dk||0;zeig();if(det)$('detail').scrollIntoView({block:'nearest'})};
 let ansicht='raster';try{ansicht=localStorage.getItem(SK+'-ansicht')||'raster'}catch(e){}
 function setAnsicht(v){ansicht=v;try{localStorage.setItem(SK+'-ansicht',v)}catch(e){}$('raster').hidden=v!=='raster';$('liste').hidden=v==='raster';
  document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(daten)zeig();else $('detail').hidden=true}
 document.querySelector('.seg').onclick=e=>{const b=e.target.closest('[data-v]');if(b)setAnsicht(b.dataset.v)};
 setAnsicht(ansicht);
-$('raster').onclick=e=>{const kz=e.target.closest('[data-k]');if(kz){const n=+kz.dataset.k;det=det===n?0:n;zeig();if(det)$('detail').scrollIntoView({block:'nearest',behavior:'smooth'});return}
+$('raster').onclick=e=>{if(zeigeCode(e))return;const kz=e.target.closest('[data-k]');if(kz){const n=+kz.dataset.k;det=det===n?0:n;zeig();if(det)$('detail').scrollIntoView({block:'nearest',behavior:'smooth'});return}
  if(e.target.closest('th.nm')){if(sort==='name')auf=!auf;else{sort='name';auf=false}zeig()}};
 document.querySelector('#liste thead').onclick=e=>{const th=e.target.closest('[data-s]');if(!th)return;if(sort===th.dataset.s)auf=!auf;else{sort=th.dataset.s;auf=false}zeig()};
-$('tb').onclick=async e=>{const b=e.target.closest('[data-del]');if(!b)return;
+$('tb').onclick=async e=>{if(zeigeCode(e))return;const b=e.target.closest('[data-del]');if(!b)return;
  if(!confirm(`Eintrag „${b.dataset.n}“ löschen?\n\nDer Fortschritt auf dem Gerät bleibt erhalten. Arbeitet die Person weiter, erscheint sie wieder.`))return;
  try{await api('DELETE','/api/lehrer/stand/'+cur+'/'+encodeURIComponent(b.dataset.del));lade()}catch(x){alert(x.message)}};
 $('neuBtn').onclick=()=>{$('neu').hidden=false;$('neuMsg').textContent='';$('neuName').focus()};
@@ -254,6 +268,13 @@ $('kopieren').onclick=async()=>{if(!daten)return;const zu=zuordnung(),jetzt=Date
   return [e.name,e.echt,wo(e),e.aufgabe,e.rep+'/'+MODS.length,e.sch+'/'+NSCH,new Date(e.aktiv).toLocaleString('de-DE')]}))
   .map(r=>r.map(x=>String(x).replace(/[\t\n]/g,' ')).join('\t')).join('\n');
  try{await navigator.clipboard.writeText(t);$('kopieren').textContent='Kopiert ✔ (in Excel einfügen)'}catch(e){$('kopieren').textContent='Kopieren nicht möglich'}setTimeout(()=>$('kopieren').textContent='Tabelle kopieren',2500)};
+function zeigeCode(ev){const b=ev.target.closest('[data-sc]');if(!b||!daten)return false;
+ const e0=daten.stand.find(x=>x.nkey===b.dataset.sc);if(!e0)return true;const e=aufbereiten(e0,Date.now(),zuordnung());
+ $('scName').textContent=e.name+(e.echt?' ('+e.echt+')':'');$('scCode').textContent=spielCode(e.rp);
+ $('scWas').textContent=e.rp.length?'Repariert: Modul '+e.rp.join(', '):'Noch kein Modul repariert. Der Code bringt nichts zurück.';
+ $('scKopie').textContent='Kopieren';$('sc').showModal();return true}
+$('scKopie').onclick=async()=>{try{await navigator.clipboard.writeText($('scCode').textContent);$('scKopie').textContent='Kopiert ✔'}catch(x){getSelection().selectAllChildren($('scCode'))}};
+$('scZu').onclick=()=>$('sc').close();
 $('grossBtn').onclick=()=>$('gross').classList.add('on');$('gross').onclick=()=>$('gross').classList.remove('on');
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('gross').classList.remove('on')});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&key&&cur)lade()});
