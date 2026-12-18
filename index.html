@@ -371,7 +371,7 @@
   <div class="feld"><label for="klCode">KLASSENCODE</label><input id="klCode" maxlength="12" autocomplete="off" spellcheck="false" placeholder="z. B. K7Q-2MX"></div>
   <div class="feld"><label for="klName">DECKNAME</label><input id="klName" maxlength="20" autocomplete="off" spellcheck="false" placeholder="z. B. Falke 27"><button class="btn" id="klWuerfel" type="button">🎲 WÜRFELN</button></div>
   <div class="warn">Bitte <b>nicht</b> deinen echten Vor- oder Nachnamen, kein Geburtsdatum und nicht den Namen, den du bei Instagram, TikTok oder in Spielen benutzt. Nimm den Decknamen von deiner Lehrkraft oder würfle einen. <b>Merk ihn dir:</b> Du brauchst ihn auch an einem anderen Gerät.</div>
-  <details><summary>Was wird übertragen?</summary>Nur Klassencode, Deckname, in welchem Modul und Schritt du bist, welche Schritte du geschafft hast und wann du zuletzt gearbeitet hast. Dein Programmcode und deine Fehlermeldungen bleiben auf deinem Gerät.</details>
+  <details><summary>Was wird übertragen?</summary>Nur Klassencode, Deckname, in welchem Modul und Schritt du bist, welche Schritte und Module du geschafft hast und wann du zuletzt gearbeitet hast. Daraus kann deine Lehrkraft deinen Spielstand-Code nachschauen, falls du ihn verlierst. Dein Programmcode und deine Fehlermeldungen bleiben auf deinem Gerät.</details>
   <div class="msg" id="klMsg" role="status"></div>
   <div class="reihe"><button class="btn" id="klOhne">OHNE KLASSE WEITER</button><button class="btn pink" id="klOk">LOS GEHT’S ►</button></div>
 </div></div>
@@ -1138,7 +1138,8 @@ if (location.hash === "#lehrer") { history.replaceState(null, "", location.pathn
 // =================== LIVE-UEBERSICHT (Klassencode + Deckname, Server: server/worker.js) ===================
 // Nur aktiv, wenn in live-config.js LIVE_URL steht und die Seite ueber http(s) laeuft.
 // Eine lokale Kopie (localhost) spricht nie mit dem echten Server, nur mit einem lokalen (wrangler dev).
-// Gesendet wird nur liveSnap(): Klasse, Deckname, Modul, Schritt, Name des Schritts, geschaffte Schritte.
+// Gesendet wird nur liveSnap(): Klasse, Deckname, Modul, Schritt, Name des Schritts, geschaffte Schritte,
+// reparierte Module (daraus rechnet lehrer.html den Spielstand-Code nach).
 // NIE Programmcode oder Fehlermeldungen. Gespeichert in sa2_live = {k, kn (Klassenname), n (Deckname)} oder {ohne: 1}.
 const LOKAL = h => /^(localhost|127\.0\.0\.1|\[::1\])$/.test(h);
 const LIVE = typeof LIVE_URL === "string" && /^https?:\/\//.test(LIVE_URL) && /^https?:$/.test(location.protocol)
@@ -1161,7 +1162,7 @@ function liveSnap(){
     if (imEditor.s === "bonus") { s = aktuell.schritte.length + 1; a = "Bonus"; }
     else { s = imEditor.s; a = aktuell.schritte[s - 1].titel; }
   }
-  return { k: KL.k, n: KL.n, m, s, a, d };
+  return { k: KL.k, n: KL.n, m, s, a, d, r: repariert.slice().sort((x, y) => x - y) };
 }
 async function liveSend(){
   if (!liveReady() || liveBusy) return;

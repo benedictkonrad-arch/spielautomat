@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS stand (
   schritt     INTEGER NOT NULL,       -- Schritt im Modul ab 1, Bonus = Anzahl Schritte + 1, 0 in der Übersicht
   aufgabe     TEXT NOT NULL,          -- Name des Schritts, z. B. "Pac läuft"
   erledigt    TEXT NOT NULL,          -- geschaffte Schritte "Modul-Schritt", z. B. "1-1,1-2"
+  repariert   TEXT NOT NULL DEFAULT '', -- reparierte Module, z. B. "1,2" (für den Spielstand-Code; migration-1)
   erste       INTEGER NOT NULL,       -- erste Meldung (ms)
   fortschritt INTEGER NOT NULL,       -- letzte Änderung am Fortschritt (ms)
   aktiv       INTEGER NOT NULL,       -- letztes Lebenszeichen (ms)

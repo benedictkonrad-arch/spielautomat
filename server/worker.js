@@ -3,11 +3,12 @@
 
    Öffentlich (für den Spielautomaten, nur mit gültigem Klassencode):
      POST /api/klasse   {k, n?}             Klassencode prüfen, optional: ist der Deckname schon vergeben?
-     POST /api/stand    {k, n, m, s, a, d}  Fortschritt melden
+     POST /api/stand    {k, n, m, s, a, d, r?}  Fortschritt melden
      POST /api/da       {k, n}              Lebenszeichen ("arbeitet gerade")
    Die Seite sendet als text/plain (keine CORS-Vorabprüfung), der Inhalt ist trotzdem JSON.
      m = Modul (0 = Übersicht), s = Schritt ab 1 (Bonus = Anzahl Schritte + 1), a = Name des Schritts,
-     d = geschaffte Schritte ["1-1", "1-2", …]. Der Server vereinigt d mit dem schon Gemeldeten:
+     d = geschaffte Schritte ["1-1", "1-2", …], r = reparierte Module [1, 2, …] (für den Spielstand-Code
+     auf der Lehrerseite; fehlt r, bleibt das Gespeicherte). Der Server vereinigt d und r mit dem schon Gemeldeten:
      Ein neues Gerät mit weniger Fortschritt löscht also nichts in der Übersicht.
 
    Nur mit Lehrerschlüssel (Header "Authorization: Bearer …"):
@@ -57,6 +58,7 @@ async function body(req) {
 const int = (v, lo, hi) => { const n = Number(v); return Number.isInteger(n) && n >= lo && n <= hi ? n : null; };
 const txt = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f]/g, ' ').slice(0, max);
 const sortiere = l => [...new Set(l)].sort((a, b) => { const [p, q] = a.split('-').map(Number), [r, s] = b.split('-').map(Number); return p - r || q - s; });
+const modListe = v => v == null ? [] : Array.isArray(v) && v.length <= 20 && v.every(x => int(x, 1, 20) != null) ? v.map(Number) : null;
 const liste = (v, max) => Array.isArray(v) && v.length <= max && v.every(x => SCHRITT.test(String(x))) ? v.map(String) : null;
 
 async function lehrerOk(req, env) {
@@ -104,22 +106,24 @@ async function spiel(req, env, pfad, h) {
   }
 
   // /api/stand
-  const m = int(o.m, 0, 20), s = int(o.s, 0, 30), d = liste(o.d, 200);
-  if (m == null || s == null || d == null) return fehler('Ungültiger Spielstand', 400, h);
-  const alt = await env.DB.prepare('SELECT erledigt FROM stand WHERE klasse = ? AND nkey = ?').bind(k, nk).first();
+  const m = int(o.m, 0, 20), s = int(o.s, 0, 30), d = liste(o.d, 200), r = modListe(o.r);
+  if (m == null || s == null || d == null || r == null) return fehler('Ungültiger Spielstand', 400, h);
+  const alt = await env.DB.prepare('SELECT erledigt, repariert FROM stand WHERE klasse = ? AND nkey = ?').bind(k, nk).first();
   if (!alt) {
     const c = await env.DB.prepare('SELECT COUNT(*) AS n FROM stand WHERE klasse = ?').bind(k).first();
     if (c.n >= MAX_PRO_KLASSE) return fehler('Diese Klasse ist voll.', 429, h);
   }
   const erledigt = sortiere(d.concat(alt && alt.erledigt ? alt.erledigt.split(',') : [])).slice(0, 300).join(',');
-  await env.DB.prepare(`INSERT INTO stand (klasse, nkey, name, modul, schritt, aufgabe, erledigt, erste, fortschritt, aktiv)
-      VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?8, ?8)
+  const repariert = [...new Set(r.concat(alt && alt.repariert ? alt.repariert.split(',').map(Number) : []))].sort((a, b) => a - b).join(',');
+  await env.DB.prepare(`INSERT INTO stand (klasse, nkey, name, modul, schritt, aufgabe, erledigt, repariert, erste, fortschritt, aktiv)
+      VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?9, ?8, ?8, ?8)
       ON CONFLICT (klasse, nkey) DO UPDATE SET
         fortschritt = CASE WHEN modul IS NOT excluded.modul OR schritt IS NOT excluded.schritt OR erledigt IS NOT excluded.erledigt
+                             OR repariert IS NOT excluded.repariert
                            THEN excluded.fortschritt ELSE fortschritt END,
         name = excluded.name, modul = excluded.modul, schritt = excluded.schritt, aufgabe = excluded.aufgabe,
-        erledigt = excluded.erledigt, aktiv = excluded.aktiv`)
-    .bind(k, nk, n, m, s, txt(o.a, 60), erledigt, jetzt).run();
+        erledigt = excluded.erledigt, repariert = excluded.repariert, aktiv = excluded.aktiv`)
+    .bind(k, nk, n, m, s, txt(o.a, 60), erledigt, jetzt, repariert).run();
   return json({ ok: true }, 200, h);
 }
 
@@ -162,7 +166,7 @@ async function lehrer(req, env, teile, h) {
     const kl = await klasse(env, k);
     if (!kl) return fehler('Diese Klasse gibt es nicht.', 404, h);
     if (req.method === 'GET' && !nk) {
-      const r = await env.DB.prepare(`SELECT nkey, name, modul, schritt, aufgabe, erledigt, erste, fortschritt, aktiv
+      const r = await env.DB.prepare(`SELECT nkey, name, modul, schritt, aufgabe, erledigt, repariert, erste, fortschritt, aktiv
           FROM stand WHERE klasse = ? ORDER BY name`).bind(k).all();
       return json({ jetzt, klasse: kl, stand: r.results }, 200, h);
     }

@@ -79,8 +79,11 @@ Codewörter im Klartext niemals committen.** (Eine automatische Sicherheitsprüf
 - Schüler: Startseite → **🏫 Klasse** (beim ersten Besuch automatisch): Klassencode + Deckname, oder „Ohne Klasse weiter“.
   Gespeichert in `sa2_live` = `{k, kn, n}` bzw. `{ohne: 1}` (bleibt beim Zurücksetzen des Fortschritts erhalten).
 - Gesendet (`text/plain`, 1,5 s verzögert, plus Lebenszeichen höchstens alle 2 min) wird nur `liveSnap()`:
-  `{k, n, m: Modul (0 = Übersicht), s: Schritt (Bonus = Anzahl + 1), a: Titel, d: ["1-1", …]}`. **Nie Code oder Fehlermeldungen.**
-- Der Server vereinigt `d` mit dem schon Gemeldeten → ein neues Gerät überschreibt keinen Fortschritt.
+  `{k, n, m: Modul (0 = Übersicht), s: Schritt (Bonus = Anzahl + 1), a: Titel, d: ["1-1", …], r: [1, 2] (reparierte Module)}`. **Nie Code oder Fehlermeldungen.**
+- Der Server vereinigt `d` und `r` mit dem schon Gemeldeten → ein neues Gerät überschreibt keinen Fortschritt.
+- Lehrerseite: 🔑 neben jedem Decknamen zeigt den Spielstand-Code. `spielCode()` in lehrer.html muss genau wie
+  `standCode()` in index.html rechnen (bei Änderungen beide anpassen). Spalte `repariert` kam mit `migration-1-repariert.sql`.
+- **Auch vor jeder Migration der echten Datenbank fragen.** Reihenfolge: Migration, dann Deploy.
 - Lokal (localhost) spricht die Seite nie mit dem echten Server. Test: `server/README.md`.
 - **Vor jedem `wrangler deploy` und vor jedem Push nach `main` Herrn Konrad fragen. Den Lehrerschlüssel setzt nur er
   (`wrangler secret put`), nie danach fragen.**
