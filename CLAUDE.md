@@ -15,7 +15,7 @@ in Python repariert. Programmiert wird im Browser mit **WebTigerPython** (ETH Z�
 | Datei | Zweck |
 |---|---|
 | `index.html` | Gesamte Seite: Startseite (Modulraster), Werkbank (Handbuch links, eigener Editor + WTP-iframe rechts), Codewort-Eingabe, Fortschritt, Lehrkraft-Ansicht |
-| `module.js` | Moduldaten: pro Modul `schritte[]` mit `titel`, `neu` (HTML: Erklärung + Beispiel), `aufgabe[]`, `tipps[]`, `datei`, `hash`; dazu `story`, `bonus[]`. `art: "fehler"` markiert Fehlersuche-Schritte. Module 1–4 fertig (je 10 Schritte), 5–9 Platzhalter (`offen: false`) |
+| `module.js` | Moduldaten: pro Modul `schritte[]` mit `titel`, `neu` (HTML: Erklärung + Beispiel), `aufgabe[]`, `tipps[]`, `datei`, `hash`; dazu `story`, `bonus[]`. `art: "fehler"` markiert Fehlersuche-Schritte. Module 1–5 fertig (je 10 Schritte), 6–9 Platzhalter (`offen: false`) |
 | `module/mX_sY.json` | Startcode **ohne** Prüfmodul (`code`), Lage der Lücken (`luecken`: Zeilen von–bis, 1-basiert) und Prüfmodul (`pruef`) – **generiert** |
 | `module/fix.py` | Nur die Reparatur der WTP-Fehleranzeige (für den freien Modus) – **generiert** |
 | `module/mX_sY.py` | Startprogramme **mit** Prüfmodul, nur noch für `alt/` – **generiert** |
@@ -117,6 +117,9 @@ Codewörter im Klartext niemals committen.** (Eine automatische Sicherheitsprüf
 - Bonus-Ideen haben Lösungsvorschläge (`BONUS` in build.py) → nur verschleiert in `loesungen.js` (Schlüssel `m_b1` …), sichtbar in der Lehrkraft-Ansicht.
 - Seit Dez. 2026 (Umstellung 5 → 10 Schritte): `index.html` rechnet alten Fortschritt einmalig um (`sa3_umgestellt`), Lücken-Speicher heißt `sa3_luecken_M_S`.
 - WebTigerPython: `move()` ohne Zahl geht im Pixelfenster (Zellgröße 1) 5 Pixel weit, nicht 1.
+- Modul 5 (Maus): Das Prüfmodul hört Klicks über einen eigenen Listener mit (`sys.modules["gamegrid"].g.javaMouseListeners`,
+  dazu `isMouseEnabled = True`). Globale Funktionen wie `toLocationInGrid` lassen sich in WTP **nicht** ersetzen (Monkeypatch
+  wirkt nicht), Klassenmethoden schon. Ein falsch geschriebenes `mousepressed=` wird still ignoriert.
 - Jeder Schritt: Erklärung + **Beispiel mit anderen Namen** (Rakete, Stein …), nummerierte Aufgabe mit Verweis auf `>>> HIER`, 2 Tipps (Tipp 2 ≈ Lösung).
 - Prüfmodul soll Schüler nicht irritieren; Fehlermeldungen müssen verständlich sein.
 - Pac-Man-Welt beibehalten; Inhalte am EMS-Skript (Kraus) orientieren.
@@ -124,7 +127,7 @@ Codewörter im Klartext niemals committen.** (Eine automatische Sicherheitsprüf
 ## Offene Aufgaben
 
 1. **Alte Version `alt/` entfernen**, sobald die neue Seite im Unterricht läuft (dann auch `module/*.py` und `PRUEF_KOPF` in `build.py`).
-2. **Module 5–9:** Maus-Events, MouseTouchListener, GUI-Elemente (ohne GGButton!), Pixelkollision, eigenes Spiel – im 10-Schritte-Format.
+2. **Module 6–9:** MouseTouchListener, GUI-Elemente (ohne GGButton!), Pixelkollision, eigenes Spiel – im 10-Schritte-Format.
 
 ## Testen
 
