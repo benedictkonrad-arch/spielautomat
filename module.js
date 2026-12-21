@@ -761,7 +761,189 @@ self.setHorzMirror(False)   # Bild wieder normal</pre>
       "Lass auch die Aliens im Pixel-Fenster fliegen – schneller als Pac: <code>self.move(10)</code>."
     ]
   },
-  { nr: 5, name: "MAUSKLICK",  kapitel: "Maus-Events", offen: false },
+  {
+    nr: 5, name: "MAUSKLICK", offen: true, hash: "1admocf",
+    kapitel: "Maus-Events",
+    story: "Die Joysticks funktionieren wieder – aber der Automat hat auch einen Touch-Bildschirm, und der reagiert auf nichts. In diesem Modul schließt du die Maus an: Klicks setzen und ernten Erdbeeren, Figuren lassen sich mit der Maus herumziehen, und am Ende jagst du Geister per Mausklick.",
+    schritte: [
+      {
+        titel: "Maus anschließen",
+        datei: "m5_s1.py", hash: "z34mn5",
+        neu: `<p>Bei der Tastatur hast du eine Funktion geschrieben, die bei jedem Tastendruck aufgerufen wird. Bei der Maus geht es genauso: Die Funktion <code>onMousePressed(e)</code> wird bei jedem <b>Mausklick</b> aufgerufen.</p>
+<p>Damit der Automat das weiß, wird die Funktion beim Erzeugen des Fensters <b>angeschlossen</b>:</p>
+<pre>makeGameGrid(8, 5, 60, Color.white, False, mousePressed = onMousePressed)</pre>
+<p>Im Parameter <code>e</code> steckt, <b>wo</b> geklickt wurde: <code>e.getX()</code> und <code>e.getY()</code> liefern die Position in <b>Pixeln</b>, gemessen von der linken oberen Ecke des Fensters.</p>`,
+        aufgabe: [
+          "Ergänze in <code>makeGameGrid</code> hinter <code>False</code> ein Komma und <code>mousePressed = onMousePressed</code>.",
+          "Starte und klicke 3-mal ins Spielfeld. In der Konsole erscheinen die Pixel-Positionen deiner Klicks.",
+          "Klicke einmal ganz links oben und einmal ganz rechts unten. Welche Zahlen erscheinen?"
+        ],
+        tipps: [
+          "Groß/Klein ist wichtig: <code>mousePressed</code> mit großem P.",
+          "<code>makeGameGrid(10, 6, 60, Color.white, False, mousePressed = onMousePressed)</code>"
+        ]
+      },
+      {
+        titel: "Erdbeersaat",
+        datei: "m5_s2.py", hash: "1yfct5s",
+        neu: `<p>Die Maus liefert <b>Pixel</b>, die Figuren stehen aber in <b>Kästchen</b>. Bei 60 Pixel großen Kästchen liegt der Pixel x = 130 im Kästchen 2 (denn 130 : 60 = 2 Rest 10).</p>
+<p>Das Umrechnen erledigt <code>toLocationInGrid</code>. Es liefert gleich eine fertige Location:</p>
+<pre>pos = toLocationInGrid(e.getX(), e.getY())
+addActor(Apfel(), pos)</pre>`,
+        aufgabe: [
+          "Ersetze in <code>onMousePressed</code> das <code>pass</code>: Rechne den Klick in ein Kästchen <code>pos</code> um.",
+          "Setze auf dieses Kästchen eine neue Erdbeere.",
+          "Starte und klicke auf 3 verschiedene Felder."
+        ],
+        tipps: [
+          "Die beiden Zeilen müssen eingerückt im Funktionskörper von <code>onMousePressed</code> stehen.",
+          "<code>pos = toLocationInGrid(e.getX(), e.getY())</code> und <code>addActor(Erdbeere(), pos)</code>"
+        ]
+      },
+      {
+        titel: "Platz frei?",
+        datei: "m5_s3.py", hash: "1e2dsrg",
+        neu: `<p>Klickst du zweimal auf dasselbe Feld, liegen dort zwei Erdbeeren übereinander. Das soll nicht sein.</p>
+<p><code>getOneActorAt(pos)</code> liefert die Figur, die auf dem Kästchen <code>pos</code> steht. Steht dort keine, ist das Ergebnis <code>None</code> („nichts“):</p>
+<pre>if getOneActorAt(pos) == None:
+    print("Das Feld ist frei")</pre>`,
+        aufgabe: [
+          "Ändere <code>onMousePressed</code>: Eine Erdbeere wird nur gesetzt, wenn auf dem Feld noch nichts liegt.",
+          "Setze Erdbeeren auf 3 Felder. Klicke dann noch einmal auf ein Feld mit Erdbeere: Es darf keine zweite dazukommen."
+        ],
+        tipps: [
+          "Die <code>addActor</code>-Zeile rutscht eine Stufe weiter nach rechts unter das <code>if</code>.",
+          "<code>if getOneActorAt(pos) == None:</code> und darunter eingerückt <code>addActor(Erdbeere(), pos)</code>"
+        ]
+      },
+      {
+        titel: "Erntezeit",
+        datei: "m5_s4.py", hash: "1dvalwl",
+        neu: `<p>Die Figur, die <code>getOneActorAt</code> findet, kannst du dir in einer Variablen merken und dann weiterbenutzen, z. B. wieder entfernen:</p>
+<pre>apfel = getOneActorAt(pos)
+if apfel == None:
+    print("leer")
+else:
+    removeActor(apfel)</pre>
+<p><code>else</code> heißt „sonst“: Dieser Teil läuft nur, wenn die Bedingung beim <code>if</code> <b>nicht</b> erfüllt ist.</p>`,
+        aufgabe: [
+          "Leeres Feld angeklickt: Es wird eine Erdbeere gesetzt (wie bisher).",
+          "Feld mit Erdbeere angeklickt: Die Erdbeere wird geerntet, also entfernt.",
+          "Setze mindestens 3 Erdbeeren und ernte 2 davon wieder."
+        ],
+        tipps: [
+          "Merke dir zuerst die Figur: <code>beere = getOneActorAt(pos)</code>. Danach kommt <code>if beere == None:</code> … <code>else:</code> …",
+          "Im <code>else</code>-Teil: <code>removeActor(beere)</code>"
+        ]
+      },
+      {
+        titel: "Umzug",
+        datei: "m5_s5.py", hash: "1p559x0",
+        neu: `<p>Zum <b>Ziehen</b> braucht man zwei Ereignisse:</p>
+<ul><li><code>mousePressed</code>: Die Taste wird gedrückt. Hier merkt sich das Programm die Figur unter der Maus in der globalen Variablen <code>figur</code>.</li>
+<li><code>mouseDragged</code>: Die Maus wird mit gedrückter Taste bewegt. Hier wandert die gemerkte Figur mit.</li></ul>
+<p>Wurde auf ein leeres Feld geklickt, ist <code>figur</code> gleich <code>None</code>. Dann soll beim Ziehen nichts passieren: <code>return</code> beendet die Funktion sofort.</p>
+<p>Ein Befehl darf über zwei Zeilen gehen, solange die Klammer noch offen ist:</p>
+<pre>makeGameGrid(8, 5, 60, Color.white, False, mousePressed = onMousePressed,
+             mouseDragged = onMouseDragged)</pre>`,
+        aufgabe: [
+          "Ersetze in <code>onMouseDragged</code> das <code>pass</code>: Ist <code>figur</code> gleich <code>None</code>, passiert nichts (<code>return</code>).",
+          "Sonst wird die Figur mit <code>setLocation</code> auf das Kästchen unter der Maus gesetzt.",
+          "Schließe in <code>makeGameGrid</code> zusätzlich <code>mouseDragged = onMouseDragged</code> an.",
+          "Starte und ziehe eine Figur mit gedrückter Maustaste mindestens 2 Felder weit."
+        ],
+        tipps: [
+          "Das Kästchen unter der Maus bekommst du wie beim Klicken mit <code>toLocationInGrid(e.getX(), e.getY())</code>.",
+          "<code>figur.setLocation(toLocationInGrid(e.getX(), e.getY()))</code>"
+        ]
+      },
+      {
+        titel: "Pac futtert",
+        datei: "m5_s6.py", hash: "p4qktj",
+        neu: `<p><code>getOneActorAt</code> kann gezielt nach einer bestimmten <b>Klasse</b> suchen. Dann findet es nur Figuren dieser Art:</p>
+<pre>hase = getOneActorAt(pos, Hase)        # nur Hasen, keine Möhren</pre>
+<p>Eine Figur kann auch in ihrem eigenen Kästchen nachschauen. Ihre Position bekommt sie mit <code>self.getLocation()</code>:</p>
+<pre>def act(self):
+    moehre = getOneActorAt(self.getLocation(), Moehre)</pre>`,
+        aufgabe: [
+          "In <code>act</code> von Pac: Liegt auf Pacs Kästchen eine Erdbeere, wird sie entfernt.",
+          "In <code>onMousePressed</code>: Nur Pac darf gezogen werden, die Erdbeeren bleiben liegen.",
+          "Starte und ziehe Pac über alle 4 Erdbeeren."
+        ],
+        tipps: [
+          "In act: <code>beere = getOneActorAt(self.getLocation(), Erdbeere)</code>, dann <code>if beere != None:</code> und <code>removeActor(beere)</code>.",
+          "In onMousePressed: <code>figur = getOneActorAt(pos, Pac)</code>"
+        ]
+      },
+      {
+        titel: "Mission Geisterjagd",
+        datei: "m5_s7.py", hash: "mbc2vs",
+        neu: `<p>Jetzt kommt alles zusammen: 10 Geister spuken zufällig durchs Fenster. Wer einen anklickt, fängt ihn und bekommt einen Punkt.</p>
+<p>Die Punkte stehen in der globalen Variablen <code>punkte</code>. Im Titel des Fensters kannst du sie anzeigen. Weil der Titel ein Text ist, muss die Zahl mit <code>str()</code> umgewandelt werden:</p>
+<pre>setTitle("Treffer: " + str(treffer))</pre>`,
+        aufgabe: [
+          "Steht auf dem angeklickten Kästchen ein Geist, wird er entfernt.",
+          "Für jeden gefangenen Geist gibt es einen Punkt. Zeige die Punkte im Titel an.",
+          "Mission: Fange alle 10 Geister. Ein Klick daneben bringt keinen Punkt."
+        ],
+        tipps: [
+          "Suche nur nach Geistern: <code>geist = getOneActorAt(pos, Geist)</code>",
+          "Unter <code>if geist != None:</code> stehen drei Zeilen: <code>removeActor(geist)</code>, <code>punkte = punkte + 1</code> und <code>setTitle(\"Punkte: \" + str(punkte))</code>."
+        ]
+      },
+      {
+        titel: "Fehlersuche: Ernte",
+        datei: "m5_s8.py", hash: "1b736fl", art: "fehler",
+        neu: `<p><b>Fehlerdetektiv-Einsatz im Erdbeerfeld!</b> In den beiden gelben Feldern stecken zusammen <b>3 Fehler</b>.</p>
+<ul><li><code>=</code> setzt einen Wert, <code>==</code> vergleicht.</li>
+<li>Groß/Klein: Auch bei <code>mousePressed</code> zählt jeder Buchstabe. Ein falsch geschriebener Name wird hier <b>ohne Fehlermeldung</b> übergangen.</li>
+<li>Landen die Erdbeeren dort, wo du klickst?</li></ul>`,
+        aufgabe: [
+          "Finde und repariere die <b>3 Fehler</b>.",
+          "Setze mindestens 3 Erdbeeren und ernte 2 davon wieder."
+        ],
+        tipps: [
+          "Nur ein Fehler wird vom Fehler-Doktor gemeldet. Bei den anderen beiden musst du beobachten.",
+          "Für die Zeile brauchst du <code>e.getY()</code>, nicht zweimal <code>e.getX()</code>."
+        ]
+      },
+      {
+        titel: "Fehlersuche: Umzug",
+        datei: "m5_s9.py", hash: "1w7zny5", art: "fehler",
+        neu: `<p>Pac lässt sich nicht mehr ziehen. In den gelben Feldern stecken zusammen <b>3 Fehler</b>.</p>
+<ul><li>Klassen beginnen mit einem Großbuchstaben.</li>
+<li>Soll eine Funktion eine Variable von außerhalb <b>ändern</b>, braucht sie <code>global</code>.</li>
+<li>Wenn nichts zu tun ist, soll die Funktion <b>aufhören</b>. <code>pass</code> macht einfach weiter.</li></ul>`,
+        aufgabe: [
+          "Finde und repariere die <b>3 Fehler</b>.",
+          "Ziehe Pac über alle 4 Erdbeeren."
+        ],
+        tipps: [
+          "Ohne <code>global figur</code> merkt sich <code>onMousePressed</code> die Figur nur für sich selbst. Beim Ziehen ist <code>figur</code> dann immer noch <code>None</code>.",
+          "In <code>onMouseDragged</code>: <code>if figur == None:</code> und darunter <code>return</code>."
+        ]
+      },
+      {
+        titel: "Fehlersuche: Geisterjagd",
+        datei: "m5_s10.py", hash: "1admocf", art: "fehler",
+        neu: `<p>Das letzte Bauteil: die Geisterjagd. Im gelben Feld stecken <b>3 Fehler</b>.</p>
+<p>Ein Fehler zeigt sich erst, wenn du <b>daneben</b> klickst. Teste also auch Fehlklicks!</p>`,
+        aufgabe: [
+          "Finde und repariere die <b>3 Fehler</b>.",
+          "Fange alle 10 Geister. Dann erscheint das <b>Codewort</b> für Modul 5."
+        ],
+        tipps: [
+          "Text und Zahl kann man nicht einfach mit <code>+</code> verbinden. Die Zahl muss mit <code>str()</code> umgewandelt werden.",
+          "Welche Zeilen dürfen nur laufen, wenn wirklich ein Geist getroffen wurde? Die müssen unter dem <code>if</code> eingerückt sein."
+        ]
+      }
+    ],
+    bonus: [
+      "<b>Rechtsklick:</b> <code>e.getButton()</code> ist <code>1</code> für die linke und <code>3</code> für die rechte Maustaste. Lass die linke Taste pflanzen und die rechte ernten.",
+      "<b>Reifezeit:</b> Eine Erdbeere hat 2 Bilder. Beim ersten Klick reift sie (<code>beere.show(1)</code>), erst beim zweiten Klick wird sie geerntet. Welches Bild gerade zu sehen ist, liefert <code>beere.getIdVisible()</code>.",
+      "<b>Turbo-Jagd:</b> Mit jedem gefangenen Geist wird das Spiel schneller: <code>setSimulationPeriod(500 - punkte * 40)</code>. Sind alle gefangen, zeigt der Titel „Alle Geister gefangen!“."
+    ]
+  },
   { nr: 6, name: "GREIFARM",   kapitel: "Maus-Events mit MouseTouchListener", offen: false },
   { nr: 7, name: "BEDIENFELD", kapitel: "GUI-Elemente: Buttons und Texte", offen: false },
   { nr: 8, name: "PRÄZISION",  kapitel: "Pixelkollision", offen: false },
