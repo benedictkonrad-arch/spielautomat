@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Der Spielautomat</title>
 <!-- Spielautomat mit gesperrtem Editor (CodeMirror 6). Die alte Version liegt als Rueckfall in alt/ -->
-<script src="coi-serviceworker.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" crossorigin="anonymous">
@@ -173,7 +172,15 @@
   #editor .cm-editor { height: 100%; }
   .wtp-spalte { flex: 1 1 48%; min-width: 0; position: relative; }
   .wtp-spalte { overflow: hidden; border-radius: 6px; background: #fff; }
-  .wtp-spalte iframe { width: 100%; height: 100%; border: 0; background: #fff; display: block; transform-origin: 0 0; }
+  .wtp-spalte { display: flex; flex-direction: column; }
+  .py-titel { background: #fff; color: #333; padding: 6px 10px; font-size: 12px; letter-spacing: 1px; min-height: 16px; border-bottom: 1px solid #ddd; flex: 0 0 auto; }
+  .py-buehne { flex: 1 1 60%; min-height: 0; display: flex; align-items: flex-start; justify-content: center; background: #fff; padding: 6px; }
+  .py-buehne canvas { max-width: 100%; max-height: 100%; outline: none; display: block; }
+  .py-buehne canvas:focus { box-shadow: 0 0 0 2px #7c4dff; }
+  .py-status { display: none; background: #e4e4ec; color: #222; font-size: 13px; padding: 5px 10px; min-height: 18px; flex: 0 0 auto; }
+  .py-konsole { flex: 1 1 30%; min-height: 80px; overflow: auto; background: #fff; color: #222; border-top: 2px solid #ddd;
+    font: 13px/1.4 Consolas, "Courier New", monospace; white-space: pre-wrap; padding: 6px 10px; }
+  .py-konsole .f { color: #c62828; }
   .screen-msg {
     position: absolute; inset: 0; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 14px;
     background: #05040f; color: var(--muted); border-radius: 6px; text-align: center; padding: 20px; font-size: 15px;
@@ -328,7 +335,10 @@
         <div id="editor"></div>
       </div>
       <div class="wtp-spalte">
-        <iframe id="wtp" title="Spielfenster und Konsole" allow="cross-origin-isolated; clipboard-write"></iframe>
+        <div class="py-titel" id="pyTitel"></div>
+        <div class="py-buehne"><canvas id="pySpiel" width="601" height="361" title="Spielfenster"></canvas></div>
+        <div class="py-status" id="pyStatus"></div>
+        <div class="py-konsole" id="pyKonsole" aria-live="polite"></div>
         <div class="screen-msg" id="screenMsg"></div>
       </div>
     </div>
@@ -381,6 +391,10 @@
 <script src="loesungen.js?v=6"></script>
 <script src="loesungen_luecken.js?v=4"></script>
 <script src="cm6.js?v=1"></script>
+<script src="python/skulpt.min.js?v=1"></script>
+<script src="python/skulpt-stdlib.js?v=1"></script>
+<script src="python/gamegrid_src.js?v=1"></script>
+<script src="python/gg.js?v=1"></script>
 <script>
 // ---------- LZ-String (compressToEncodedURIComponent) fuer WebTigerPython-Links ----------
 function lzc(s){var key="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-$";var bpc=6;
@@ -396,7 +410,6 @@ while(true){dv=(dv<<1);if(dp==bpc-1){data.push(key.charAt(dv));break;}else dp++;
 return data.join('');}
 
 function hashWort(w){w=w.trim().toUpperCase();let h=2166136261;for(const c of w){h^=c.charCodeAt(0);h=Math.imul(h,16777619)>>>0;}return h.toString(36);}
-const WTP = "https://webtigerpython.ethz.ch";
 const $ = id => document.getElementById(id);
 
 // ---------- Speicher ----------
@@ -738,39 +751,49 @@ $("btnAltCode").onclick = () => {
 $("altcodeZu").onclick = () => $("altcode").classList.remove("an");
 $("altcodeKopie").onclick = () => { try { navigator.clipboard.writeText($("altcodeText").textContent); $("altcodeKopie").textContent = "KOPIERT ✔"; setTimeout(() => $("altcodeKopie").textContent = "IN DIE ZWISCHENABLAGE", 1500); } catch(e){} };
 
-// =================== WEBTIGERPYTHON (nur Spielfenster + Konsole) ===================
-function wtpLink(code, mitEditor){
-  const layout = mitEditor ? "" : "&hide_topbar=true&layout=" + encodeURIComponent(JSON.stringify([[{ type: "Canvas", size: 72 }, { type: "Console", size: 28 }]]));
-  return WTP + "/#?lang=de" + layout + "&fs=" + lzc(JSON.stringify({ files: { "main.py": code }, dirs: [] }));
+// =================== PYTHON (eigene Laufzeit: Skulpt + gamegrid-Nachbau in python/) ===================
+// Laeuft komplett im Browser, auch ohne Internet. Ereignisse gehen ueber melde() an Pruefung und Fehler-Doktor.
+function melde(d){
+  beiPythonNachricht(d);
+  beiDoktorNachricht(d);
+  window.dispatchEvent(new CustomEvent("python", { detail: d }));
 }
-// Das Spielfenster (bis 600 x 480 Pixel) soll ganz sichtbar sein: WebTigerPython bei wenig Platz verkleinert anzeigen
-const WTP_BREITE = 640, WTP_HOEHE = 760;
-function passeWtpAn(){
-  const box = document.querySelector(".wtp-spalte"), f = $("wtp");
-  const w = box.clientWidth, h = box.clientHeight; if (!w || !h) return;
-  const k = Math.min(1, w / WTP_BREITE, h / WTP_HOEHE);
-  f.style.width = (w / k) + "px"; f.style.height = (h / k) + "px"; f.style.transform = k < 1 ? "scale(" + k + ")" : "";
+function konsoleText(t, fehler){
+  const k = $("pyKonsole");
+  if (fehler) { const d = document.createElement("div"); d.className = "f"; d.textContent = t; k.append(d); }
+  else k.append(t);
+  k.scrollTop = k.scrollHeight;
 }
-new ResizeObserver(passeWtpAn).observe(document.querySelector(".wtp-spalte"));
+GG.verbinde($("pySpiel"));
+GG.ausgabe = t => { konsoleText(t); melde({ type: "output", data: t }); };
+GG.titel = t => { $("pyTitel").textContent = t; };
+GG.status = (an, t) => { const st = $("pyStatus"); st.style.display = an ? "block" : "none"; st.textContent = t; };
+GG.fehler = e => {
+  let t = String(e && e.toString ? e.toString() : e);
+  konsoleText(t, true); melde({ type: "error", data: t });
+};
 function bildschirm(html){ const s = $("screenMsg"); if (html) { s.innerHTML = html; s.classList.add("an"); } else s.classList.remove("an"); }
 function zeigeMeldung(t, art){ const msg = $("msg"); msg.textContent = t || ""; msg.className = "msg" + (art ? " " + art : ""); }
 
 function starteWTP(){
-  pythonBereit = false;
-  if (!window.crossOriginIsolated) { zeigeFallback(); return; }
-  bildschirm("<div class='big'>AUTOMAT FÄHRT HOCH …</div>");
-  $("wtp").src = wtpLink("# Drücke unten auf  ▶ START\n");
-  clearTimeout(window._ladeTimer);
-  window._ladeTimer = setTimeout(() => { if (!pythonBereit && aktuell) bildschirm("<div class='big'>AUTOMAT FÄHRT HOCH …</div><div>Das dauert heute etwas länger. Falls nichts passiert: Seite neu laden.</div>"); }, 30000);
+  // Python ist sofort da (keine Ladezeit mehr). Name bleibt, damit alte Aufrufe passen.
+  pythonBereit = typeof Sk !== "undefined" && typeof GG !== "undefined";
+  if (!pythonBereit) { bildschirm("<div class='big'>BILDSCHIRM STREIKT</div><div>Python konnte nicht geladen werden. Bitte Seite neu laden.</div>"); return; }
+  bildschirm("");
 }
-function zeigeFallback(){
-  bildschirm(`<div class='big'>BILDSCHIRM STREIKT</div>
-    <div>Dieser Browser kann das Spielfenster nicht direkt im Automaten anzeigen.</div>
-    <div style="font-size:13px">Drücke ▶ START: Dein Programm öffnet sich in einem neuen Tab. Starte es dort und tippe den Schrittcode bzw. das Codewort unten von Hand ein.</div>`);
+function leereSpielfenster(hinweis){
+  GG.stoppe();
+  $("pyKonsole").textContent = ""; $("pyTitel").textContent = ""; GG.status(false, "");
+  const c = $("pySpiel"), x = c.getContext("2d");
+  if (hinweis) { c.width = 601; c.height = 361; }
+  x.fillStyle = "#14143a"; x.fillRect(0, 0, c.width, c.height);
+  if (hinweis) {
+    x.fillStyle = "#8f8fc9"; x.font = "bold 22px system-ui, sans-serif"; x.textAlign = "center"; x.textBaseline = "middle";
+    x.fillText("Drücke unten auf  ▶ START", c.width / 2, c.height / 2);
+  }
 }
 
-let letzterCode = "", schuelerZeilen = 0, laeuft = false;
-let warteStart = null, warteTimer = null;
+let letzterCode = "", schuelerZeilen = 0;
 async function starte(){
   if (!imEditor || !aktuell) return;
   sichereCode(); doktorAus(); markiereFehler(0);
@@ -782,27 +805,17 @@ async function starte(){
   } catch (e) { anhang = ""; }
   const voll = code + "\n" + anhang;
   letzterCode = code; schuelerZeilen = code.split("\n").length;
-  if (!window.crossOriginIsolated) { const t = window.open(wtpLink(voll, true), "_blank"); if (!t) location.href = wtpLink(voll, true); return; }
-  if (!pythonBereit) { zeigeMeldung("Der Automat fährt noch hoch …", "info"); return; }
-  const w = $("wtp").contentWindow;
-  $("btnStart").disabled = true; setTimeout(() => $("btnStart").disabled = false, 700);
-  const los = () => {
-    warteStart = null; clearTimeout(warteTimer);
-    w.postMessage({ type: "files", data: [{ name: "main.py", data: voll }] }, WTP);
-    setTimeout(() => w.postMessage({ type: "run_code" }, WTP), 200);
-  };
-  if (laeuft) {
-    // Laufendes Programm erst anhalten; neu starten, sobald WebTigerPython das Ende meldet
-    warteStart = los; clearTimeout(warteTimer);
-    warteTimer = setTimeout(() => { if (warteStart) { laeuft = false; warteStart(); } }, 4000);
-    w.postMessage({ type: "stop_execution" }, WTP);
-  } else los();
+  if (!pythonBereit) { zeigeMeldung("Python konnte nicht geladen werden. Bitte Seite neu laden.", "bad"); return; }
+  $("btnStart").disabled = true; setTimeout(() => $("btnStart").disabled = false, 300);
+  leereSpielfenster();
+  melde({ type: "code_run" });
+  GG.starte(voll).then(() => melde({ type: "program_finished" }));
+  if (/mousePressed\s*=|mouseDragged\s*=/.test(code)) $("pySpiel").focus();
   if (/keyPressed\s*=/.test(code)) zeigeMeldung("Klicke ins Spielfeld, dann hört Pac auf die Tasten.", "info");
   else zeigeMeldung("");
 }
 function stoppe(){
-  if (!pythonBereit) return;
-  $("wtp").contentWindow.postMessage({ type: "stop_execution" }, WTP);
+  GG.stoppe();
 }
 $("btnStart").onclick = starte;
 $("btnStopp").onclick = stoppe;
@@ -818,7 +831,7 @@ function oeffneWerkbank(m){
   ansicht = s;
   zeichneHandbuch();
   ladeSchritt(s);
-  if (!pythonBereit || !$("wtp").src.startsWith(WTP)) starteWTP();
+  starteWTP(); leereSpielfenster(true);
 }
 function setzeLampen(){
   const ok = !!(aktuell && repariert.includes(aktuell.nr));
@@ -828,7 +841,7 @@ function schliesseWerkbank(){
   if (imEditor) sichereCode();
   aktuell = null; imEditor = null;
   $("werkbank").classList.remove("an");
-  setTimeout(() => { if (!aktuell) { $("wtp").src = "about:blank"; pythonBereit = false; laeuft = false; } }, 500);
+  leereSpielfenster();
   bildschirm("");
   $("start").style.display = "block";
   zeichneRaster();
@@ -836,20 +849,15 @@ function schliesseWerkbank(){
 }
 window.addEventListener("beforeunload", () => { if (imEditor) sichereCode(); });
 
-// ---------- Nachrichten von WebTigerPython ----------
-window.addEventListener("message", (e) => {
-  if (e.origin !== WTP) return;
-  const d = e.data || {};
-  if (d.type === "pythonReady") { pythonBereit = true; bildschirm(""); }
-  if (d.type === "code_run") laeuft = true;
-  if (d.type === "full_output" || d.type === "program_finished") { laeuft = false; if (warteStart) setTimeout(() => { if (warteStart) warteStart(); }, 150); }
+// ---------- Nachrichten von Python ----------
+function beiPythonNachricht(d){
   if (!imEditor || !aktuell || aktuell.nr !== imEditor.m) return;
   if (d.type === "output" || d.type === "full_output") {
     const txt = typeof d.data === "string" ? d.data : JSON.stringify(d.data);
     const r = /(?:SCHRITTCODE|CODEWORT):\s*([A-ZÄÖÜ]+)/.exec(txt || "");
     if (r && imEditor.s !== "bonus") pruefeWort(r[1], true);
   }
-});
+}
 
 // =================== FEHLER-DOKTOR ===================
 let fehlerPuffer = "", doktorTimer = null;
@@ -876,6 +884,47 @@ function findeZeile(inhalt, n, fehler, grenze){
   }
   if (!kand.length) return null;
   return kand.sort((a, b) => Math.abs(a - n) - Math.abs(b - n))[0];
+}
+// Skulpt meldet Syntaxfehler nur als "bad input on line N". Hier selbst nachsehen, was los ist.
+function syntaxAnalyse(code, nr){
+  if (!nr) return null;
+  const Z = code.split("\n");
+  const ohne = z => { let r = "", q = null; for (let i = 0; i < z.length; i++) { const c = z[i];
+      if (q) { if (c === "\\") { i++; r += "x"; continue; } if (c === q) q = null; r += "x"; continue; }
+      if (c === "#") break; if (c === '"' || c === "'") { q = c; r += "x"; continue; } r += c; }
+    return { r, offen: q !== null }; };
+  const einr = z => z.length - z.trimStart().length;
+  const leer = z => !z.trim() || /^\s*#/.test(z);
+  // 1. Klammern ueber die Zeilen bis zur Fehlerzeile zaehlen
+  let tiefe = 0, start = 0;
+  for (let i = 1; i <= nr && i <= Z.length; i++) {
+    const { r, offen } = ohne(Z[i - 1]);
+    if (offen) return { nr: i, hilfe: "Ein <b>Anführungszeichen</b> ist nicht geschlossen. Jeder Text braucht vorne und hinten <code>\"</code>." };
+    for (const c of r) {
+      if ("([{".includes(c)) { if (tiefe === 0) start = i; tiefe++; }
+      else if (")]}".includes(c)) { tiefe--; if (tiefe < 0) return { nr: i, hilfe: "In dieser Zeile ist eine <b>Klammer zu viel</b> geschlossen <code>)</code>." }; }
+    }
+    if (tiefe > 0 && i < nr && i !== start) {}
+  }
+  if (tiefe > 0 && start && start < nr) return { nr: start, hilfe: "Hier ist eine <b>Klammer nicht geschlossen</b>. Zu jeder <code>(</code> gehört eine <code>)</code>." };
+  const zeile = Z[nr - 1] || "", t = ohne(zeile).r.trim();
+  // 2. Doppelpunkt / = statt ==
+  if (/^(if|elif|while)\b/.test(t) && /[^=!<>]=[^=]/.test(t.replace(/:$/, "") + " ")) return { nr, hilfe: "Beim <b>Vergleichen</b> braucht Python <code>==</code> (zwei Gleichheitszeichen). Ein <code>=</code> speichert nur einen Wert." };
+  if (/^(if|elif|else|for|while|def|class|try|except)\b/.test(t) && !t.endsWith(":")) return { nr, hilfe: "Am Ende der Zeile fehlt ein <b>Doppelpunkt</b> <code>:</code> (nach <code>if</code>, <code>elif</code>, <code>else</code>, <code>for</code>, <code>def</code>, <code>class</code>)." };
+  // 3. Einrueckung
+  let v = nr - 1; while (v >= 1 && leer(Z[v - 1])) v--;
+  if (v >= 1) {
+    const vor = ohne(Z[v - 1]).r.trimEnd();
+    if (vor.endsWith(":") && einr(zeile) <= einr(Z[v - 1])) return { nr, hilfe: "Die <b>Einrückung</b> fehlt. Nach einer Zeile mit Doppelpunkt muss der Block 4 Leerzeichen weiter rechts stehen." };
+    if (!vor.endsWith(":") && einr(zeile) > einr(Z[v - 1])) return { nr, hilfe: "Diese Zeile ist <b>zu weit eingerückt</b>. Sie muss genauso weit links stehen wie die Zeile darüber." };
+  }
+  // 4. Komma fehlt zwischen zwei Werten in Klammern
+  const kl = /\(([^()]*)\)/g; let k;
+  while ((k = kl.exec(t))) {
+    const inner = k[1].replace(/\b(and|or|not|in|is|if|else|for|lambda)\b/g, ",");
+    if (/[\w)\]]\s+[\w(\[]/.test(inner)) return { nr, hilfe: "In den Klammern fehlt ein <b>Komma</b> zwischen zwei Werten, z. B. <code>Location(3, 4)</code>." };
+  }
+  return null;
 }
 function erklaereFehler(txt){
   const zeilen = txt.split("\n").map(x => x.trim()).filter(Boolean);
@@ -908,7 +957,8 @@ function erklaereFehler(txt){
   if (nrRunfile) nr = nrRunfile;
   if (!nr) { const z = /\bline (\d+)/i.exec(txt) || /Zeile (\d+)/.exec(txt); if (z && Number(z[1]) < grenze) nr = Number(z[1]); }
   let m, hilfe;
-  if (/missing 1 required positional argument: 'self'/.test(fehler)) hilfe = "Du hast die <b>Klasse</b> statt der <b>Figur</b> benutzt. Klassen beginnen mit Großbuchstaben (<code>Pac</code>), die Figur im Spiel klein (<code>pac</code>). Schreibe z. B. <code>pac.move()</code>.";
+  if (/SyntaxError: bad input/.test(fehler) && (m = syntaxAnalyse(letzterCode, nr))) { hilfe = m.hilfe; nr = m.nr; }
+  else if (/missing 1 required (positional )?argument: '?self/.test(fehler)) hilfe = "Du hast die <b>Klasse</b> statt der <b>Figur</b> benutzt. Klassen beginnen mit Großbuchstaben (<code>Pac</code>), die Figur im Spiel klein (<code>pac</code>). Schreibe z. B. <code>pac.move()</code>.";
   else if (/UnboundLocalError|referenced before assignment|cannot access local variable/.test(fehler)) { m = /'(\w+)'/.exec(fehler); hilfe = `Die Funktion will die Variable <code>${m ? m[1] : "…"}</code> von außerhalb verändern. Schreibe als erste Zeile in die Funktion: <code>global ${m ? m[1] : "name"}</code>.`; }
   else if (/WindowNotInitialized/.test(fehler)) hilfe = "Es gibt noch kein Spielfenster. Die Zeile mit <code>makeGameGrid(...)</code> fehlt oder kommt zu spät.";
   else if ((m = /name '(\w+)' is not defined(?:\. Did you mean: '([\w.]+)'\?)?/.exec(fehler))) {
@@ -920,9 +970,9 @@ function erklaereFehler(txt){
   else if (/expected ':'/.test(fehler)) hilfe = "Am Ende der Zeile fehlt ein <b>Doppelpunkt</b> <code>:</code> (nach <code>if</code>, <code>elif</code>, <code>for</code>, <code>def</code>, <code>class</code>).";
   else if (/IndentationError|unexpected indent|expected an indented block|unindent does not match/.test(fehler)) hilfe = "Die <b>Einrückung</b> stimmt nicht. Alles, was nach einem Doppelpunkt zu einem Block gehört, muss gleich weit eingerückt sein (4 Leerzeichen mehr als die Zeile mit dem Doppelpunkt).";
   else if (/was never closed|unmatched|unexpected EOF/.test(fehler)) hilfe = "Eine <b>Klammer</b> oder ein <b>Anführungszeichen</b> ist nicht geschlossen – oder es ist eins zu viel.";
-  else if (/can only concatenate str|must be str, not int|unsupported operand type/.test(fehler)) hilfe = "Text und Zahl kann man nicht einfach mit <code>+</code> verbinden. Mach die Zahl zuerst zu Text: <code>\"Punkte: \" + str(punkte)</code>.";
-  else if ((m = /missing \d+ required positional argument/.exec(fehler))) hilfe = "In den <b>Klammern fehlt ein Wert</b>. Beispiel: <code>turn(180)</code> statt <code>turn()</code>.";
-  else if (/takes \d+ positional arguments? but \d+ (were|was) given/.test(fehler)) hilfe = "In den Klammern stehen <b>zu viele Werte</b>. Vergleiche mit dem Beispiel im Handbuch.";
+  else if (/can only concatenate str|cannot concatenate 'str'|must be str, not int|unsupported operand type/.test(fehler)) hilfe = "Text und Zahl kann man nicht einfach mit <code>+</code> verbinden. Mach die Zahl zuerst zu Text: <code>\"Punkte: \" + str(punkte)</code>.";
+  else if ((m = /missing \d+ required (positional )?argument/.exec(fehler))) hilfe = "In den <b>Klammern fehlt ein Wert</b>. Beispiel: <code>turn(180)</code> statt <code>turn()</code>.";
+  else if (/takes \d+ positional arguments? but \d+ (were|was) +given/.test(fehler)) hilfe = "In den Klammern stehen <b>zu viele Werte</b>. Vergleiche mit dem Beispiel im Handbuch.";
   else if (/'bool' object is not callable/.test(fehler)) hilfe = "<code>isPaused()</code> und <code>isRunning()</code> funktionieren hier nicht. Nutze eine eigene Variable, z. B. <code>spielVorbei</code>.";
   else if (/invalid syntax|SyntaxError/.test(fehler)) hilfe = "Python versteht diese Zeile nicht. Häufige Ursachen: <code>=</code> statt <code>==</code> beim Vergleichen, fehlende Klammer oder fehlendes Anführungszeichen.";
   else hilfe = "Lies die Meldung genau und vergleiche deine Zeile mit dem Beispiel im Handbuch.";
@@ -933,9 +983,8 @@ function erklaereFehler(txt){
   }
   return { html: `<div>${hilfe}</div>${zeileHtml}`, nr };
 }
-window.addEventListener("message", (e) => {
-  if (e.origin !== WTP || !aktuell) return;
-  const d = e.data || {};
+function beiDoktorNachricht(d){
+  if (!aktuell) return;
   if (d.type === "code_run") { fehlerPuffer = ""; doktorAus(); return; }
   if (d.type === "output" || d.type === "error" || d.type === "full_output") {
     const t = typeof d.data === "string" ? d.data : JSON.stringify(d.data || "");
@@ -947,7 +996,7 @@ window.addEventListener("message", (e) => {
       if (h) { $("doktorText").innerHTML = h.html; $("doktor").classList.add("an"); markiereFehler(h.nr); }
     }, 400);
   }
-});
+}
 
 // ---------- Schrittcodes und Codewort ----------
 function pruefeWort(w, automatisch){
@@ -1179,7 +1228,7 @@ async function liveSend(){
 function liveSoon(){ if (!liveReady()) return; clearTimeout(liveT); liveT = setTimeout(liveSend, 1500); }
 ["pointerdown", "keydown"].forEach(t => addEventListener(t, () => { lastIn = Date.now(); }, true));
 // Alle 30 s: nicht Uebertragenes nachholen. Hoechstens alle 2 min ein Lebenszeichen, solange jemand am Geraet aktiv ist.
-// (Tippen im WTP-iframe zaehlt nicht als Aktivitaet, Tippen im Editor schon.)
+// (Tasten im Spielfenster zaehlen nicht als Aktivitaet, Tippen im Editor schon.)
 setInterval(() => {
   if (!liveReady()) return;
   if (JSON.stringify(liveSnap()) !== liveLast) { liveSend(); return; }
