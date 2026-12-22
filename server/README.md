@@ -18,7 +18,7 @@ Alle Befehle im Ordner `server/`:
 ```
 wrangler d1 create spielautomat --jurisdiction eu     # gibt eine database_id aus -> in wrangler.toml eintragen
 wrangler d1 execute spielautomat --remote --file schema.sql
-wrangler deploy                                       # Adresse: https://spielautomat.informatik9.workers.dev
+wrangler deploy                                       # Adresse: https://spielautomat.konbe.workers.dev
 wrangler secret put LEHRER_SCHLUESSEL                 # eigenen Lehrerschlüssel eintippen (mind. 12 Zeichen)
 ```
 

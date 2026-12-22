@@ -76,7 +76,7 @@ Codewörter im Klartext niemals committen.** (Eine automatische Sicherheitsprüf
 
 ## Live-Übersicht (wie Serverausfall/Fall 012)
 
-- Server läuft seit 14.12.2026: https://spielautomat.informatik9.workers.dev (D1 `spielautomat`, EU), Lehrerschlüssel gesetzt,
+- Server läuft seit 14.12.2026: https://spielautomat.konbe.workers.dev (D1 `spielautomat`, EU), Lehrerschlüssel gesetzt,
   `LIVE_URL` in `live-config.js` eingetragen. Lehrerseite: https://benedictkonrad-arch.github.io/spielautomat/lehrer.html
 
 - Schüler: Startseite → **🏫 Klasse** (beim ersten Besuch automatisch): Klassencode + Deckname, oder „Ohne Klasse weiter“.
