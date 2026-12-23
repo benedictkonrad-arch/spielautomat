@@ -45,8 +45,6 @@ const PROJEKT = (() => {
     SONDER: fuellEinfach(SONDER[a.sonder].text, a), SONDERHILFE: SONDER[a.sonder].hilfe, AENDERUNG: fuellEinfach(AENDERUNG[a.aenderung].text, a),
     held: plan && plan.held, ziel: plan && plan.ziel, gegner: plan && plan.gegner, bonus: plan && plan.bonus, hg: plan && plan.hg })[k] ?? "{" + k + "}");
   const fuellEinfach = (t, a) => t.replace("{BP}", 3 * a.pp).replace("{PP}", a.pp);
-  // Freigabe-Code fuer den Aenderungsauftrag (steht auf der Lehrerseite). Nur verschleiert, wie die Codewoerter.
-  const freigabe = nr => { const Z = "ABCDEFGHJKLMNPQRSTUVWXYZ"; let h = hash("FREIGABE~" + nr + "~UMBAU"), t = ""; for (let i = 0; i < 4; i++) { t += Z[h % 24]; h = Math.floor(h / 24); } return t; };
   // Kriterien: auto = Schritt in Modul 9, der die Punkte bringt; sonst bewertet die Lehrkraft
   const KRITERIEN = [
     { id: "steuerung", name: "Steuerung", max: 3, schritt: 2 }, { id: "ziel", name: "Ziel und Punkte", max: 3, schritt: 3 },
@@ -65,6 +63,14 @@ const PROJEKT = (() => {
     bonus: "Warum hat die Bonusfigur eine eigene Klasse?", start: "Wie findet der Held seinen Startplatz wieder?", tempo: "Wie schnell ist das Spiel nach 3 Teilen? Rechne vor.", pause: "Woher weiß dein Programm, ob gerade Pause ist?",
     immer: ["Was würde passieren, wenn hinter return in collide eine 0 steht?", "Warum brauchst du global punkte?"]
   };
+  // Projektheft: Felder (Kuerzel, Frage, Mindestlaenge) und Zahlen im Arbeitsprotokoll. Von index.html und lehrer.html genutzt.
+  const HEFT = {
+    plan: [["name", "Wie heißt dein Spiel?", 2], ["ziel", "Was muss man schaffen?", 15], ["start", "Was sieht man am Anfang?", 15], ["mitte", "Was passiert während des Spiels?", 15], ["ende", "Wann und wie endet es?", 15]],
+    tag: [["g", "Was hast du gebaut? Wie funktioniert es?", 25], ["p", "Welches Problem hattest du, und wie hast du es gelöst?", 25]],
+    test: [["w", "Was hast du getestet?", 8], ["e", "Was sollte passieren?", 8], ["i", "Was ist passiert? Was hast du geändert?", 8]],
+    prot: ["Arbeitszeit", "Starts", "Getippte Zeichen", "Gesperrte Einfügeversuche"]
+  };
+  const zeit = s => s < 60 ? (s ? "unter 1 min" : "–") : Math.round(s / 60) + " min";
   // Spielideen: Figuren, Hintergrund und Tipps (ohne fertigen Code)
   const IDEEN = [
     { name: "Asteroiden-Alarm", held: "raumschiff", ziel: "diamant", gegner: "stein", bonus: "herz", hg: "weltraum", text: "Dein Schiff ist leck geschlagen. Sammle Energiekristalle, bevor dich die Asteroiden zerlegen.", tipps: ["Gib jedem Asteroiden ein eigenes Tempo: <code>randint</code> im <code>__init__</code>.", "Mit <code>True</code> bei <code>Actor.__init__</code> dreht sich das Schiff in Flugrichtung.", "Zeige statt „Leben“ lieber „Schutzschild“ an."] },
@@ -80,6 +86,6 @@ const PROJEKT = (() => {
     { name: "Expedition Eisplanet", held: "astronaut", ziel: "stern", gegner: "ufo", bonus: "rakete", hg: "polarlicht", text: "Dein Raumschiff ist abgestürzt. Sammle Sternenstaub für den Rückflug und lass dich nicht von den Ufos fangen.", tipps: ["Mit einer Tempo-Variable rutscht der Astronaut ein Stück weiter.", "Die Rakete als Bonusfigur könnte nur am Rand landen.", "Lass die Ufos blinken: <code>showNextSprite</code>."] },
     { name: "Dschungel-Sprint", held: "frosch", ziel: "banane", gegner: "fledermaus", bonus: "pilz", hg: "dschungel", text: "Der Frosch hat keine Lust mehr auf Fliegen. Im Dschungel gibt es Besseres, aber nicht ohne Streit.", tipps: ["Mit <code>showNextSprite</code> schlagen die Fledermäuse mit den Flügeln.", "Der Frosch wirkt lebendig, wenn er in großen Sprüngen vorankommt.", "Der Pilz könnte den Hintergrund wechseln: <code>setBgImagePath</code>."] }
   ];
-  return { hash, nummer, nrText, auftrag, fuell, freigabe, STEUER, GEGNER, SONDER, AENDERUNG, KRITERIEN, FRAGEN, IDEEN };
+  return { hash, nummer, nrText, auftrag, fuell, STEUER, GEGNER, SONDER, AENDERUNG, KRITERIEN, FRAGEN, HEFT, zeit, IDEEN };
 })();
 if (typeof module !== "undefined") module.exports = PROJEKT;

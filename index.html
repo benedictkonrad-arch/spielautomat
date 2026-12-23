@@ -300,6 +300,8 @@
     .handbuch { flex-basis: auto; max-height: 40vh; }
     .handbuch.zu { flex-basis: auto; max-height: none; }
   }
+.aend{display:block;width:100%;text-align:left;margin:0 0 10px;padding:12px 14px;border:2px solid #4a3f8f;border-radius:10px;background:#141030;color:#fff;font:16px/1.45 Inter,system-ui,sans-serif;cursor:pointer}
+.aend b{color:#ffd400}.aend>b{display:block;margin-bottom:3px}.aend:hover,.aend:focus-visible,.aend.an{border-color:#27e1ff}
 </style>
 </head>
 <body>
@@ -411,11 +413,11 @@
 <div class="overlay" id="heft"><div class="karte" id="heftKarte"></div></div>
 <div class="overlay" id="klasse"><div class="karte">
   <h2>🏫 DEINE KLASSE</h2>
-  <p class="klein">Deine Lehrkraft sieht in einer Übersicht, wie weit du beim Reparieren bist, auch wenn du zu Hause arbeitest. Dafür brauchst du den <b>Klassencode</b> von deiner Lehrkraft und einen <b>Decknamen</b>. Beim Abschlussprojekt (Modul 9) zählen die geschafften Schritte auch für die Bewertung.</p>
+  <p class="klein">Deine Lehrkraft sieht in einer Übersicht, wie weit du beim Reparieren bist, auch wenn du zu Hause arbeitest. Dafür brauchst du den <b>Klassencode</b> von deiner Lehrkraft und einen <b>Decknamen</b>. Beim Abschlussprojekt (Modul 9) zählen die geschafften Schritte auch für die Bewertung, und deine Lehrkraft liest dein <b>Projektheft</b> und ein <b>Arbeitsprotokoll</b> mit.</p>
   <div class="feld"><label for="klCode">KLASSENCODE</label><input id="klCode" maxlength="12" autocomplete="off" spellcheck="false" placeholder="z. B. K7Q-2MX"></div>
   <div class="feld"><label for="klName">DECKNAME</label><input id="klName" maxlength="20" autocomplete="off" spellcheck="false" placeholder="z. B. Falke 27"><button class="btn" id="klWuerfel" type="button">🎲 WÜRFELN</button></div>
   <div class="warn">Bitte <b>nicht</b> deinen echten Vor- oder Nachnamen, kein Geburtsdatum und nicht den Namen, den du bei Instagram, TikTok oder in Spielen benutzt. Nimm den Decknamen von deiner Lehrkraft oder würfle einen. <b>Merk ihn dir:</b> Du brauchst ihn auch an einem anderen Gerät.</div>
-  <details><summary>Was wird übertragen?</summary>Nur Klassencode, Deckname, in welchem Modul und Schritt du bist, welche Schritte und Module du geschafft hast, im Projekt die Nummer deines Bauauftrags und wann du zuletzt gearbeitet hast. Daraus kann deine Lehrkraft deinen Spielstand-Code nachschauen, falls du ihn verlierst. Dein Programmcode und deine Fehlermeldungen bleiben auf deinem Gerät.</details>
+  <details><summary>Was wird übertragen?</summary>Nur Klassencode, Deckname, in welchem Modul und Schritt du bist, welche Schritte und Module du geschafft hast, im Projekt die Nummer deines Bauauftrags und wann du zuletzt gearbeitet hast. Daraus kann deine Lehrkraft deinen Spielstand-Code nachschauen, falls du ihn verlierst. Dein Programmcode und deine Fehlermeldungen bleiben auf deinem Gerät.<br><b>Zusätzlich im Abschlussprojekt (Modul 9):</b> dein Projektheft (Spielplan, Tagebuch, Testprotokoll) und je Schritt vier Zahlen: Arbeitszeit, Starts, getippte Zeichen und gesperrte Einfügeversuche. Du siehst sie selbst im Projektheft.</details>
   <div class="msg" id="klMsg" role="status"></div>
   <div class="reihe"><button class="btn" id="klOhne">OHNE KLASSE WEITER</button><button class="btn pink" id="klOk">LOS GEHT’S ►</button></div>
 </div></div>
@@ -430,7 +432,7 @@
 <script src="python/gamegrid_src.js?v=4"></script>
 <script src="python/figuren.js?v=1"></script>
 <script src="python/gg.js?v=2"></script>
-<script src="projekt.js?v=2"></script>
+<script src="projekt.js?v=3"></script>
 <script>
 // ---------- LZ-String (compressToEncodedURIComponent) fuer WebTigerPython-Links ----------
 function lzc(s){var key="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-$";var bpc=6;
@@ -669,12 +671,12 @@ const einfuegeSperre = EditorView.domEventHandlers({
     const norm = t => t.replace(/\s+/g, " ").trim();
     const t = e.clipboardData ? e.clipboardData.getData("text/plain") : "", kurz = norm(t);
     if (kurz.length <= 40 || eigeneKopien.has(kurz) || norm(editor.state.doc.toString()).includes(kurz)) return false;
-    e.preventDefault(); zeigeMeldung("Einfügen von außen ist im Projekt gesperrt.", "bad"); return true;
+    e.preventDefault(); protokoll(3, 1); zeigeMeldung("Einfügen von außen ist im Projekt gesperrt.", "bad"); return true;
   },
   drop(e){ if (!imProjekt() || !e.dataTransfer || !e.dataTransfer.files) return false;
     const t = e.dataTransfer.getData("text/plain").replace(/\s+/g, " ").trim();
     if (!e.dataTransfer.files.length && (t.length <= 40 || editor.state.doc.toString().replace(/\s+/g, " ").includes(t))) return false;
-    e.preventDefault(); zeigeMeldung("Einfügen von außen ist im Projekt gesperrt.", "bad"); return true; },
+    e.preventDefault(); protokoll(3, 1); zeigeMeldung("Einfügen von außen ist im Projekt gesperrt.", "bad"); return true; },
   copy(){ merkeKopie(); return false; }, cut(){ merkeKopie(); return false; }
 });
 const eigeneKopien = new Set();
@@ -692,7 +694,7 @@ function erweiterungen(luecken){
       ...closeBracketsKeymap, ...defaultKeymap, ...historyKeymap, indentWithTab
     ]),
     lueckenFeld.init(() => luecken), fehlerFeld, dekoration, sperre, einfuegeSperre,
-    EditorView.updateListener.of(u => { if (u.docChanged) { clearTimeout(speicherTimer); speicherTimer = setTimeout(sichereCode, 600); } }),
+    EditorView.updateListener.of(u => { if (u.docChanged) { u.transactions.forEach(t => { if (t.isUserEvent("input.type")) t.changes.iterChanges((a, b, c, d) => { getippt += d - c; }); }); clearTimeout(speicherTimer); speicherTimer = setTimeout(sichereCode, 600); } }),
   ];
 }
 const editor = new EditorView({ parent: $("editor"), state: EditorState.create({ doc: "", extensions: erweiterungen(null) }) });
@@ -828,14 +830,16 @@ $("altcodeKopie").onclick = () => { try { navigator.clipboard.writeText($("altco
 
 // =================== ABSCHLUSSPROJEKT (Modul 9) ===================
 // Auftrag und Kriterien stehen in projekt.js. Gespeichert: sa3_auftrag (Nummer), sa3_bauplan (Figuren),
-// sa3_projekt (Programm, ein einziges fuer alle Schritte), sa3_teile (bestaetigte Bauteile), sa3_frei (Aenderungsauftrag frei).
+// sa3_projekt (Programm, ein einziges fuer alle Schritte), sa3_teile (bestaetigte Bauteile).
+// sa3_bauplan.ae = selbst ausgesuchte Aenderung fuer Schritt 10 (ohne Auswahl gilt die aus der Nummer, nur fuer die Musterloesung).
 function auftrag(){
   let nr = lsGet("sa3_auftrag", null);
   if (nr === null) {
     nr = KL && KL.k && KL.n ? PROJEKT.nummer(KL.k, KL.n) : Math.floor(Math.random() * 10000);
     lsSet("sa3_auftrag", String(nr));
   }
-  return PROJEKT.auftrag(Number(nr));
+  const a = PROJEKT.auftrag(Number(nr)); if (aenderungDa()) a.aenderung = planRoh().ae;
+  return a;
 }
 const FIG = ["held", "ziel", "gegner", "bonus"];
 const planRoh = () => { try { return JSON.parse(lsGet("sa3_bauplan", "{}")) || {}; } catch (e) { return {}; } };
@@ -852,7 +856,7 @@ const wahlen = s => Object.keys(WAHL).filter(k => WAHL[k][1] <= s && (k !== "bon
 const gewaehlt = k => k === "hg" ? !!HINTERGRUENDE[planRoh().hg] : !!FIGUREN[planRoh()[k]];
 const wahlOffen = s => wahlen(s).filter(k => WAHL[k][1] === s && !gewaehlt(k));
 let lehrerProbe = false;   // Musterloesung geladen: Auswahl und Projektheft sind dann keine Bedingung
-function freigegeben(){ return lsGet("sa3_frei", "") === PROJEKT.freigabe(auftrag().nr); }
+function aenderungDa(){ return Object.hasOwn(PROJEKT.AENDERUNG, planRoh().ae || ""); }
 function projektRahmen(code){
   const a = auftrag();
   return `# ======================================================\n#  MEIN SPIEL  -  Bauauftrag Nr. ${PROJEKT.nrText(a.nr)}\n# ======================================================\n` + code.slice(code.indexOf("from gamegrid"));
@@ -867,29 +871,24 @@ function wahlHtml(s){
   let h = da.length ? `<div class="wahl">${da.map(k => `<button type="button" data-wahl="${k}" title="Andere Auswahl"><img src="${wahlBild(k, p[k])}" alt=""><span><small>${WAHL[k][0]}</small><code>${p[k]}</code><small class="${drin(k) ? "drin" : "fehlt"}">${drin(k) ? "✔ eingebaut" : "noch einbauen"}</small></span></button>`).join("")}</div>` : "";
   if (bau) h += `<p class="jetzt"><b>JETZT DU:</b> <code>"sprites/${p[bau]}.png"</code> ist ausgesucht. ${EINBAU[bau]}</p>`;
   else if (frage) h += `<button type="button" class="btn pink frage" data-wahl="${frage}">${WAHLTEXT[frage][0]}</button>`;
+  else if (s === 10) h += aenderungDa() ? `<p class="jetzt"><b>JETZT DU:</b> ${PROJEKT.fuell("{AENDERUNG}", auftrag(), p)} Baue das jetzt in dein Programm ein und starte.</p><button type="button" class="btn" data-wahl="ae">ANDERE ÄNDERUNG AUSSUCHEN</button>`
+    : `<button type="button" class="btn pink frage" data-wahl="ae">Was möchtest du an deinem Spiel ändern?</button>`;
   return h;
 }
 function neueWahl(){ const b = $("hbInhalt").querySelector("[data-wahlbox]"); if (b) { b.innerHTML = wahlHtml(ansicht); verdrahteWahl(b); } }
-function verdrahteWahl(b){ b.querySelectorAll("[data-wahl]").forEach(e => e.onclick = () => zeigeWahl(e.dataset.wahl)); }
+function verdrahteWahl(b){ b.querySelectorAll("[data-wahl]").forEach(e => e.onclick = () => e.dataset.wahl === "ae" ? zeigeAenderungen() : zeigeWahl(e.dataset.wahl)); }
 function auftragHtml(s){
   const a = auftrag(), p = bauplan(), F = t => PROJEKT.fuell(t, a, p);
   let h = `<div class="auftrag fuehrung" data-wahlbox>${wahlHtml(s)}</div><div class="auftrag"><h4>📋 BAUAUFTRAG NR. ${PROJEKT.nrText(a.nr)}</h4><ul>
     <li>${F("{STEUER}")}</li><li>Jedes eingesammelte Teil bringt <b>${a.pp} Punkte</b>. Ab <b>${a.sieg} Punkten</b> ist das Spiel gewonnen.</li>
     <li>${F("{GEGNERART}")} Es sind mindestens <b>${a.anzahl}</b>.</li><li>Das Spiel beginnt mit <b>${a.leben} Leben</b>. Bei 0 ist es verloren.</li>
     <li>${F("{SONDER}")}</li></ul>`;
-  if (s === 10) h += freigegeben() ? `<p style="margin:10px 0 0"><b>ÄNDERUNGSAUFTRAG:</b> ${F("{AENDERUNG}")}</p>`
-    : `<p style="margin:10px 0 4px">🔒 Der Änderungsauftrag ist noch gesperrt.</p><input data-frei maxlength="4" autocomplete="off" spellcheck="false" placeholder="Freigabe-Code" aria-label="Freigabe-Code">`;
+  if (s === 10 && aenderungDa()) h += `<p style="margin:10px 0 0"><b>DEINE ÄNDERUNG:</b> ${F("{AENDERUNG}")}</p>`;
   return h + `<div class="reihe"><button class="btn pink" data-ideen>💡 SPIELIDEEN</button><button class="btn" data-heft>📓 PROJEKTHEFT</button></div></div>`;
 }
 function verdrahteAuftrag(){
   const hb = $("hbInhalt");
   verdrahteWahl(hb);
-  const f = hb.querySelector("[data-frei]");
-  if (f) f.oninput = () => {
-    const c = f.value.trim().toUpperCase(); if (c.length < 4) return;
-    if (c === PROJEKT.freigabe(auftrag().nr)) { lsSet("sa3_frei", c); zeigeMeldung("✔ FREIGEGEBEN", "good"); zeichneHandbuch(); }
-    else zeigeMeldung("✖ FALSCHER FREIGABE-CODE", "bad");
-  };
   const i = hb.querySelector("[data-ideen]"), g = hb.querySelector("[data-heft]");
   if (i) i.onclick = zeigeIdeen; if (g) g.onclick = zeigeHeft;
   verdrahteHeft(hb);
@@ -968,6 +967,18 @@ function wahlBild(k, n){
 }
 const WAHLTEXT = { hg: ["Welchen Hintergrund möchtest du?", ""], held: ["Wer ist dein Held?", "Helden Fahrzeuge Tiere"], ziel: ["Was sammelt dein Held ein?", "Schätze Essen Dinge"],
   gegner: ["Wer sind deine Gegner?", "Gegner Tiere Dinge"], bonus: ["Welche Figur bringt den Bonus?", "Schätze Essen Dinge"] };
+function zeigeAenderungen(){
+  const box = $("wahlKarte"), a = auftrag(), da = aenderungDa();
+  box.innerHTML = `<h2>Was möchtest du an deinem Spiel ändern?</h2><p class="klein">Such dir eine Änderung aus. Einbauen musst du sie danach selbst.</p>`;
+  for (const k in PROJEKT.AENDERUNG) {
+    const x = PROJEKT.AENDERUNG[k], b = document.createElement("button"); b.type = "button"; b.dataset.ae = k; b.className = "aend" + (da && a.aenderung === k ? " an" : "");
+    b.innerHTML = `<b>${x.kurz}</b><span>${PROJEKT.fuell("{AENDERUNG}", { ...a, aenderung: k }, null)}</span>`;
+    b.onclick = () => { lsSet("sa3_bauplan", JSON.stringify({ ...planRoh(), ae: k })); heftBald(); $("wahl").classList.remove("an"); zeichneHandbuch(); zeigeMeldung(`Ausgesucht: ${x.kurz}. Jetzt programmierst du es ein.`, "info"); };
+    box.append(b);
+  }
+  const z = document.createElement("button"); z.className = "btn"; z.textContent = "ABBRECHEN"; z.onclick = () => $("wahl").classList.remove("an"); box.append(z);
+  $("wahl").classList.add("an"); box.scrollTop = 0;
+}
 function zeigeWahl(k){
   const box = $("wahlKarte"), roh = planRoh(), p = bauplan();
   box.innerHTML = `<h2>${WAHLTEXT[k][0]}</h2><p class="klein">Hier suchst du nur aus. Ins Programm schreibst du es danach selbst.</p>`;
@@ -993,10 +1004,8 @@ function zeigeWahl(k){
   const z = document.createElement("button"); z.className = "btn"; z.textContent = "ABBRECHEN"; z.onclick = () => $("wahl").classList.remove("an"); box.append(z);
   $("wahl").classList.add("an"); box.scrollTop = 0;
 }
-// ---------- Projektheft: Plan, Tagebuch je Schritt, Testprotokoll (wie im Serverausfall). Bleibt auf dem Geraet, wird nie gesendet. ----------
-const HEFT_PLAN = [["name", "Wie heißt dein Spiel?", 2], ["ziel", "Was muss man schaffen?", 15], ["start", "Was sieht man am Anfang?", 15], ["mitte", "Was passiert während des Spiels?", 15], ["ende", "Wann und wie endet es?", 15]];
-const HEFT_TAG = [["g", "Was hast du gebaut? Wie funktioniert es?", 25], ["p", "Welches Problem hattest du, und wie hast du es gelöst?", 25]];
-const HEFT_TEST = [["w", "Was hast du getestet?", 8], ["e", "Was sollte passieren?", 8], ["i", "Was ist passiert? Was hast du geändert?", 8]];
+// ---------- Projektheft: Plan, Tagebuch je Schritt, Testprotokoll (wie im Serverausfall). Mit Klasse liest die Lehrkraft mit (heftSenden), ohne Klasse bleibt es auf dem Geraet. ----------
+const HEFT_PLAN = PROJEKT.HEFT.plan, HEFT_TAG = PROJEKT.HEFT.tag, HEFT_TEST = PROJEKT.HEFT.test;
 const heftLies = () => { try { return JSON.parse(lsGet("sa3_heft", "{}")) || {}; } catch (e) { return {}; } };
 const heftVoll = (H, vor, felder) => felder.every(([k, , min]) => (H[vor + k] || "").trim().length >= min);
 const umschrift = t => t.replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/Ü/g, "Ue").replace(/ß/g, "ss");
@@ -1009,13 +1018,26 @@ function heftOffen(s){
   if (s === 10 && [1, 2, 3].some(n => !heftVoll(H, "p" + n + "_", HEFT_TEST))) return "Fülle zuerst drei Zeilen im Testprotokoll aus.";
   return "";
 }
+// Arbeitsprotokoll: je Schritt nur Zahlen [Sekunden, Starts, getippte Zeichen, gesperrte Einfuegeversuche]. Nie Code oder Fehlertexte.
+const protLies = () => { try { return JSON.parse(lsGet("sa3_protokoll", "{}")) || {}; } catch (e) { return {}; } };
+function protokoll(i, n){
+  if (!imProjekt() || imEditor.s === "bonus" || lehrerProbe) return;
+  const P = protLies(), z = P[imEditor.s] || [0, 0, 0, 0]; z[i] = Math.min(9999999, z[i] + n); P[imEditor.s] = z; lsSet("sa3_protokoll", JSON.stringify(P));
+}
+let getippt = 0;   // gesammelt, damit nicht jeder Tastendruck speichert
+setInterval(() => { if (getippt) { protokoll(2, getippt); getippt = 0; } if (document.visibilityState === "visible" && Date.now() - lastIn < 60000) protokoll(0, 10); }, 10000);
+function protokollHtml(){
+  const P = protLies(), m = MODULE.find(x => x.projekt), z = m.schritte.map((s, i) => [s, P[i + 1], i + 1]).filter(x => x[1]);
+  return z.length ? `<table><tr><th>Schritt</th>${PROJEKT.HEFT.prot.map(x => `<th>${x}</th>`).join("")}</tr>${z.map(([s, p, n]) => `<tr><td>${n} ${s.titel}</td><td>${PROJEKT.zeit(p[0])}</td><td>${p[1]}</td><td>${p[2]}</td><td>${p[3]}</td></tr>`).join("")}</table>` : "<p>Noch nichts aufgezeichnet.</p>";
+}
+const mitlesen = () => liveReady() ? "👁 <b>Deine Lehrkraft liest das Projektheft und das Arbeitsprotokoll mit</b> und bewertet das Heft." : "Du arbeitest ohne Klasse: Das Heft bleibt auf diesem Gerät. Zeig es deiner Lehrkraft oder gib es gedruckt ab.";
 function heftFelder(vor, felder){
   const H = heftLies();
   return felder.map(([k, t, min]) => `<label>${t}<textarea data-heftfeld="${vor + k}" rows="${min < 5 ? 1 : 3}" maxlength="${min < 5 ? 60 : 600}">${esc(H[vor + k] || "")}</textarea></label>`).join("");
 }
 function heftFormular(s){
   const w = `<button class="btn pink" type="button" data-heftweiter>EINTRAGEN UND WEITER</button>`;
-  if (s === 1) return `<div class="box auf heft"><h4>📓 ZUERST: DEIN SPIELPLAN</h4><p>Profis planen, bevor sie programmieren. Unter <b>SPIELIDEEN</b> findest du Anregungen. Zeig deiner Lehrkraft den fertigen Plan.</p>${heftFelder("plan_", HEFT_PLAN)}${w}<div class="reihe"><button class="btn" type="button" data-ideen>💡 SPIELIDEEN</button></div></div>`;
+  if (s === 1) return `<div class="box auf heft"><h4>📓 ZUERST: DEIN SPIELPLAN</h4><p>Profis planen, bevor sie programmieren. Unter <b>SPIELIDEEN</b> findest du Anregungen. Zeig deiner Lehrkraft den fertigen Plan.</p><p class="klein-info">${mitlesen()} Schreib keine echten Namen und nichts Privates hinein.</p>${heftFelder("plan_", HEFT_PLAN)}${w}<div class="reihe"><button class="btn" type="button" data-ideen>💡 SPIELIDEEN</button></div></div>`;
   const m = MODULE.find(x => x.projekt);
   return `<div class="box auf heft"><h4>📓 DOKUMENTIEREN: SCHRITT ${s - 1}</h4><p><b>${m.schritte[s - 2].titel}</b> läuft. Halte es fest, bevor es weitergeht. Schreibe in eigenen Worten.</p>${heftFelder("t" + (s - 1) + "_", HEFT_TAG)}
     ${s === 10 ? `<h4>📓 TESTPROTOKOLL</h4><p>Lass auch jemand anderen spielen.</p>${[1, 2, 3].map(n => `<b>Test ${n}</b>${heftFelder("p" + n + "_", HEFT_TEST)}`).join("")}` : ""}${w}</div>`;
@@ -1023,15 +1045,16 @@ function heftFormular(s){
 function verdrahteHeft(box){
   box.querySelectorAll("[data-heftfeld]").forEach(f => f.oninput = () => {
     const H = heftLies(), k = f.dataset.heftfeld, d = /^(t\d+|p\d+|plan)_/.exec(k)[1];
-    H[k] = f.value; if (!H["am_" + d]) H["am_" + d] = new Date().toLocaleDateString("de-DE"); lsSet("sa3_heft", JSON.stringify(H));
+    H[k] = f.value; if (!H["am_" + d]) H["am_" + d] = new Date().toLocaleDateString("de-DE"); lsSet("sa3_heft", JSON.stringify(H)); heftBald();
   });
 }
 function zeigeHeft(){
   const k = $("heftKarte"), m = MODULE.find(x => x.projekt), n = Math.min(10, geschafft(m) + 1), H = heftLies(), am = d => H["am_" + d] ? ` <small>${esc(H["am_" + d])}</small>` : "";
-  k.innerHTML = `<h2>📓 PROJEKTHEFT</h2><p class="klein">Alles speichert sich von selbst und bleibt auf diesem Gerät. Deine Lehrkraft bewertet das Heft, wenn du es zeigst oder gedruckt abgibst. Mit <b>SPEICHERN</b> kommt es in deine Spieldatei. Schreib nichts Privates hinein.</p>
+  k.innerHTML = `<h2>📓 PROJEKTHEFT</h2><p class="klein">Alles speichert sich von selbst. ${mitlesen()} Mit <b>SPEICHERN</b> kommt es auch in deine Spieldatei. Schreib <b>keine echten Namen</b> und nichts Privates hinein.</p>
     <h3>Spielplan${am("plan")}</h3>${heftFelder("plan_", HEFT_PLAN)}
     <h3>Tagebuch</h3>${m.schritte.slice(0, n).map((s, i) => `<details${i === n - 1 ? " open" : ""}><summary>${heftVoll(H, "t" + (i + 1) + "_", HEFT_TAG) ? "✔" : "○"} Schritt ${i + 1}: ${s.titel}${am("t" + (i + 1))}</summary>${heftFelder("t" + (i + 1) + "_", HEFT_TAG)}</details>`).join("")}
     <h3>Testprotokoll</h3>${[1, 2, 3, 4, 5].map(i => `<details${i === 1 ? " open" : ""}><summary>${heftVoll(H, "p" + i + "_", HEFT_TEST) ? "✔" : "○"} Test ${i}${i > 3 ? " (freiwillig)" : ""}${am("p" + i)}</summary>${heftFelder("p" + i + "_", HEFT_TEST)}</details>`).join("")}
+    <h3>Arbeitsprotokoll</h3><p class="klein">Das zählt die Seite selbst mit: nur Zahlen, nie dein Programm oder deine Fehlermeldungen.</p>${protokollHtml()}
     <div class="reihe"><button class="btn pink" id="heftZu">ZURÜCK ZUM EDITOR</button><button class="btn" id="heftDruck">🖨 DRUCKEN / PDF</button></div>`;
   verdrahteHeft(k); $("heftZu").onclick = heftZu; $("heftDruck").onclick = druckeHeft;
   $("heft").classList.add("an"); k.scrollTop = 0;
@@ -1045,6 +1068,7 @@ function heftDruckHtml(){
     <h2>Spielplan</h2><table>${HEFT_PLAN.slice(1).map(([k, t]) => reihe([`<b>${t}</b>`, T("plan_" + k)])).join("")}</table>
     <h2>Tagebuch</h2><table>${kopf(["Schritt", "Datum", "Gebaut", "Problem und Lösung"])}${m.schritte.map((s, i) => reihe([`${i + 1} ${s.titel}`, am("t" + (i + 1)), T(`t${i + 1}_g`), T(`t${i + 1}_p`)])).join("")}</table>
     <h2>Testprotokoll</h2><table>${kopf(["Getestet", "Erwartet", "Passiert, geändert"])}${[1, 2, 3, 4, 5].filter(i => i < 4 || H[`p${i}_w`]).map(i => reihe(HEFT_TEST.map(([k]) => T(`p${i}_${k}`)))).join("")}</table>
+    <h2>Arbeitsprotokoll</h2>${protokollHtml()}
     <h2>Programm</h2><pre>${esc(lsGet("sa3_projekt", "") || "")}</pre></html>`;
 }
 function druckeHeft(){
@@ -1078,7 +1102,7 @@ const dateiSiegel = (nr, t) => hashWort("SPIEL|" + nr + "|" + t.replace(/\s+/g, 
 $("btnSichern").onclick = () => {
   sichereCode();
   const nr = auftrag().nr, t = editor.state.doc.toString().replace(/\s+$/, "") + "\n", p = bauplan();
-  const heft = "\n# Projektheft: " + btoa(unescape(encodeURIComponent(JSON.stringify({ heft: heftLies(), plan: planRoh() })))) + "\n";   // plan: nur wirklich Ausgesuchtes
+  const heft = "\n# Projektheft: " + btoa(unescape(encodeURIComponent(JSON.stringify({ heft: heftLies(), plan: planRoh(), prot: protLies() })))) + "\n";   // plan: nur wirklich Ausgesuchtes
   const kopf = `\n# Automat: ${PROJEKT.nrText(nr)} ${p.held} ${p.ziel} ${p.gegner} ${p.bonus} ${dateiSiegel(nr, t + heft)}\n`;
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([t + heft + kopf], { type: "text/x-python" }));
   a.download = `mein_spiel_${PROJEKT.nrText(nr)}.py`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
@@ -1094,7 +1118,7 @@ $("projektDatei").onchange = async e => {
   if (!confirm("Das Spiel aus der Datei öffnen? Das Programm im Editor wird ersetzt" + (hz ? ", ebenso das Projektheft." : "."))) return;
   lsSet("sa3_projekt_sicherung", editor.state.doc.toString());
   lsSet("sa3_auftrag", String(Number(r[1]))); lsSet("sa3_bauplan", JSON.stringify({ held: r[2], ziel: r[3], gegner: r[4], bonus: r[5], hg: (/makeGameGrid\([^\n]*"sprites\/(\w+)\.png"/.exec(t) || [])[1] }));
-  if (hz) { try { const d = JSON.parse(decodeURIComponent(escape(atob(hz[1])))); lsSet("sa3_heft", JSON.stringify(d.heft)); lsSet("sa3_bauplan", JSON.stringify(d.plan)); } catch (e) {} }
+  if (hz) { try { const d = JSON.parse(decodeURIComponent(escape(atob(hz[1])))); lsSet("sa3_heft", JSON.stringify(d.heft)); lsSet("sa3_bauplan", JSON.stringify(d.plan)); lsSet("sa3_protokoll", JSON.stringify(d.prot || {})); } catch (e) {} }
   setzeEditor(t.replace(/\n# Projektheft: [^\n]*\s*$/, "\n").replace(/\s+$/, "") + "\n", null); sichereCode(); zeichneHandbuch(); zeigeMeldung("Spiel geöffnet.", "good"); liveSoon();
 };
 // ---------- Musterloesung passend zum Auftrag (Lehrkraft) ----------
@@ -1111,7 +1135,6 @@ function ladeProjektLoesung(s){
   const alt = lsGet("sa3_projekt", null);
   if (alt && !confirm("Das Spiel in diesem Browser durch die Musterlösung ersetzen? (Das alte bleibt als Sicherung in sa3_projekt_sicherung.)")) return;
   if (alt) lsSet("sa3_projekt_sicherung", alt);
-  if (s === 10) lsSet("sa3_frei", PROJEKT.freigabe(auftrag().nr));
   lehrerProbe = true;   // bis zum Neuladen der Seite
   imEditor = null; lsSet("sa3_projekt", projektLoesung(s)); springe(9, s);
 }
@@ -1168,7 +1191,7 @@ async function starte(){
   try {
     anhang = imEditor.s === "bonus" ? await holeFix() : (cacheDaten[imEditor.m + "_" + imEditor.s] || await holeDaten(aktuell, imEditor.s)).pruef;
     if (aktuell.projekt && imEditor.s !== "bonus") {
-      if (imEditor.s === 10 && !freigegeben()) { zeigeMeldung("Erst den Freigabe-Code eingeben.", "bad"); return; }
+      if (imEditor.s === 10 && !lehrerProbe && !aenderungDa()) { zeigeMeldung("Such dir zuerst links deine Änderung aus.", "bad"); return; }
       anhang = projektKopf(code) + anhang;
     }
   } catch (e) { anhang = ""; }
@@ -1177,7 +1200,7 @@ async function starte(){
   if (!pythonBereit) { zeigeMeldung("Python konnte nicht geladen werden. Bitte Seite neu laden.", "bad"); return; }
   $("btnStart").disabled = true; setTimeout(() => $("btnStart").disabled = false, 300);
   leereSpielfenster();
-  if (imProjekt()) neueWahl();
+  if (imProjekt()) { neueWahl(); protokoll(1, 1); heftBald(); }
   melde({ type: "code_run" });
   GG.starte(voll).then(() => melde({ type: "program_finished" }));
   if (/mousePressed\s*=|mouseDragged\s*=/.test(code)) $("pySpiel").focus();
@@ -1487,7 +1510,7 @@ function oeffneLehrer(){
         <tr id="lkz_${id}" style="display:none"><td colspan="3"><pre class="lkcode"></pre></td></tr>`;
     });
     h += `</table>`;
-    if (m.projekt) h += `<p class="klein">Bauauftrag in diesem Browser: <b>Nr. ${PROJEKT.nrText(auftrag().nr)}</b> · Freigabe-Code für den Änderungsauftrag: <b class="code">${PROJEKT.freigabe(auftrag().nr)}</b>. Die Codes der Klasse stehen in der Live-Übersicht unter „Projekt“. Die Lösung wird passend zum Auftrag erzeugt. „Lösung laden“ ersetzt das Spiel in diesem Browser.</p>`;
+    if (m.projekt) h += `<p class="klein">Bauauftrag in diesem Browser: <b>Nr. ${PROJEKT.nrText(auftrag().nr)}</b>. Die Lösung wird passend zum Auftrag erzeugt. „Lösung laden“ ersetzt das Spiel in diesem Browser.</p>`;
   });
   h += `<div class="reihe">
       <button class="btn pink" id="lkAlles">ALLE OFFENEN MODULE FREISCHALTEN</button>
@@ -1567,6 +1590,7 @@ if (location.hash === "#lehrer") { history.replaceState(null, "", location.pathn
 // Eine lokale Kopie (localhost) spricht nie mit dem echten Server, nur mit einem lokalen (wrangler dev).
 // Gesendet wird nur liveSnap(): Klasse, Deckname, Modul, Schritt, Name des Schritts, geschaffte Schritte,
 // reparierte Module (daraus rechnet lehrer.html den Spielstand-Code nach).
+// Ausnahme Abschlussprojekt (Entscheidung Herr Konrad, 23.12.2026): heftSenden() meldet Projektheft und Arbeitsprotokoll (nur Zahlen).
 // NIE Programmcode oder Fehlermeldungen. Gespeichert in sa2_live = {k, kn (Klassenname), n (Deckname)} oder {ohne: 1}.
 const LOKAL = h => /^(localhost|127\.0\.0\.1|\[::1\])$/.test(h);
 const LIVE = typeof LIVE_URL === "string" && /^https?:\/\//.test(LIVE_URL) && /^https?:$/.test(location.protocol)
@@ -1604,6 +1628,19 @@ async function liveSend(){
   } catch (e) { liveStat = "offline"; }
   liveBusy = false; zeigeKlasse();
 }
+// Projektheft: hoechstens alle 20 s, nur wenn sich etwas geaendert hat. Kennt der Server den Weg noch nicht, bleibt alles auf dem Geraet.
+let heftLetzt = "", heftT = null, heftZeit = 0;
+async function heftSenden(weg){
+  if (!liveReady() || lehrerProbe) return;
+  const h = heftLies(), p = protLies(); if (aenderungDa()) h.wahl_ae = planRoh().ae;
+  if (!Object.keys(h).length && !Object.keys(p).length) return;
+  const o = { k: KL.k, n: KL.n, nr: auftrag().nr, h, p }, j = JSON.stringify(o); if (j === heftLetzt) return;
+  heftZeit = Date.now();
+  try { const r = await fetch(LIVE + "/api/projekt", { method: "POST", headers: { "Content-Type": "text/plain;charset=UTF-8" }, body: j, keepalive: !!weg }); if (r.ok) heftLetzt = j; } catch (e) {}
+}
+function heftBald(){ if (!liveReady() || heftT) return; heftT = setTimeout(() => { heftT = null; heftSenden(); }, Math.max(4000, 20000 - (Date.now() - heftZeit))); }
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") heftSenden(true); });
+setInterval(() => { if (Date.now() - heftZeit > 55000 && Date.now() - lastIn < 300000) heftSenden(); }, 30000);
 function liveSoon(){ if (!liveReady()) return; clearTimeout(liveT); liveT = setTimeout(liveSend, 1500); }
 ["pointerdown", "keydown"].forEach(t => addEventListener(t, () => { lastIn = Date.now(); }, true));
 // Alle 30 s: nicht Uebertragenes nachholen. Hoechstens alle 2 min ein Lebenszeichen, solange jemand am Geraet aktiv ist.

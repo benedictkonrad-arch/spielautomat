@@ -17,7 +17,7 @@ ohne WebTigerPython, auch **offline**. (Bis Dez. 2026: WebTigerPython der ETH Z�
 |---|---|
 | `index.html` | Gesamte Seite: Startseite (Modulraster), Werkbank (Handbuch links, eigener Editor + Spielfenster/Konsole rechts), Codewort-Eingabe, Fortschritt, Lehrkraft-Ansicht |
 | `module.js` | Moduldaten: pro Modul `schritte[]` mit `titel`, `neu` (HTML: Erklärung + Beispiel), `aufgabe[]`, `tipps[]`, `datei`, `hash`; dazu `story`, `bonus[]`. `art: "fehler"` markiert Fehlersuche-Schritte. Alle 9 Module fertig (je 10 Schritte); Modul 9 hat `projekt: true` |
-| `projekt.js` | `PROJEKT`: Bauauftrag aus einer Nummer (`nummer`, `auftrag`), Freigabe-Code, Kriterien (40 Punkte), Gesprächsfragen, 12 Spielideen. Von `index.html` **und** `lehrer.html` genutzt |
+| `projekt.js` | `PROJEKT`: Bauauftrag aus einer Nummer (`nummer`, `auftrag`), Änderungen, Felder des Projekthefts, Kriterien (40 Punkte), Gesprächsfragen, 12 Spielideen. Von `index.html` **und** `lehrer.html` genutzt |
 | `python/figuren.js` | Figurenlager: 53 Pixelfiguren (`FIGUREN`) und 12 Hintergründe (`HINTERGRUENDE`, 200 × 120 gezeichnet, hart vergrößert) |
 | `module/mX_sY.json` | Startcode **ohne** Prüfmodul (`code`), Lage der Lücken (`luecken`: Zeilen von–bis, 1-basiert) und Prüfmodul (`pruef`) – **generiert** |
 | `module/fix.py` | Reparatur der WTP-Fehleranzeige (für den freien Modus); in der eigenen Laufzeit wirkungslos (try/except) – **generiert** |
@@ -85,6 +85,9 @@ Codewörter im Klartext niemals committen.** (Eine automatische Sicherheitsprüf
   Gespeichert in `sa2_live` = `{k, kn, n}` bzw. `{ohne: 1}` (bleibt beim Zurücksetzen des Fortschritts erhalten).
 - Gesendet (`text/plain`, 1,5 s verzögert, plus Lebenszeichen höchstens alle 2 min) wird nur `liveSnap()`:
   `{k, n, m: Modul (0 = Übersicht), s: Schritt (Bonus = Anzahl + 1), a: Titel, d: ["1-1", …], r: [1, 2] (reparierte Module)}`. **Nie Code oder Fehlermeldungen.**
+- Nur Modul 9 zusätzlich (Entscheidung des Lehrers, 23.12.2026): `heftSenden()` → `POST /api/projekt` mit Projektheft und Arbeitsprotokoll
+  (je Schritt `[Sekunden, Starts, getippte Zeichen, gesperrte Einfügeversuche]`), höchstens alle 20 s. Tabelle `projekt` (`migration-2-projekt.sql`).
+  Der Server lässt nur bekannte Felder zu (`HEFTFELD` in worker.js; bei neuen Heftfeldern anpassen).
 - Der Server vereinigt `d` und `r` mit dem schon Gemeldeten → ein neues Gerät überschreibt keinen Fortschritt.
 - Lehrerseite: 🔑 neben jedem Decknamen zeigt den Spielstand-Code. `spielCode()` in lehrer.html muss genau wie
   `standCode()` in index.html rechnen (bei Änderungen beide anpassen). Spalte `repariert` kam mit `migration-1-repariert.sql`.
@@ -111,11 +114,13 @@ Codewörter im Klartext niemals committen.** (Eine automatische Sicherheitsprüf
 - Ein gemeinsames Programm für alle 10 Schritte (freier Editor, `sa3_projekt`). Pflichtnamen: `punkte`, `leben`, `spielVorbei`.
 - Auftragsnummer 0–9999 aus Klassencode + Deckname (`PROJEKT.nummer`), ohne Klasse zufällig (`sa3_auftrag`). **`hash`/`nummer`/`auftrag` nicht ändern,
   solange Klassen arbeiten**, sonst bekommen alle einen anderen Auftrag. Die Nummer steht im gesendeten Schritttitel (`· Nr. 0417`).
-- Schritt 8 (Aufbau) prüft JS, Schritt 9 (Abnahme) alle Teile mit demselben Programm, Schritt 10 (Änderungsauftrag) öffnet erst der Freigabe-Code.
+- Schritt 8 (Aufbau) prüft JS, Schritt 9 (Abnahme) alle Teile mit demselben Programm, in Schritt 10 suchen sich
+  die Schüler eine von vier Änderungen selbst aus (`zeigeAenderungen`, `sa3_bauplan.ae`). Kein Freigabe-Code (Wunsch des Lehrers).
 - **Führung (Vorgabe des Lehrers):** Die Seite fragt per Klick (Hintergrund, Held …), das Einbauen ins Programm machen die Schüler **immer selbst**.
   Gefragt wird erst in dem Schritt, der das Teil braucht (`WAHL`, `wahlHtml`), gespeichert in `sa3_bauplan`. Nie Code automatisch einsetzen.
-- **Projektheft** (wie im Serverausfall): Spielplan vor Schritt 1, Tagebuch nach jedem Schritt, drei Tests vor Schritt 10 (`heftOffen`). Liegt nur in `sa3_heft`
-  und in der gespeicherten Spieldatei, wird **nie gesendet**. Nach „Lösung laden“ sind Auswahl und Heft keine Bedingung (`lehrerProbe`, bis zum Neuladen).
+- **Projektheft** (wie im Serverausfall): Spielplan vor Schritt 1, Tagebuch nach jedem Schritt, drei Tests vor Schritt 10 (`heftOffen`). Liegt in `sa3_heft`
+  und in der gespeicherten Spieldatei. Mit Klasse liest die Lehrkraft es auf der Lehrerseite mit (Ansicht „Projekt“, Auftragsnummer anklicken), ohne Klasse bleibt es auf dem Gerät.
+  Arbeitsprotokoll: `sa3_protokoll`, für die Schüler im Heft sichtbar. Nach „Lösung laden“ sind Auswahl und Heft keine Bedingung (`lehrerProbe`, bis zum Neuladen).
 - Einfügen von außen ist ab 40 Zeichen gesperrt; Speichern/Öffnen als `.py` mit Siegelzeile. Das ist eine Hürde, kein echter Schutz (alles läuft im Browser).
 - Lehrerseite → Ansicht „Projekt“: 22 von 40 Punkten folgen aus `d` (Schritte 9-x), 18 Punkte trägt die Lehrkraft ein. Eingaben nur lokal
   (`…-pr-<Klasse>`), nie auf dem Server. Automatische Punkte dürfen nur aus echten Schritten kommen, nicht aus `repariert`.

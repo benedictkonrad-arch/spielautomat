@@ -122,8 +122,8 @@ textarea{width:100%;min-height:140px;font-family:ui-monospace,Consolas,monospace
 .pr th small{display:block;font-weight:400;color:var(--mute);font-size:12px;letter-spacing:0;text-transform:none;font-family:Inter,system-ui,sans-serif}
 .pr input{width:46px;padding:5px 2px;text-align:center;font:16px var(--mono);background:var(--tief);color:var(--ink);border:2px solid var(--line);border-radius:6px}
 .pr input.auto{border-style:dashed;color:var(--ok)}.pr input.auto.null{color:var(--mute)}.pr input.hand{border-color:var(--neon)}
-.pr .sum{font:700 18px var(--mono);white-space:nowrap}.pr th.lk{color:var(--neon)}.pr .frei{font:700 16px var(--mono);letter-spacing:.12em}
-.prd{text-align:left;padding:6px 4px;line-height:1.5}.prd ul{margin:4px 0 10px;padding-left:20px}
+.pr .sum{font:700 18px var(--mono);white-space:nowrap}.pr th.lk{color:var(--neon)}
+#projekt{container-type:inline-size}.prd{position:sticky;left:0;width:calc(100cqw - 20px);box-sizing:border-box;text-align:left;padding:6px 4px;line-height:1.5}.prd ul{margin:4px 0 10px;padding-left:20px}.prd h4{margin:16px 0 4px;color:var(--cyan);font-size:15px}.prd table{border-collapse:collapse;width:100%;margin:4px 0 12px}.pr .prd td,.pr .prd th{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top;font-size:14px;white-space:pre-line}.prd td.zahl{text-align:right}.prd td.auf{background:var(--warnbg);color:var(--warn);font-weight:700}.pr td.nm small.hf{margin-left:0;white-space:normal;max-width:215px}
 @media print{.pr input{border:0;background:none;color:#000}}
 </style>
 </head>
@@ -188,7 +188,7 @@ textarea{width:100%;min-height:140px;font-family:ui-monospace,Consolas,monospace
 <div id="gross" title="Klicken zum Schließen"><div class="t" id="gName"></div><div class="code" id="gCode"></div><div class="t">Im Spielautomaten unter <b>🏫 Klasse</b> eingeben, dazu einen <b>Decknamen</b> wählen</div></div>
 <script src="live-config.js?v=2"></script>
 <script src="module.js?v=11"></script>
-<script src="projekt.js?v=2"></script>
+<script src="projekt.js?v=3"></script>
 <script>
 {
 /* MODS: Module mit Schritten aus module.js. Ein Schritt heißt "Modul-Schritt", z. B. "2-3" (ab 1 gezählt).
@@ -225,7 +225,10 @@ async function ladeKlassen(){const j=await api('GET','/api/lehrer/klassen');klas
  $('leer').hidden=!!klassen.length;$('klasse').hidden=!cur;$('kl').disabled=$('loeschen').disabled=$('kopieren').disabled=!cur}
 $('kl').onchange=()=>{cur=$('kl').value;try{localStorage.setItem(SK+'-kl',cur)}catch(e){}daten=null;$('tb').innerHTML='';lade()};
 
-async function lade(){if(!cur)return;try{daten=await api('GET','/api/lehrer/stand/'+cur);zeig();$('zeit').textContent='aktualisiert '+new Date().toLocaleTimeString('de-DE')}
+let projekte={},pjZeit=0,pjKl='',pjFehler='';
+async function ladeProjekte(){if(pjKl===cur&&Date.now()-pjZeit<55000)return;if(pjKl!==cur)projekte={};const kl=cur;pjKl=kl;pjZeit=Date.now();
+ try{const j=await api('GET','/api/lehrer/projekt/'+kl);if(kl!==cur)return;projekte={};j.projekte.forEach(p=>projekte[p.nkey]=p);pjFehler=''}catch(e){pjFehler=e.message}zeig()}
+async function lade(){if(!cur)return;try{daten=await api('GET','/api/lehrer/stand/'+cur);zeig();if(ansicht==='projekt')ladeProjekte();$('zeit').textContent='aktualisiert '+new Date().toLocaleTimeString('de-DE')}
  catch(e){if(e.message!=='401')$('zeit').textContent='⚠️ '+e.message+' · neuer Versuch in 30 s'}}
 function zuordnung(){const m={};($('zu').value||'').split('\n').forEach(l=>{const i=l.indexOf('=');if(i>0){const k=nameKey(l.slice(0,i));if(k)m[k]=l.slice(i+1).trim()}});return m}
 $('zu').oninput=()=>{try{localStorage.setItem(SK+'-zu-'+cur,$('zu').value)}catch(e){}zeig()};
@@ -310,24 +313,36 @@ function prDaten(e,alle){const p=alle[e.nkey]||{},r=/Nr\. (\d{4})/.exec(e.aufgab
  const w=PKR.map(k=>{const auto=k.schritt?(e.er.has('9-'+k.schritt)?k.max:0):null,hand=p[k.id];return {k,auto,hand:hand==null?null:hand,wert:hand==null?auto:hand}});
  const offen=w.filter(x=>x.wert==null).length,sum=w.reduce((a,x)=>a+(x.wert||0),0);
  return {nr,w,sum,offen,abnahme:e.er.has('9-9'),begonnen:e.modul===9||[...e.er].some(x=>x.startsWith('9-'))}}
+const H=PROJEKT.HEFT,PM=MODS.find(m=>m.projekt)||MODULE.find(m=>m.projekt);
+const voll=(h,vor,f)=>f.every(([k,,min])=>(h[vor+k]||'').trim().length>=min);
+function heftKurz(p){if(!p)return '';const t=PM.schritte.filter((s,i)=>voll(p.heft,'t'+(i+1)+'_',H.tag)).length,z=[1,2,3,4,5].filter(i=>voll(p.heft,'p'+i+'_',H.test)).length,g=Object.values(p.protokoll).reduce((a,x)=>a+x[3],0);
+ return `<small class="hf">Heft: Plan ${voll(p.heft,'plan_',H.plan)?'✔':'–'} · Tagebuch ${t}/10 · Tests ${z}/3${g?` · ⚠ ${g}× Einfügen`:''}</small>`}
+function heftHtml(e){const p=projekte[e.nkey];if(pjFehler)return `<h4>📓 Projektheft</h4><p>Das Projektheft ist gerade nicht abrufbar (${esc(pjFehler)}).</p>`;if(!p)return '<h4>📓 Projektheft</h4><p>Noch nichts eingetragen.</p>';
+ const h=p.heft,T=k=>esc(h[k]||'–'),am=k=>h['am_'+k]?esc(h['am_'+k]):'',st=PM.schritte.map((s,i)=>i+1).filter(i=>h['t'+i+'_g']||h['t'+i+'_p']),te=[1,2,3,4,5].filter(i=>H.test.some(([k])=>h['p'+i+'_'+k])),pr=PM.schritte.map((s,i)=>i+1).filter(i=>p.protokoll[i]),
+ sum=[0,1,2,3].map(j=>pr.reduce((a,i)=>a+p.protokoll[i][j],0));
+ return `<h4>📓 Projektheft: ${T('plan_name')}</h4><table>${H.plan.slice(1).map(([k,t])=>`<tr><th>${t}</th><td>${T('plan_'+k)}</td></tr>`).join('')}</table>
+ <h4>Tagebuch</h4>${st.length?`<table><tr><th>Schritt</th><th>Datum</th><th>Gebaut</th><th>Problem und Lösung</th></tr>${st.map(i=>`<tr><td>${i} ${esc(PM.schritte[i-1].titel)}</td><td>${am('t'+i)}</td><td>${T('t'+i+'_g')}</td><td>${T('t'+i+'_p')}</td></tr>`).join('')}</table>`:'<p>Noch kein Eintrag.</p>'}
+ <h4>Testprotokoll</h4>${te.length?`<table><tr><th>Getestet</th><th>Erwartet</th><th>Passiert, geändert</th></tr>${te.map(i=>`<tr>${H.test.map(([k])=>`<td>${T('p'+i+'_'+k)}</td>`).join('')}</tr>`).join('')}</table>`:'<p>Noch kein Eintrag.</p>'}
+ <h4>Arbeitsprotokoll</h4>${pr.length?`<table><tr><th>Schritt</th>${H.prot.map(x=>`<th>${x}</th>`).join('')}</tr>${pr.map(i=>{const z=p.protokoll[i],schnell=e.er.has('9-'+i)&&i>1&&i<8&&z[0]<180;
+  return `<tr><td>${i} ${esc(PM.schritte[i-1].titel)}</td><td class="zahl${schnell?' auf':''}">${PROJEKT.zeit(z[0])}</td><td class="zahl">${z[1]}</td><td class="zahl">${z[2]}</td><td class="zahl${z[3]?' auf':''}">${z[3]}</td></tr>`}).join('')}<tr><th>Gesamt</th><th>${PROJEKT.zeit(sum[0])}</th><th>${sum[1]}</th><th>${sum[2]}</th><th>${sum[3]}</th></tr></table><p class="mute">Orange: Schritt in unter 3 Minuten geschafft oder Einfügen versucht. Das ist <b>kein Beweis</b> für fremde Hilfe, nur ein Anlass zum Nachfragen. Wer an mehreren Geräten arbeitet, hat hier zu kleine Zahlen.</p>`:'<p>Noch nichts aufgezeichnet.</p>'}`}
 function projekt(rows,echt){const el=$('projekt');if(ansicht!=='projekt'){el.hidden=true;return}el.hidden=false;
  if(el.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;   // nicht beim Tippen neu zeichnen
  if(!rows.length){el.innerHTML='<p class="mute">Noch niemand dabei.</p>';return}
  const alle=prLies();
  let h=`<div class="row" style="justify-content:space-between;margin-bottom:8px"><h3 style="margin:0;font-size:13px">Abschlussprojekt</h3><span class="mute">${PMAX} Punkte · gestrichelt = automatisch, gelb = von dir eingetragen</span></div>
- <table class="ras pr"><thead><tr><th class="nm">Deckname</th><th>Auftrag</th><th>Freigabe</th>`+PKR.map(k=>`<th class="${k.schritt?'':'lk'}" title="${k.schritt?'Automatisch: Schritt '+k.schritt+' in Modul 9':esc(k.stufen)}">${esc(k.name)}<small>max. ${k.max}</small></th>`).join('')+'<th>Abnahme</th><th>Summe</th></tr></thead><tbody>';
+ <table class="ras pr"><thead><tr><th class="nm">Deckname</th><th>Auftrag</th>`+PKR.map(k=>`<th class="${k.schritt?'':'lk'}" title="${k.schritt?'Automatisch: Schritt '+k.schritt+' in Modul 9':esc(k.stufen)}">${esc(k.name)}<small>max. ${k.max}</small></th>`).join('')+'<th>Abnahme</th><th>Summe</th></tr></thead><tbody>';
  rows.forEach(e=>{const d=prDaten(e,alle),A=PROJEKT.auftrag(d.nr);
-  h+=`<tr><td class="nm"><b>${esc(e.name)}</b>${echt&&e.echt?`<small>${esc(e.echt)}</small>`:''}</td>
-  <td><button class="btn" type="button" data-pa="${esc(e.nkey)}" aria-expanded="${prAuf===e.nkey}" title="Auftrag und Fragen für das Gespräch">${PROJEKT.nrText(d.nr)} ${prAuf===e.nkey?'▲':'▼'}</button></td><td class="frei">${PROJEKT.freigabe(d.nr)}</td>`
+  h+=`<tr><td class="nm"><b>${esc(e.name)}</b>${echt&&e.echt?`<small>${esc(e.echt)}</small>`:''}${heftKurz(projekte[e.nkey])}</td>
+  <td><button class="btn" type="button" data-pa="${esc(e.nkey)}" aria-expanded="${prAuf===e.nkey}" title="Projektheft, Auftrag und Fragen für das Gespräch">${PROJEKT.nrText(d.nr)} ${prAuf===e.nkey?'▲':'▼'}</button></td>`
   +d.w.map(x=>`<td><input inputmode="numeric" data-pn="${esc(e.nkey)}" data-pk="${x.k.id}" aria-label="${esc(e.name)}: ${esc(x.k.name)}, höchstens ${x.k.max}" class="${x.hand!=null?'hand':x.auto!=null?'auto'+(x.auto?'':' null'):''}" value="${x.wert==null?'':x.wert}" placeholder="–"></td>`).join('')
   +`<td title="${d.abnahme?'Alle Bauteile liefen im selben Programm':'Das fertige Programm wurde noch nicht am Stück geprüft'}">${d.abnahme?'✔':'–'}</td><td class="sum">${d.sum}/${PMAX}<small class="mute" style="display:block;font:12px Inter,system-ui,sans-serif">${d.offen?d.offen+' offen':Math.round(100*d.sum/PMAX)+' %'}</small></td></tr>`;
-  if(prAuf===e.nkey){const F=t=>PROJEKT.fuell(t,A,null);
-   h+=`<tr><td colspan="${PKR.length+5}"><div class="prd"><b>Bauauftrag ${PROJEKT.nrText(d.nr)}</b><ul><li>${F('{STEUER}')}</li><li>${A.pp} Punkte pro Teil, gewonnen ab ${A.sieg} Punkten, ${A.leben} Leben, mindestens ${A.anzahl} Gegner</li><li>${F('{GEGNERART}')}</li><li>${F('{SONDER}')}</li></ul>
-   <b>Änderungsauftrag</b> (erst mit dem Freigabe-Code sichtbar)<ul><li>${F('{AENDERUNG}')}</li></ul>
-   <b>Fragen für das Gespräch</b><ul>${[PROJEKT.FRAGEN[A.steuer],PROJEKT.FRAGEN[A.gegnerart],PROJEKT.FRAGEN[A.sonder],PROJEKT.FRAGEN.immer[d.nr%2]].map(f=>`<li>${esc(f)}</li>`).join('')}</ul></div></td></tr>`}});
+  if(prAuf===e.nkey){const F=t=>PROJEKT.fuell(t,A,null),w=((projekte[e.nkey]||{}).heft||{}).wahl_ae||'',ae=Object.hasOwn(PROJEKT.AENDERUNG,w)?w:'';
+   h+=`<tr><td colspan="${PKR.length+4}"><div class="prd"><b>Bauauftrag ${PROJEKT.nrText(d.nr)}</b><ul><li>${F('{STEUER}')}</li><li>${A.pp} Punkte pro Teil, gewonnen ab ${A.sieg} Punkten, ${A.leben} Leben, mindestens ${A.anzahl} Gegner</li><li>${F('{GEGNERART}')}</li><li>${F('{SONDER}')}</li></ul>
+   <b>Änderung</b> (Schritt 10, selbst ausgesucht)<ul><li>${ae?PROJEKT.fuell('{AENDERUNG}',{...A,aenderung:ae},null):'noch nicht ausgesucht'}</li></ul>
+   <b>Fragen für das Gespräch</b><ul>${[PROJEKT.FRAGEN[A.steuer],PROJEKT.FRAGEN[A.gegnerart],PROJEKT.FRAGEN[A.sonder],PROJEKT.FRAGEN.immer[d.nr%2]].map(f=>`<li>${esc(f)}</li>`).join('')}</ul>${heftHtml(e)}</div></td></tr>`}});
  h+=`</tbody></table><div class="leg mute"><span>Automatische Punkte entstehen, sobald der passende Schritt in Modul 9 geschafft ist. Du kannst jede Zahl überschreiben, ein leeres Feld stellt den automatischen Wert wieder her.</span></div>
  <ul class="mute" style="font-size:13px;padding-left:20px">${PKR.filter(k=>!k.schritt).map(k=>`<li><b>${esc(k.name)}:</b> ${esc(k.stufen)}</li>`).join('')}</ul>
- <p class="mute" style="font-size:13px">Deine Eingaben werden <b>nur in diesem Browser</b> gespeichert und nie an den Server geschickt. Sichere sie mit „Tabelle kopieren“.</p>`;
+ <p class="mute" style="font-size:13px">Deine Punkte werden <b>nur in diesem Browser</b> gespeichert und nie an den Server geschickt. Sichere sie mit „Tabelle kopieren“.</p>`;
  el.innerHTML=h}
 $('projekt').onclick=e=>{const b=e.target.closest('[data-pa]');if(b){prAuf=prAuf===b.dataset.pa?'':b.dataset.pa;zeig()}};
 $('projekt').onchange=e=>{const i=e.target.closest('[data-pk]');if(!i)return;const k=PKR.find(x=>x.id===i.dataset.pk),alle=prLies(),p=alle[i.dataset.pn]||(alle[i.dataset.pn]={}),t=i.value.trim().replace(',','.');
@@ -339,7 +354,7 @@ $('projekt').addEventListener('mouseup',e=>{if(e.target.dataset.pk)e.preventDefa
 $('projekt').onkeydown=e=>{if(e.key==='Enter'&&e.target.dataset.pk)e.target.blur()};
 let ansicht='raster';try{ansicht=localStorage.getItem(SK+'-ansicht')||'raster'}catch(e){}
 function setAnsicht(v){ansicht=v;try{localStorage.setItem(SK+'-ansicht',v)}catch(e){}$('raster').hidden=v!=='raster';$('liste').hidden=v!=='liste';$('projekt').hidden=v!=='projekt';
- document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(daten)zeig();else $('detail').hidden=true}
+ document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(daten){zeig();if(v==='projekt')ladeProjekte()}else $('detail').hidden=true}
 document.querySelector('.seg').onclick=e=>{const b=e.target.closest('[data-v]');if(b)setAnsicht(b.dataset.v)};
 setAnsicht(ansicht);
 $('raster').onclick=e=>{if(zeigeCode(e))return;const kz=e.target.closest('[data-k]');if(kz){const n=+kz.dataset.k;det=det===n?0:n;zeig();if(det)$('detail').scrollIntoView({block:'nearest',behavior:'smooth'});return}

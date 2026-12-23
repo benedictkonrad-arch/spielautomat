@@ -39,6 +39,7 @@ Erst ab dann fragt der Spielautomat nach Klassencode und Deckname. Leer = aus (n
 6. Am Schuljahresende: **Klasse löschen**.
 
 Was gemeldet wird: Modul, Schritt (bzw. Bonus oder Modulübersicht), Name des Schritts, geschaffte Schritte, reparierte Module.
+Im Abschlussprojekt (Modul 9) außerdem das Projektheft und das Arbeitsprotokoll (nur Zahlen je Schritt), nie der Programmcode.
 Der Server **vereinigt** die geschafften Schritte mit dem schon Gemeldeten. Wer an einem neuen Gerät mit dem gleichen
 Decknamen weitermacht, löscht also nichts in der Übersicht (auch ohne Spielstand-Code).
 
@@ -47,7 +48,8 @@ Decknamen weitermacht, löscht also nichts in der Übersicht (auch ohne Spielsta
 - Server ändern: `worker.js` bearbeiten, dann `wrangler deploy`.
 - Neue Spalten: `schema.sql` ändern UND eine `migration-N-….sql` für die bestehende Datenbank anlegen.
   Reihenfolge: **zuerst** die Migration (`wrangler d1 execute spielautomat --remote --file migration-N-….sql`), **dann** `wrangler deploy`.
-  Bisher: `migration-1-repariert.sql` (Spalte `repariert` für den Spielstand-Code auf der Lehrerseite).
+  Bisher: `migration-1-repariert.sql` (Spalte `repariert` für den Spielstand-Code auf der Lehrerseite),
+  `migration-2-projekt.sql` (Tabelle `projekt`: Projektheft und Arbeitsprotokoll aus Modul 9).
 - Lokal testen: `.dev.vars` mit `LEHRER_SCHLUESSEL=...` und `ERLAUBT=http://127.0.0.1:8765` anlegen (wird nie eingecheckt),
   `wrangler d1 execute spielautomat --local --persist-to %USERPROFILE%\Tools\wrangler\state-spa --file schema.sql`, dann
   `wrangler dev --local --port 8787 --persist-to %USERPROFILE%\Tools\wrangler\state-spa`.

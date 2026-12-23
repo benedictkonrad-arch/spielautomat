@@ -1491,9 +1491,9 @@ baeume.append(baum)</pre>
       },
       {
         titel: "Änderungsauftrag", datei: "m9_s10.py", hash: "1iakb2m",
-        neu: `<p>Ein echter Kundenwunsch kommt immer zum Schluss. Zeig, dass du dein Programm kennst: Baue <b>eine Änderung</b> ein, die du vorher nicht kennst.</p>
-<p>Diesen Schritt machst du <b>im Unterricht</b>. Deine Lehrkraft gibt dir dafür einen Freigabe-Code.</p>`,
-        aufgabe: ["Lass dir den Freigabe-Code geben und gib ihn oben ein.", "Baue die Änderung ein.", "Starte und zeige, dass sie funktioniert. Erkläre danach deinen Code."],
+        neu: `<p>Kunden fällt am Ende immer noch etwas ein. Zeig, dass du dein Programm kennst: Baue zum Schluss noch <b>eine Änderung</b> ein.</p>
+<p>Welche Änderung das ist, suchst du dir selbst aus. Einbauen und erklären musst du sie auch selbst.</p>`,
+        aufgabe: ["Such dir oben eine Änderung aus.", "Baue die Änderung ein.", "Starte und zeige, dass sie funktioniert. Erkläre danach deinen Code."],
         tipps: ["Such zuerst die Stelle, an der das Ereignis passiert: Treffer, Einsammeln, Taste oder Anzeige.", "Teste nach jeder kleinen Änderung. Mit <b>Strg + Z</b> machst du Schritte rückgängig."]
       }
     ],

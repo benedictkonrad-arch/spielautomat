@@ -1,5 +1,5 @@
 -- Datenbank für die Live-Übersicht des Spielautomaten (Cloudflare D1, SQLite).
--- Es werden nur Decknamen und Fortschritt gespeichert: keine IP-Adressen, kein Programmcode, keine Fehlermeldungen.
+-- Gespeichert werden Decknamen, Fortschritt und im Abschlussprojekt das Projektheft: keine IP-Adressen, kein Programmcode, keine Fehlermeldungen.
 
 CREATE TABLE IF NOT EXISTS klassen (
   code     TEXT PRIMARY KEY,          -- Klassencode ohne Bindestrich, z. B. K7Q2MX
@@ -23,3 +23,15 @@ CREATE TABLE IF NOT EXISTS stand (
 );
 
 CREATE INDEX IF NOT EXISTS stand_aktiv ON stand (aktiv);
+
+-- Abschlussprojekt (Modul 9): Projektheft und Arbeitsprotokoll (migration-2)
+CREATE TABLE IF NOT EXISTS projekt (
+  klasse      TEXT NOT NULL,          -- Klassencode
+  nkey        TEXT NOT NULL,          -- Deckname (Schlüssel wie in stand)
+  nr          INTEGER NOT NULL,       -- Nummer des Bauauftrags 0-9999
+  heft        TEXT NOT NULL,          -- Projektheft als JSON {Feld: Text}: Spielplan, Tagebuch, Testprotokoll
+  protokoll   TEXT NOT NULL,          -- Arbeitsprotokoll als JSON {Schritt: [Sekunden, Starts, getippte Zeichen, gesperrte Einfügeversuche]}
+  erste       INTEGER NOT NULL,       -- erste Meldung (ms)
+  geaendert   INTEGER NOT NULL,       -- letzte Änderung (ms)
+  PRIMARY KEY (klasse, nkey)
+);
