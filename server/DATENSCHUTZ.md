@@ -7,7 +7,11 @@ Aufbau und Datenumfang wie bei der bereits beschriebenen Live-Übersicht von „
 
 „Der Spielautomat“ ist eine browserbasierte Lernumgebung für IMP Klasse 10 (Programmieren mit Python).
 Die Live-Übersicht zeigt der Lehrkraft, wie weit die Schülerinnen und Schüler sind und wo jemand länger an einem Schritt
-hängt, auch wenn zu Hause gearbeitet wird. Sie dient nur der Unterstützung im Unterricht, **nicht der Leistungsbewertung**.
+hängt, auch wenn zu Hause gearbeitet wird. In den Modulen 1–8 dient sie nur der Unterstützung im Unterricht, **nicht der Leistungsbewertung**.
+
+**Ausnahme Abschlussprojekt (Modul 9):** Aus den geschafften Schritten schlägt die Lehrerseite bis zu 22 von 30 Projektpunkten vor. Die Lehrkraft
+kann jede Zahl ändern und ergänzt 8 Punkte selbst (Gespräch, Idee, Gestaltung). Diese Punkte werden **nur im Browser der Lehrkraft** gespeichert,
+nicht auf dem Server. Der Server erhält keine zusätzliche Art von Daten.
 
 ## Freiwilligkeit und Alternative
 
@@ -21,6 +25,7 @@ Lernumgebung funktioniert vollständig. Den Fortschritt kann man dann wie bisher
 | Klassencode (von der Lehrkraft vergeben) | `K7Q-2MX` |
 | Deckname (kein echter Name, siehe unten) | `Falke 27` |
 | Modul und Schritt, in dem man gerade ist, mit dem Namen des Schritts | `Modul 2 · Schritt 4 · Randschutz` |
+| in Modul 9 dazu die Nummer des Bauauftrags (steht im Namen des Schritts) | `Steuerung · Nr. 0417` |
 | geschaffte Schritte | `1-1, 1-2, …` |
 | reparierte Module | `1, 2` |
 | Zeitpunkte: erste Meldung, letzter Fortschritt, letztes Lebenszeichen | |
@@ -67,4 +72,5 @@ Hinweis: Weil die Lehrkraft die Decknamen zuordnen kann, sind die Daten pseudony
 > und wo ihr gerade hängt, damit ich gezielt helfen kann. Ihr arbeitet mit einem Decknamen, nicht mit eurem echten Namen.
 > Gespeichert werden nur Deckname, Modul, Schritt, geschaffte Schritte, reparierte Module und die Uhrzeit, nicht euer Programmcode.
 > Wer seinen Spielstand-Code verloren hat, kann ihn bei mir erfragen.
-> Das fließt nicht in die Note ein. Wer nicht mitmachen möchte, klickt auf „Ohne Klasse weiter“. Am Schuljahresende lösche ich alles.
+> In den Modulen 1 bis 8 fließt das nicht in die Note ein. Beim Abschlussprojekt (Modul 9) zählen die geschafften Schritte für die Bewertung.
+> Wer nicht mitmachen möchte, klickt auf „Ohne Klasse weiter“ und zeigt mir das Projekt direkt am Gerät. Am Schuljahresende lösche ich alles.

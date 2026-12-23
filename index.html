@@ -263,6 +263,23 @@
   .doktor .zeile { margin-top: 6px; font-size: 13px; color: var(--muted); }
   .doktor .zeile code { font-size: 13px; }
   .doktor .x { position: absolute; right: 8px; top: 6px; background: none; border: 0; color: var(--muted); font-size: 18px; cursor: pointer; }
+  /* Figurenlager, Spielideen, Bauauftrag */
+  .galerie { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; margin: 8px 0 16px; }
+  .galerie button { background: #0d0a26; border: 2px solid #2a2260; border-radius: 8px; color: var(--ink, #ece9ff); padding: 6px 4px; cursor: pointer; font: 13px var(--mono); }
+  .galerie button:hover, .galerie button:focus-visible { border-color: #ffd400; }
+  .galerie canvas { display: block; width: 56px; height: 56px; margin: 0 auto 4px; }
+  .galerie.breit canvas { width: 100%; height: auto; }
+  .galerie.breit { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .ideen { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px; margin: 12px 0; }
+  .idee { background: #0d0a26; border: 2px solid #2a2260; border-radius: 10px; padding: 12px; font-size: 14px; line-height: 1.45; display: flex; flex-direction: column; }
+  .idee h3 { margin: 0 0 6px; } .idee ul { padding-left: 18px; margin: 6px 0 10px; flex: 1; } .idee li { margin: 3px 0; }
+  .idee .fig canvas { width: 44px; height: 44px; margin-right: 6px; }
+  .auftrag { border: 3px solid #ffd400; border-radius: 10px; background: #1d1748; padding: 10px 12px; margin: 0 0 12px; }
+  .auftrag h4 { margin: 0 0 8px; } .auftrag ul { margin: 0; padding-left: 18px; } .auftrag li { margin: 4px 0; }
+  .auftrag .wahl { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+  .auftrag .wahl label { font-size: 12px; } .auftrag select, .auftrag input { width: 100%; background: #0a0720; color: #fff; border: 1px solid #5a4fb0; border-radius: 6px; padding: 5px; font: 14px var(--mono); }
+  .auftrag .reihe { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px; }
+  #figuren .karte, #ideen .karte { width: min(1000px, 94vw); max-width: none; }
   @media (max-width: 1150px) {
     #werkbank.an { height: auto; min-height: 100vh; }
     .cab-screen { flex-direction: column; flex: 0 0 auto; }
@@ -270,6 +287,7 @@
     .wtp-spalte { height: 75vh; flex: 0 0 auto; }
   }
   @media (max-width: 900px) {
+    .coin { flex-wrap: wrap; } .coin input { min-width: 0; }
     #werkbank.an { flex-direction: column; }
     .handbuch { flex-basis: auto; max-height: 40vh; }
     .handbuch.zu { flex-basis: auto; max-height: none; }
@@ -330,6 +348,10 @@
         <div class="ed-leiste">
           <span class="modus" id="modusSchild">GELBE FELDER</span>
           <span class="info" id="modusInfo">Schreibe nur in die gelben Felder.</span>
+          <button class="btn" id="btnFiguren" style="display:none" title="Alle Figuren und Hintergründe, die du benutzen kannst">🎨 FIGUREN</button>
+          <button class="btn" id="btnSichern" style="display:none" title="Dein Spiel als Datei speichern">💾 SPEICHERN</button>
+          <button class="btn" id="btnOeffnen" style="display:none" title="Eine gespeicherte Spieldatei öffnen">📂 ÖFFNEN</button>
+          <input type="file" id="projektDatei" accept=".py" hidden>
           <button class="btn" id="btnAltCode" style="display:none" title="Zeigt den Code, den du früher auf der alten Seite geschrieben hast (nur lesen)">MEINEN ALTEN CODE ANZEIGEN</button>
         </div>
         <div id="editor"></div>
@@ -375,26 +397,30 @@
   <pre class="lkcode" id="altcodeText"></pre>
   <div class="reihe"><button class="btn" id="altcodeKopie">IN DIE ZWISCHENABLAGE</button><button class="btn pink" id="altcodeZu">SCHLIESSEN</button></div>
 </div></div>
+<div class="overlay" id="figuren"><div class="karte" id="figurenKarte"></div></div>
+<div class="overlay" id="ideen"><div class="karte" id="ideenKarte"></div></div>
 <div class="overlay" id="klasse"><div class="karte">
   <h2>🏫 DEINE KLASSE</h2>
-  <p class="klein">Deine Lehrkraft sieht in einer Übersicht, wie weit du beim Reparieren bist, auch wenn du zu Hause arbeitest. Dafür brauchst du den <b>Klassencode</b> von deiner Lehrkraft und einen <b>Decknamen</b>.</p>
+  <p class="klein">Deine Lehrkraft sieht in einer Übersicht, wie weit du beim Reparieren bist, auch wenn du zu Hause arbeitest. Dafür brauchst du den <b>Klassencode</b> von deiner Lehrkraft und einen <b>Decknamen</b>. Beim Abschlussprojekt (Modul 9) zählen die geschafften Schritte auch für die Bewertung.</p>
   <div class="feld"><label for="klCode">KLASSENCODE</label><input id="klCode" maxlength="12" autocomplete="off" spellcheck="false" placeholder="z. B. K7Q-2MX"></div>
   <div class="feld"><label for="klName">DECKNAME</label><input id="klName" maxlength="20" autocomplete="off" spellcheck="false" placeholder="z. B. Falke 27"><button class="btn" id="klWuerfel" type="button">🎲 WÜRFELN</button></div>
   <div class="warn">Bitte <b>nicht</b> deinen echten Vor- oder Nachnamen, kein Geburtsdatum und nicht den Namen, den du bei Instagram, TikTok oder in Spielen benutzt. Nimm den Decknamen von deiner Lehrkraft oder würfle einen. <b>Merk ihn dir:</b> Du brauchst ihn auch an einem anderen Gerät.</div>
-  <details><summary>Was wird übertragen?</summary>Nur Klassencode, Deckname, in welchem Modul und Schritt du bist, welche Schritte und Module du geschafft hast und wann du zuletzt gearbeitet hast. Daraus kann deine Lehrkraft deinen Spielstand-Code nachschauen, falls du ihn verlierst. Dein Programmcode und deine Fehlermeldungen bleiben auf deinem Gerät.</details>
+  <details><summary>Was wird übertragen?</summary>Nur Klassencode, Deckname, in welchem Modul und Schritt du bist, welche Schritte und Module du geschafft hast, im Projekt die Nummer deines Bauauftrags und wann du zuletzt gearbeitet hast. Daraus kann deine Lehrkraft deinen Spielstand-Code nachschauen, falls du ihn verlierst. Dein Programmcode und deine Fehlermeldungen bleiben auf deinem Gerät.</details>
   <div class="msg" id="klMsg" role="status"></div>
   <div class="reihe"><button class="btn" id="klOhne">OHNE KLASSE WEITER</button><button class="btn pink" id="klOk">LOS GEHT’S ►</button></div>
 </div></div>
 
 <script src="live-config.js?v=2"></script>
-<script src="module.js?v=9"></script>
-<script src="loesungen.js?v=6"></script>
-<script src="loesungen_luecken.js?v=4"></script>
+<script src="module.js?v=10"></script>
+<script src="loesungen.js?v=7"></script>
+<script src="loesungen_luecken.js?v=5"></script>
 <script src="cm6.js?v=1"></script>
 <script src="python/skulpt.min.js?v=1"></script>
 <script src="python/skulpt-stdlib.js?v=1"></script>
-<script src="python/gamegrid_src.js?v=1"></script>
-<script src="python/gg.js?v=1"></script>
+<script src="python/gamegrid_src.js?v=3"></script>
+<script src="python/figuren.js?v=1"></script>
+<script src="python/gg.js?v=2"></script>
+<script src="projekt.js?v=1"></script>
 <script>
 // ---------- LZ-String (compressToEncodedURIComponent) fuer WebTigerPython-Links ----------
 function lzc(s){var key="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-$";var bpc=6;
@@ -435,7 +461,7 @@ if (!lsGet("sa3_umgestellt", "")) {
 }
 
 // Schritt-Fortschritt: Anzahl geschaffter Schritte pro Modul
-function geschafft(m){ return Number(lsGet("sa_schritte_" + m.nr, repariert.includes(m.nr) ? m.schritte.length : 0)); }
+function geschafft(m){ return Number(lsGet("sa_schritte_" + m.nr, !m.projekt && repariert.includes(m.nr) ? m.schritte.length : 0)); }   // Projekt: nur echte Schritte zaehlen (Bewertung)
 function setzeGeschafft(m, n){ if (n > geschafft(m)) { lsSet("sa_schritte_" + m.nr, String(n)); liveSoon(); } }
 
 let aktuell = null;        // Modul in der Werkbank
@@ -504,13 +530,16 @@ function zeichneHandbuch(){
   } else {
     const st = m.schritte[ansicht - 1];
     const fertig = ansicht <= geschafft(m);
+    const T = t => m.projekt ? PROJEKT.fuell(t, auftrag(), bauplan()) : t;
     h = `<div class="schritt-kopf"><small>MODUL ${m.nr} · SCHRITT ${ansicht} VON ${m.schritte.length}</small>${st.titel.toUpperCase()}</div>`;
     if (ansicht === 1) h += `<div class="storyline">${m.story}</div>`;
+    if (m.projekt) h += auftragHtml(ansicht);
     if (fertig) h += `<div class="geschafft">✔ DIESEN SCHRITT HAST DU GESCHAFFT</div>`;
-    h += `<div class="box neu"><h4>► NEU GELERNT</h4>${st.neu}</div>`;
-    h += `<div class="box auf"><h4>► DEINE AUFGABE</h4><ol>${st.aufgabe.map(a => `<li>${a}</li>`).join("")}</ol></div>`;
-    h += `<p class="klein-info">ℹ Im Editor kannst du nur in die <span class="gelb">gelben Felder</span> unter <code>&gt;&gt;&gt; HIER</code> schreiben. Mit <b>Enter</b> bekommst du dort weitere Zeilen. Das Testgerät des Automaten prüft dein Programm im Hintergrund und meldet sich unten in der Konsole.</p>`;
-    st.tipps.forEach((t, i) => { h += `<details class="tipp"><summary>TIPP ${i + 1}</summary><div>${t}</div></details>`; });
+    h += `<div class="box neu"><h4>► ${m.projekt ? "DARUM GEHT ES" : "NEU GELERNT"}</h4>${T(st.neu)}</div>`;
+    h += `<div class="box auf"><h4>► DEINE AUFGABE</h4><ol>${st.aufgabe.map(a => `<li>${T(a)}</li>`).join("")}</ol></div>`;
+    if (m.projekt) h += `<p class="klein-info">ℹ Dein Programm wird automatisch in diesem Browser gespeichert und gilt für alle Schritte. Unten in der Konsole meldet sich das Testgerät.</p>`;
+    else h += `<p class="klein-info">ℹ Im Editor kannst du nur in die <span class="gelb">gelben Felder</span> unter <code>&gt;&gt;&gt; HIER</code> schreiben. Mit <b>Enter</b> bekommst du dort weitere Zeilen. Das Testgerät des Automaten prüft dein Programm im Hintergrund und meldet sich unten in der Konsole.</p>`;
+    st.tipps.forEach((t, i) => { h += `<details class="tipp"><summary>TIPP ${i + 1}</summary><div>${T(t)}</div></details>`; });
     h += `<details class="tipp"><summary>HILFE: FEHLERMELDUNG?</summary><div>
       <p>Bei einem Fehler erscheint unter dem Automaten der <b>Fehler-Doktor</b>. Er erklärt den Fehler auf Deutsch, und die Zeile wird im Editor <b>rot</b> markiert.</p>
       <p>Häufige Ursachen: Groß-/Kleinschreibung (<code>getX</code>, nicht <code>getx</code>), fehlende Klammern <code>()</code>, fehlende Zahl bei <code>turn(180)</code>, falsche Einrückung.</p>
@@ -518,6 +547,7 @@ function zeichneHandbuch(){
       <p><code>name '…' is not defined</code>? Tippfehler im Namen – oder in einer Klasse fehlt <code>self.</code> davor.</p></div></details>`;
   }
   $("hbInhalt").innerHTML = h;
+  if (m.projekt) verdrahteAuftrag();
   $("hbInhalt").scrollTop = 0;
 }
 
@@ -620,6 +650,24 @@ const farben = HighlightStyle.define([
   { tag: tags.className, color: "#27e1ff" },
   { tag: tags.definition(tags.function(tags.variableName)), color: "#ffe680" },
 ]);
+// Projekt: Kopieren im eigenen Programm ist erlaubt, laengere Texte von aussen nicht.
+const einfuegeSperre = EditorView.domEventHandlers({
+  paste(e){
+    if (!imProjekt()) return false;
+    const norm = t => t.replace(/\s+/g, " ").trim();
+    const t = e.clipboardData ? e.clipboardData.getData("text/plain") : "", kurz = norm(t);
+    if (kurz.length <= 40 || eigeneKopien.has(kurz) || norm(editor.state.doc.toString()).includes(kurz)) return false;
+    e.preventDefault(); zeigeMeldung("Einfügen von außen ist im Projekt gesperrt.", "bad"); return true;
+  },
+  drop(e){ if (!imProjekt() || !e.dataTransfer || !e.dataTransfer.files) return false;
+    const t = e.dataTransfer.getData("text/plain").replace(/\s+/g, " ").trim();
+    if (!e.dataTransfer.files.length && (t.length <= 40 || editor.state.doc.toString().replace(/\s+/g, " ").includes(t))) return false;
+    e.preventDefault(); zeigeMeldung("Einfügen von außen ist im Projekt gesperrt.", "bad"); return true; },
+  copy(){ merkeKopie(); return false; }, cut(){ merkeKopie(); return false; }
+});
+const eigeneKopien = new Set();
+function merkeKopie(){ const r = editor.state.selection.main; const s = r.empty ? editor.state.doc.lineAt(r.head).text : editor.state.doc.sliceString(r.from, r.to); eigeneKopien.add(s.replace(/\s+/g, " ").trim()); }
+function imProjekt(){ return !!(imEditor && aktuell && aktuell.projekt); }
 let speicherTimer = null;
 function erweiterungen(luecken){
   return [
@@ -631,7 +679,7 @@ function erweiterungen(luecken){
       { key: "Mod-s", run: () => { sichereCode(); zeigeMeldung("Gespeichert.", "info"); return true; } },
       ...closeBracketsKeymap, ...defaultKeymap, ...historyKeymap, indentWithTab
     ]),
-    lueckenFeld.init(() => luecken), fehlerFeld, dekoration, sperre,
+    lueckenFeld.init(() => luecken), fehlerFeld, dekoration, sperre, einfuegeSperre,
     EditorView.updateListener.of(u => { if (u.docChanged) { clearTimeout(speicherTimer); speicherTimer = setTimeout(sichereCode, 600); } }),
   ];
 }
@@ -642,7 +690,7 @@ function setzeEditor(text, luecken){
   const frei = !luecken;
   $("modusSchild").textContent = frei ? "FREIER MODUS" : "GELBE FELDER";
   $("modusSchild").classList.toggle("frei", frei);
-  $("modusInfo").textContent = frei ? "Hier darfst du das ganze Programm ändern." : "Schreibe nur in die gelben Felder.";
+  $("modusInfo").textContent = imProjekt() ? "Das ist dein Programm." : frei ? "Hier darfst du das ganze Programm ändern." : "Schreibe nur in die gelben Felder.";
   if (luecken && luecken.length) {
     editor.dispatch({ selection: { anchor: luecken[0].to }, effects: EditorView.scrollIntoView(luecken[0].to, { y: "center" }) });
   }
@@ -678,6 +726,7 @@ function altSchritt(m, s){ if (s === "bonus") return ALT_SCHRITT[m] ? 5 : null; 
 function sichereCode(){
   if (!imEditor) return;
   if (imEditor.s === "bonus") lsSet(freiKey(imEditor.m), editor.state.doc.toString());
+  else if (imEditor.m === 9) lsSet("sa3_projekt", editor.state.doc.toString());
   else { const t = lueckenTexte(); if (t) lsSet(lueckenKey(imEditor.m, imEditor.s), JSON.stringify(t)); }
 }
 function gespeicherteLuecken(m, s){ try { return JSON.parse(lsGet(lueckenKey(m, s), "null")); } catch(e){ return null; } }
@@ -709,7 +758,16 @@ async function ladeSchritt(s, frisch){
   if (imEditor) sichereCode();
   const nr = ++ladeNr;
   try {
-    if (s === "bonus") {
+    if (m.projekt) {
+      const d = await holeDaten(m, s === "bonus" ? m.schritte.length : s);
+      if (nr !== ladeNr) return;
+      let text = frisch ? null : s === "bonus" ? lsGet(freiKey(m.nr), null) : null;
+      if (!text) text = (frisch && s !== "bonus") ? null : lsGet("sa3_projekt", null);
+      if (!text) text = projektRahmen(d.code);
+      imEditor = { m: m.nr, s };
+      setzeEditor(text, null);
+      sichereCode();
+    } else if (s === "bonus") {
       const letzter = m.schritte.length;
       const d = await holeDaten(m, letzter);
       let text = !frisch ? lsGet(freiKey(m.nr), null) : null;
@@ -731,6 +789,8 @@ async function ladeSchritt(s, frisch){
   $("codeIn").value = ""; zeigeMeldung("");
   $("btnReset").title = s === "bonus" ? "Dein Programm aus dem letzten Schritt wieder laden" : "Startprogramm dieses Schritts neu laden";
   aktualisiereAltKnopf();
+  $("btnFiguren").style.display = m.projekt || s === "bonus" ? "" : "none";
+  $("btnSichern").style.display = $("btnOeffnen").style.display = m.projekt ? "" : "none";
   liveSoon();
 }
 
@@ -750,6 +810,180 @@ $("btnAltCode").onclick = () => {
 };
 $("altcodeZu").onclick = () => $("altcode").classList.remove("an");
 $("altcodeKopie").onclick = () => { try { navigator.clipboard.writeText($("altcodeText").textContent); $("altcodeKopie").textContent = "KOPIERT ✔"; setTimeout(() => $("altcodeKopie").textContent = "IN DIE ZWISCHENABLAGE", 1500); } catch(e){} };
+
+// =================== ABSCHLUSSPROJEKT (Modul 9) ===================
+// Auftrag und Kriterien stehen in projekt.js. Gespeichert: sa3_auftrag (Nummer), sa3_bauplan (Figuren),
+// sa3_projekt (Programm, ein einziges fuer alle Schritte), sa3_teile (bestaetigte Bauteile), sa3_frei (Aenderungsauftrag frei).
+function auftrag(){
+  let nr = lsGet("sa3_auftrag", null);
+  if (nr === null) {
+    nr = KL && KL.k && KL.n ? PROJEKT.nummer(KL.k, KL.n) : Math.floor(Math.random() * 10000);
+    lsSet("sa3_auftrag", String(nr));
+  }
+  return PROJEKT.auftrag(Number(nr));
+}
+function bauplan(){
+  let p = {}; try { p = JSON.parse(lsGet("sa3_bauplan", "{}")) || {}; } catch (e) {}
+  const std = PROJEKT.IDEEN[0];
+  for (const k of ["held", "ziel", "gegner", "bonus"]) if (!FIGUREN[p[k]]) p[k] = std[k];
+  return p;
+}
+function freigegeben(){ return lsGet("sa3_frei", "") === PROJEKT.freigabe(auftrag().nr); }
+function projektRahmen(code){
+  const a = auftrag();
+  return `# ======================================================\n#  MEIN SPIEL  -  Bauauftrag Nr. ${PROJEKT.nrText(a.nr)}\n# ======================================================\n` + code.slice(code.indexOf("from gamegrid"));
+}
+function auftragHtml(s){
+  const a = auftrag(), p = bauplan(), F = t => PROJEKT.fuell(t, a, p);
+  let h = `<div class="auftrag"><h4>📋 BAUAUFTRAG NR. ${PROJEKT.nrText(a.nr)}</h4><ul>
+    <li>${F("{STEUER}")}</li><li>Jedes eingesammelte Teil bringt <b>${a.pp} Punkte</b>. Ab <b>${a.sieg} Punkten</b> ist das Spiel gewonnen.</li>
+    <li>${F("{GEGNERART}")} Es sind mindestens <b>${a.anzahl}</b>.</li><li>Das Spiel beginnt mit <b>${a.leben} Leben</b>. Bei 0 ist es verloren.</li>
+    <li>${F("{SONDER}")}</li></ul>`;
+  const namen = Object.keys(FIGUREN).sort();
+  if (s === 1) h += `<div class="wahl">${[["held", "Held"], ["ziel", "Zum Einsammeln"], ["gegner", "Gegner"], ["bonus", "Bonusfigur"]].map(([k, t]) =>
+    `<label>${t}<select data-plan="${k}">${namen.map(n => `<option${p[k] === n ? " selected" : ""}>${n}</option>`).join("")}</select></label>`).join("")}</div>`;
+  else h += `<p style="margin:8px 0 0">Figuren: ${["held", "ziel", "gegner", "bonus"].map(k => `<code>${p[k]}</code>`).join(" · ")} <span class="klein-info">(ändern in Schritt 1)</span></p>`;
+  if (s === 10) h += freigegeben() ? `<p style="margin:10px 0 0"><b>ÄNDERUNGSAUFTRAG:</b> ${F("{AENDERUNG}")}</p>`
+    : `<p style="margin:10px 0 4px">🔒 Der Änderungsauftrag ist noch gesperrt.</p><input data-frei maxlength="4" autocomplete="off" spellcheck="false" placeholder="Freigabe-Code" aria-label="Freigabe-Code">`;
+  return h + `<div class="reihe"><button class="btn pink" data-ideen>💡 SPIELIDEEN</button><button class="btn" data-figuren>🎨 FIGUREN</button></div></div>`;
+}
+function verdrahteAuftrag(){
+  const hb = $("hbInhalt");
+  hb.querySelectorAll("[data-plan]").forEach(e => e.onchange = () => {
+    const p = bauplan(), neu = { ...p, [e.dataset.plan]: e.value };
+    if (new Set([neu.held, neu.ziel, neu.gegner, neu.bonus]).size < 4) { zeigeMeldung("Bitte vier verschiedene Figuren wählen.", "bad"); e.value = p[e.dataset.plan]; return; }
+    lsSet("sa3_bauplan", JSON.stringify(neu)); zeichneHandbuch();
+  });
+  const f = hb.querySelector("[data-frei]");
+  if (f) f.oninput = () => {
+    const c = f.value.trim().toUpperCase(); if (c.length < 4) return;
+    if (c === PROJEKT.freigabe(auftrag().nr)) { lsSet("sa3_frei", c); zeigeMeldung("✔ FREIGEGEBEN", "good"); zeichneHandbuch(); }
+    else zeigeMeldung("✖ FALSCHER FREIGABE-CODE", "bad");
+  };
+  const i = hb.querySelector("[data-ideen]"), g = hb.querySelector("[data-figuren]");
+  if (i) i.onclick = zeigeIdeen; if (g) g.onclick = zeigeFiguren;
+}
+// Zeile vor dem Pruefmodul: Auftrag, Figuren, schon bestaetigte Bauteile, Urteil zum Programmaufbau
+function projektKopf(code){
+  const a = auftrag(), p = bauplan(), s = imEditor.s;
+  const o = { held: p.held, ziel: p.ziel, gegner: p.gegner, bonus: p.bonus, steuer: a.steuer, gegnerart: a.gegnerart, sonder: a.sonder, aenderung: a.aenderung,
+    pp: a.pp, sieg: a.sieg, leben: a.leben, anzahl: a.anzahl, teile: s === 6 || s === 9 ? teile(s, code) : [], bau: s === 8 ? pruefeAufbau(code) : "" };
+  return "_A = " + JSON.stringify(o) + "\n";
+}
+// Bauteile, die ueber mehrere Starts gesammelt werden. Bei der Abnahme gilt nur, was mit genau diesem Programm lief.
+function teile(s, code){
+  let t = {}; try { t = JSON.parse(lsGet("sa3_teile", "{}")) || {}; } catch (e) {}
+  const v = hashWort(code.replace(/\s+$/, "")) + JSON.stringify(bauplan()), e = t[s];
+  if (!e || (s === 9 && e.v !== v)) { t[s] = { v, l: [] }; lsSet("sa3_teile", JSON.stringify(t)); }
+  return t[s].l;
+}
+function merkeTeile(txt){
+  const s = imEditor.s; if (s !== 6 && s !== 9) return;
+  for (const r of txt.matchAll(/BAUTEIL OK: (\w+)/g)) {
+    let t = {}; try { t = JSON.parse(lsGet("sa3_teile", "{}")) || {}; } catch (e) {}
+    if (t[s] && !t[s].l.includes(r[1])) { t[s].l.push(r[1]); lsSet("sa3_teile", JSON.stringify(t)); }
+  }
+}
+function pruefeAufbau(code){
+  const Z = code.split("\n"), rahmen = projektRahmen((cacheDaten["9_8"] || { code: "from gamegrid" }).code).split("\n").map(x => x.trim());
+  const n = re => Z.filter(z => re.test(z)).length;
+  const komm = Z.map(z => z.trim()).filter(z => z.startsWith("#") && z.replace(/[^\p{L}]/gu, "").length >= 8 && !rahmen.includes(z) && !/>>>|MEIN SPIEL/.test(z));
+  const zahl = {}; Z.map(z => z.trim()).filter(z => z.length > 12 && !/^(#|def |class |global |return|else|Actor\.__init__)/.test(z)).forEach(z => zahl[z] = (zahl[z] || 0) + 1);
+  const oft = Object.keys(zahl).find(z => zahl[z] > 3);
+  if (n(/^class \w+/) < 3) return `Aufbau: Du hast ${n(/^class \w+/)} Klassen, es sollen mindestens 3 sein.`;
+  if (n(/^def \w+/) < 2) return `Aufbau: Du hast ${n(/^def \w+/)} eigene Funktionen ausserhalb der Klassen, es sollen mindestens 2 sein.`;
+  if (n(/^\s*(for|while)\b/) < 1) return "Aufbau: Es fehlt eine Schleife, zum Beispiel beim Aufstellen der Figuren.";
+  if (new Set(komm).size < 5) return `Aufbau: Du hast ${new Set(komm).size} eigene Kommentare, es sollen mindestens 5 sein.`;
+  if (oft) return `Aufbau: Diese Zeile steht ${zahl[oft]}-mal da: ${oft}. Mach daraus eine Funktion oder eine Schleife.`;
+  return "";
+}
+// ---------- Figurenlager und Spielideen ----------
+function figurBild(n, id){ const c = document.createElement("canvas"); c.width = c.height = 112; const x = c.getContext("2d"); x.translate(56, 56); zeichneFigur(x, 136, n, id || 0); return c; }
+function zeigeFiguren(){
+  const k = $("figurenKarte"), gr = {};
+  for (const n in FIGUREN) (gr[FIGUREN[n].g] = gr[FIGUREN[n].g] || []).push(n);
+  k.innerHTML = `<h2>🎨 FIGURENLAGER</h2><p class="klein">Klicke auf eine Figur: Ihr Name wird an der Schreibmarke in dein Programm eingefügt. Jede Figur hat zwei Bilder für den Trickfilm: <code>Actor.__init__(self, "sprites/katze.png", 2)</code>. Fahrzeuge und Käfer drehen sich in Laufrichtung, wenn vorne <code>True</code> steht: <code>Actor.__init__(self, True, "sprites/auto.png")</code>.</p>`;
+  const kachel = (box, bild, name, pfad) => { const b = document.createElement("button"); b.type = "button"; b.append(bild, name); b.title = pfad; b.onclick = () => nimmFigur(pfad); box.append(b); return b; };
+  for (const g in gr) {
+    const h = document.createElement("h3"); h.textContent = g; const box = document.createElement("div"); box.className = "galerie";
+    gr[g].forEach(n => { const c = figurBild(n), b = kachel(box, c, n, `sprites/${n}.png`);
+      let t = null, i = 0; const neu = id => { const x = c.getContext("2d"); x.clearRect(0, 0, 112, 112); x.drawImage(figurBild(n, id), 0, 0); };
+      b.onmouseenter = () => { t = setInterval(() => neu(++i % 2), 250); }; b.onmouseleave = () => { clearInterval(t); neu(0); }; });
+    k.append(h, box);
+  }
+  const h = document.createElement("h3"); h.textContent = "Hintergründe (600 x 360)"; const box = document.createElement("div"); box.className = "galerie breit";
+  for (const n in HINTERGRUENDE) { const c = document.createElement("canvas"); c.width = 600; c.height = 360; HINTERGRUENDE[n](c.getContext("2d"), 600, 360); kachel(box, c, n, `sprites/${n}.png`); }
+  const p = document.createElement("p"); p.className = "klein"; p.innerHTML = `So benutzt du einen Hintergrund: <code>makeGameGrid(600, 360, 1, None, "sprites/weltraum.png", False)</code>. Während des Spiels wechselst du ihn mit <code>setBgImagePath("sprites/lavahoehle.png")</code>, zum Beispiel für ein neues Level. Knöpfe heißen <code>button_links</code>, <code>button_rechts</code>, <code>button_hoch</code>, <code>button_runter</code>, <code>button_rot</code>, <code>button_gruen</code>, <code>button_blau</code>, <code>button_gelb</code>.`;
+  const z = document.createElement("button"); z.className = "btn pink"; z.textContent = "ZURÜCK ZUM EDITOR"; z.onclick = () => $("figuren").classList.remove("an");
+  k.append(h, box, p, z); $("figuren").classList.add("an"); k.scrollTop = 0;
+}
+function nimmFigur(pfad){
+  $("figuren").classList.remove("an");
+  if (!imEditor || editor.state.field(lueckenFeld)) return;
+  const r = editor.state.selection.main, z = editor.state.doc.lineAt(r.head), vor = z.text.slice(0, r.head - z.from);
+  const t = (vor.split('"').length - 1) % 2 ? pfad : `"${pfad}"`;   // schon in Anfuehrungszeichen?
+  editor.dispatch({ changes: { from: r.from, to: r.to, insert: t }, selection: { anchor: r.from + t.length } }); editor.focus();
+}
+$("btnFiguren").onclick = zeigeFiguren;
+function zeigeIdeen(){
+  const k = $("ideenKarte");
+  k.innerHTML = `<h2>💡 SPIELIDEEN</h2><p class="klein">Nimm eine Idee, mische zwei oder erfinde etwas ganz Eigenes. Steuerung, Bewegung der Gegner und Sonderregel stehen immer in deinem Bauauftrag. Dadurch wird aus derselben Idee bei jedem ein anderes Spiel.</p><div class="ideen"></div>
+    <h3>So wird daraus ein gutes Spiel</h3><ul><li><b>Klein anfangen:</b> Erst muss sich der Held bewegen, dann kommt das nächste Teil dazu.</li><li><b>Fair bleiben:</b> Direkt beim Start sollte kein Gegner neben dem Helden stehen.</li><li><b>Rückmeldung geben:</b> Bildwechsel, Texte oder Farben zeigen, dass etwas passiert ist.</li><li><b>Testen lassen:</b> Jemand anderes findet Fehler, die du übersiehst.</li></ul>
+    <button class="btn pink" id="ideenZu">ZURÜCK ZUM EDITOR</button>`;
+  const box = k.querySelector(".ideen");
+  PROJEKT.IDEEN.forEach(i => {
+    const d = document.createElement("div"); d.className = "idee";
+    d.innerHTML = `<h3>${i.name}</h3><div class="fig"></div><p style="margin:6px 0 0">${i.text}</p><ul>${i.tipps.map(t => `<li>${t}</li>`).join("")}</ul><div class="klein">${["held", "ziel", "gegner", "bonus"].map(f => i[f]).join(" · ")}${i.hg ? " · Hintergrund: " + i.hg : ""}</div><button class="btn" type="button" style="margin-top:8px">DIESE FIGUREN NEHMEN</button>`;
+    ["held", "ziel", "gegner", "bonus"].forEach(f => d.querySelector(".fig").append(figurBild(i[f])));
+    d.querySelector("button").onclick = () => {
+      if (lsGet("sa3_bauplan", null) && geschafft(aktuell) > 0 && !confirm("Du hast schon mit anderen Figuren angefangen. Dann musst du die Namen im Programm auch ändern. Trotzdem wechseln?")) return;
+      lsSet("sa3_bauplan", JSON.stringify({ held: i.held, ziel: i.ziel, gegner: i.gegner, bonus: i.bonus }));
+      $("ideen").classList.remove("an"); zeichneHandbuch(); zeigeMeldung("Figuren von „" + i.name + "“ übernommen.", "info");
+    };
+    box.append(d);
+  });
+  $("ideenZu").onclick = () => $("ideen").classList.remove("an");
+  $("ideen").classList.add("an"); k.scrollTop = 0;
+}
+["figuren", "ideen"].forEach(id => $(id).addEventListener("click", e => { if (e.target === $(id)) $(id).classList.remove("an"); }));
+// ---------- Speichern und Oeffnen als Datei ----------
+const dateiSiegel = (nr, t) => hashWort("SPIEL|" + nr + "|" + t.replace(/\s+/g, " ").trim()).toUpperCase();
+$("btnSichern").onclick = () => {
+  sichereCode();
+  const nr = auftrag().nr, t = editor.state.doc.toString().replace(/\s+$/, "") + "\n", p = bauplan();
+  const kopf = `\n# Automat: ${PROJEKT.nrText(nr)} ${p.held} ${p.ziel} ${p.gegner} ${p.bonus} ${dateiSiegel(nr, t)}\n`;
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([t + kopf], { type: "text/x-python" }));
+  a.download = `mein_spiel_${PROJEKT.nrText(nr)}.py`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  zeigeMeldung("Gespeichert im Ordner Downloads.", "good");
+};
+$("btnOeffnen").onclick = () => { $("projektDatei").value = ""; $("projektDatei").click(); };
+$("projektDatei").onchange = async e => {
+  const f = e.target.files[0]; if (!f || !imProjekt()) return;
+  const roh = (await f.text()).replace(/\r\n/g, "\n"), r = /\n# Automat: (\d{4}) (\w+) (\w+) (\w+) (\w+) (\w+)\s*$/.exec(roh);
+  const t = r ? roh.slice(0, r.index) : "";
+  if (!r || dateiSiegel(Number(r[1]), t) !== r[6]) return zeigeMeldung("Das ist keine unveränderte Spieldatei von dieser Seite.", "bad");
+  if (!confirm("Das Spiel aus der Datei öffnen? Das Programm im Editor wird ersetzt.")) return;
+  lsSet("sa3_projekt_sicherung", editor.state.doc.toString());
+  lsSet("sa3_auftrag", String(Number(r[1]))); lsSet("sa3_bauplan", JSON.stringify({ held: r[2], ziel: r[3], gegner: r[4], bonus: r[5] }));
+  setzeEditor(t.replace(/\s+$/, "") + "\n", null); sichereCode(); zeichneHandbuch(); zeigeMeldung("Spiel geöffnet.", "good"); liveSoon();
+};
+// ---------- Musterloesung passend zum Auftrag (Lehrkraft) ----------
+function projektLoesung(s){
+  const T = lkLuecken("9_teile"); if (!T) return null;
+  const a = auftrag(), p = bauplan(), x = k => T[k] || "", ae = s === 10 ? a.aenderung : "-";
+  const teil = { var: x("var_" + a.sonder) + x("var_" + ae), gegner: x("gegner_" + a.gegnerart), sammeln: x("sammeln_" + a.sonder) + x("sammeln_" + ae),
+    treffer: x("treffer_" + a.sonder) + x("treffer_" + ae), klassen: x("klassen_" + a.steuer) + x("klassen_" + a.sonder), stand: x("stand_" + ae),
+    keyglobal: x("global_" + a.sonder) + x("global_" + ae), tasten: x("tasten_" + a.steuer) + x("tasten_" + a.sonder) + x("tasten_" + ae),
+    steuer: x("steuer_" + a.steuer), start: x("start_" + a.gegnerart).replace(/\n$/, ""), bonus: x("bonus_" + a.sonder) };
+  return PROJEKT.fuell(T.rahmen.replace(/<<(\w+)>>/g, (_, k) => teil[k]), a, p);
+}
+function ladeProjektLoesung(s){
+  const alt = lsGet("sa3_projekt", null);
+  if (alt && !confirm("Das Spiel in diesem Browser durch die Musterlösung ersetzen? (Das alte bleibt als Sicherung in sa3_projekt_sicherung.)")) return;
+  if (alt) lsSet("sa3_projekt_sicherung", alt);
+  if (s === 10) lsSet("sa3_frei", PROJEKT.freigabe(auftrag().nr));
+  imEditor = null; lsSet("sa3_projekt", projektLoesung(s)); springe(9, s);
+}
 
 // =================== PYTHON (eigene Laufzeit: Skulpt + gamegrid-Nachbau in python/) ===================
 // Laeuft komplett im Browser, auch ohne Internet. Ereignisse gehen ueber melde() an Pruefung und Fehler-Doktor.
@@ -802,6 +1036,10 @@ async function starte(){
   let anhang;
   try {
     anhang = imEditor.s === "bonus" ? await holeFix() : (cacheDaten[imEditor.m + "_" + imEditor.s] || await holeDaten(aktuell, imEditor.s)).pruef;
+    if (aktuell.projekt && imEditor.s !== "bonus") {
+      if (imEditor.s === 10 && !freigegeben()) { zeigeMeldung("Erst den Freigabe-Code eingeben.", "bad"); return; }
+      anhang = projektKopf(code) + anhang;
+    }
   } catch (e) { anhang = ""; }
   const voll = code + "\n" + anhang;
   letzterCode = code; schuelerZeilen = code.split("\n").length;
@@ -811,7 +1049,7 @@ async function starte(){
   melde({ type: "code_run" });
   GG.starte(voll).then(() => melde({ type: "program_finished" }));
   if (/mousePressed\s*=|mouseDragged\s*=/.test(code)) $("pySpiel").focus();
-  if (/keyPressed\s*=/.test(code)) zeigeMeldung("Klicke ins Spielfeld, dann hört Pac auf die Tasten.", "info");
+  if (/keyPressed\s*=/.test(code)) zeigeMeldung(aktuell.projekt ? "Klicke ins Spielfeld, dann hört dein Spiel auf die Tasten." : "Klicke ins Spielfeld, dann hört Pac auf die Tasten.", "info");
   else zeigeMeldung("");
 }
 function stoppe(){
@@ -854,6 +1092,7 @@ function beiPythonNachricht(d){
   if (!imEditor || !aktuell || aktuell.nr !== imEditor.m) return;
   if (d.type === "output" || d.type === "full_output") {
     const txt = typeof d.data === "string" ? d.data : JSON.stringify(d.data);
+    if (aktuell.projekt) merkeTeile(txt || "");
     const r = /(?:SCHRITTCODE|CODEWORT):\s*([A-ZÄÖÜ]+)/.exec(txt || "");
     if (r && imEditor.s !== "bonus") pruefeWort(r[1], true);
   }
@@ -1043,6 +1282,11 @@ $("jubelWeiter").onclick = () => { $("jubel").classList.remove("an"); if (jubelW
 $("btnReset").onclick = () => {
   if (!aktuell || !imEditor) return;
   const bonus = imEditor.s === "bonus";
+  if (aktuell.projekt && !bonus) {
+    if (!confirm("Dein GANZES Spiel löschen und mit dem leeren Rahmen neu anfangen? Speichere es vorher mit 💾 als Datei, wenn du es behalten willst.")) return;
+    lsSet("sa3_projekt_sicherung", editor.state.doc.toString()); lsDel("sa3_projekt");
+    const s = imEditor.s; imEditor = null; ladeSchritt(s, true); return;
+  }
   if (!confirm(bonus ? "Dein Programm aus dem letzten Schritt neu laden? Deine Änderungen im Bonus-Level gehen verloren."
                      : "Startprogramm von Schritt " + imEditor.s + " neu laden? Was du in die gelben Felder geschrieben hast, geht verloren.")) return;
   if (bonus) lsDel(freiKey(imEditor.m)); else lsDel(lueckenKey(imEditor.m, imEditor.s));
@@ -1075,7 +1319,7 @@ $("btnStand").onclick = () => alert("Dein Spielstand-Code:\n\n" + standCode() + 
 $("btnLaden").onclick = () => {
   const c = prompt("Spielstand-Code eingeben (z. B. SA-2A3F-K9XQ):"); if (!c) return;
   const l = ladeCode(c); if (!l) return alert("Dieser Code ist ungültig.");
-  l.forEach(n => { if (!repariert.includes(n)) repariert.push(n); const m = MODULE.find(x => x.nr === n); if (m && m.schritte) setzeGeschafft(m, m.schritte.length); });
+  l.forEach(n => { if (!repariert.includes(n)) repariert.push(n); const m = MODULE.find(x => x.nr === n); if (m && m.schritte && !m.projekt) setzeGeschafft(m, m.schritte.length); });
   repariert.sort((a,b)=>a-b); speichereStand(); zeichneRaster();
   alert("Spielstand geladen: " + repariert.length + " Module repariert.");
 };
@@ -1111,6 +1355,7 @@ function oeffneLehrer(){
         <tr id="lkz_${id}" style="display:none"><td colspan="3"><pre class="lkcode"></pre></td></tr>`;
     });
     h += `</table>`;
+    if (m.projekt) h += `<p class="klein">Bauauftrag in diesem Browser: <b>Nr. ${PROJEKT.nrText(auftrag().nr)}</b> · Freigabe-Code für den Änderungsauftrag: <b class="code">${PROJEKT.freigabe(auftrag().nr)}</b>. Die Codes der Klasse stehen in der Live-Übersicht unter „Projekt“. Die Lösung wird passend zum Auftrag erzeugt. „Lösung laden“ ersetzt das Spiel in diesem Browser.</p>`;
   });
   h += `<div class="reihe">
       <button class="btn pink" id="lkAlles">ALLE OFFENEN MODULE FREISCHALTEN</button>
@@ -1126,12 +1371,13 @@ function oeffneLehrer(){
   });
   $("lehrerKarte").querySelectorAll("[data-zeige]").forEach(b => b.onclick = () => {
     const z = $("lkz_" + b.dataset.zeige); const offen = z.style.display !== "none";
-    if (!offen) { const t = lkText(b.dataset.zeige) || "Lösung nicht gefunden."; z.querySelector("pre").textContent = t.split("# ========= PRUEFMODUL")[0].replace(/\n# #+\n#  TESTGERAET[\s\S]*$/, "").trimEnd(); }
+    if (!offen) { const t = /^9_\d/.test(b.dataset.zeige) ? projektLoesung(Number(b.dataset.zeige.split("_")[1])) : lkText(b.dataset.zeige) || "Lösung nicht gefunden."; z.querySelector("pre").textContent = t.split("# ========= PRUEFMODUL")[0].replace(/\n# #+\n#  TESTGERAET[\s\S]*$/, "").trimEnd(); }
     z.style.display = offen ? "none" : "";
     b.textContent = offen ? (b.dataset.zeige.includes("_b") ? "LÖSUNGSVORSCHLAG" : "LÖSUNG") : "AUSBLENDEN";
   });
   $("lehrerKarte").querySelectorAll("[data-lade]").forEach(b => b.onclick = () => {
     const [nr, s] = b.dataset.lade.split(":").map(Number);
+    if (nr === 9) { ladeProjektLoesung(s); return; }
     const t = lkLuecken(nr + "_" + s); if (!t) return alert("Lösung nicht gefunden.");
     springe(nr, s, t);
   });
@@ -1146,7 +1392,7 @@ function oeffneLehrer(){
   $("lkReset").onclick = () => {
     if (!confirm("Gesamten Fortschritt und gespeicherten Code in diesem Browser löschen?")) return;
     imEditor = null;
-    try { Object.keys(localStorage).filter(k => k.startsWith("sa_") || (k.startsWith("sa2_") && k !== "sa2_live") || k === SPEICHER).forEach(k => localStorage.removeItem(k)); } catch(e){}
+    try { Object.keys(localStorage).filter(k => k.startsWith("sa_") || (k.startsWith("sa3_") && k !== "sa3_umgestellt") || (k.startsWith("sa2_") && k !== "sa2_live") || k === SPEICHER).forEach(k => localStorage.removeItem(k)); } catch(e){}
     repariert.length = 0; schliesseLehrer(); location.hash = ""; location.reload();
   };
   $("lkZu").onclick = schliesseLehrer;
@@ -1172,7 +1418,7 @@ document.addEventListener("keydown", e => {
     e.preventDefault();
     if ($("lehrer").classList.contains("an")) schliesseLehrer(); else oeffneLehrer();
   }
-  if (e.key === "Escape") { schliesseLehrer(); $("altcode").classList.remove("an"); $("klasse").classList.remove("an"); $("lesen").classList.remove("an"); }
+  if (e.key === "Escape") { schliesseLehrer(); $("altcode").classList.remove("an"); $("klasse").classList.remove("an"); $("lesen").classList.remove("an"); $("figuren").classList.remove("an"); $("ideen").classList.remove("an"); }
 }, true);
 // Zweiter Weg: 5-mal schnell auf den Titel "DER SPIELAUTOMAT" klicken, oder Adresse mit #lehrer
 let lkKlicks = 0, lkZeit = 0;
@@ -1210,6 +1456,7 @@ function liveSnap(){
     m = aktuell.nr;
     if (imEditor.s === "bonus") { s = aktuell.schritte.length + 1; a = "Bonus"; }
     else { s = imEditor.s; a = aktuell.schritte[s - 1].titel; }
+    if (aktuell.projekt) a += " · Nr. " + PROJEKT.nrText(auftrag().nr);
   }
   return { k: KL.k, n: KL.n, m, s, a, d, r: repariert.slice().sort((x, y) => x - y) };
 }
@@ -1269,6 +1516,7 @@ $("klOk").onclick = async () => {
     return klMeldung(`Den Decknamen „${n}“ gibt es in der Klasse ${r.j.klasse} schon. Nimm bitte einen anderen. Bist du das selbst, z. B. an einem anderen Gerät? Dann klick nochmal auf „Los geht’s“.`, "bad");
   }
   KL = { k: r.j.code, kn: r.j.klasse, n }; lsSet("sa2_live", JSON.stringify(KL));
+  if (!lsGet("sa3_projekt", null)) lsDel("sa3_auftrag");   // noch nicht angefangen: Auftrag passend zum Decknamen
   liveLast = ""; liveStat = ""; $("klasse").classList.remove("an"); zeigeKlasse(); liveSend();
 };
 ["klCode", "klName"].forEach(id => $(id).addEventListener("keydown", e => { if (e.key === "Enter") $("klOk").click(); }));

@@ -16,7 +16,9 @@ ohne WebTigerPython, auch **offline**. (Bis Dez. 2026: WebTigerPython der ETH Z�
 | Datei | Zweck |
 |---|---|
 | `index.html` | Gesamte Seite: Startseite (Modulraster), Werkbank (Handbuch links, eigener Editor + Spielfenster/Konsole rechts), Codewort-Eingabe, Fortschritt, Lehrkraft-Ansicht |
-| `module.js` | Moduldaten: pro Modul `schritte[]` mit `titel`, `neu` (HTML: Erklärung + Beispiel), `aufgabe[]`, `tipps[]`, `datei`, `hash`; dazu `story`, `bonus[]`. `art: "fehler"` markiert Fehlersuche-Schritte. Module 1–5 fertig (je 10 Schritte), 6–9 Platzhalter (`offen: false`) |
+| `module.js` | Moduldaten: pro Modul `schritte[]` mit `titel`, `neu` (HTML: Erklärung + Beispiel), `aufgabe[]`, `tipps[]`, `datei`, `hash`; dazu `story`, `bonus[]`. `art: "fehler"` markiert Fehlersuche-Schritte. Alle 9 Module fertig (je 10 Schritte); Modul 9 hat `projekt: true` |
+| `projekt.js` | `PROJEKT`: Bauauftrag aus einer Nummer (`nummer`, `auftrag`), Freigabe-Code, Kriterien (30 Punkte), Gesprächsfragen, 12 Spielideen. Von `index.html` **und** `lehrer.html` genutzt |
+| `python/figuren.js` | Figurenlager: 53 Pixelfiguren (`FIGUREN`) und 12 Hintergründe (`HINTERGRUENDE`, 200 × 120 gezeichnet, hart vergrößert) |
 | `module/mX_sY.json` | Startcode **ohne** Prüfmodul (`code`), Lage der Lücken (`luecken`: Zeilen von–bis, 1-basiert) und Prüfmodul (`pruef`) – **generiert** |
 | `module/fix.py` | Reparatur der WTP-Fehleranzeige (für den freien Modus); in der eigenen Laufzeit wirkungslos (try/except) – **generiert** |
 | `python/` | Eigene Python-Laufzeit: `skulpt.min.js` + `skulpt-stdlib.js` (Skulpt 1.2.0, MIT, `SKULPT-LICENSE.txt`), `gamegrid.py` (Nachbau der benötigten GameGrid-Befehle), `gamegrid_src.js` (**generiert** aus `gamegrid.py`: `window.GAMEGRID_PY`), `gg.js` (JS-Modul `_gg`: Zeichnen, Takt, `delay`, Tastatur/Maus; Figuren werden **selbst gezeichnet**, keine TigerJython-Sprites – so gewollt) |
@@ -30,7 +32,7 @@ ohne WebTigerPython, auch **offline**. (Bis Dez. 2026: WebTigerPython der ETH Z�
 | `server/` | Cloudflare Worker + D1 (EU) für die Live-Übersicht: `worker.js`, `schema.sql`, `wrangler.toml`, `README.md`, `DATENSCHUTZ.md` |
 | `coi-serviceworker.js` | COOP/COEP-Header für WebTigerPython – nur noch von `alt/` genutzt |
 
-**Nicht im Repo (bewusst):** `build.py` (Generator) und die `*_loesung.py` liegen beim Lehrer im Ordner
+**Nicht im Repo (bewusst):** `build.py` (Generator) mit `module6bis8.py` und `module9.py` und die `*_loesung.py` liegen beim Lehrer im Ordner
 `OneDrive …\IMP\Klasse 10\Spielautomat (Lehrkraft)\werkzeug\`. Das Repo ist öffentlich – **Lösungen und
 Codewörter im Klartext niemals committen.** (Eine automatische Sicherheitsprüfung hat das auch schon abgelehnt.)
 
@@ -95,7 +97,7 @@ Codewörter im Klartext niemals committen.** (Eine automatische Sicherheitsprüf
 
 - Skulpt (Python 3) mit `yieldLimit`; `delay()` = Suspension (Promise), `doRun()` startet einen JS-Takt, der `act()` aller Figuren aufruft.
   Prüfmodul (Schleife mit `delay(250)`) und Spieltakt laufen so nebeneinander.
-- Nachgebaut ist nur, was Modul 1–5 brauchen (Actor, Location, makeGameGrid mit keyPressed/mousePressed/mouseDragged/mouseReleased,
+- Nachgebaut ist nur, was die Module brauchen (seit Modul 6–9 auch GGMouse/addMouseTouchListener, GGButton, addActorCollisionListener, setCollisionCircle, setPixelLocation, `setBgImagePath`; Actor, Location, makeGameGrid mit keyPressed/mousePressed/mouseDragged/mouseReleased,
   Statusleiste, TextActor, Pixelfenster mit `move()` = 5 Pixel wie in WTP, `g.javaMouseListeners` für das Prüfmodul von Modul 5).
   **Neue Module: fehlende Befehle in `gamegrid.py` ergänzen**, dann `gamegrid_src.js` neu erzeugen
   (`python -c "import json;…"`, siehe Kopfzeile der Datei) und Cache-Buster `?v=` in `index.html` erhöhen.
@@ -103,6 +105,18 @@ Codewörter im Klartext niemals committen.** (Eine automatische Sicherheitsprüf
   `TypeError: turn() missing 1 required argument: w`. Ohne `makeGameGrid` → `WindowNotInitialized`.
 - Grenze: Die Seite lädt Startcode/Prüfmodul per `fetch` aus `module/` → braucht http(s) oder einen lokalen Server; per Doppelklick
   (file://) geht das noch nicht (für ein Offline-Paket die Daten einbetten).
+
+## Abschlussprojekt (Modul 9, `projekt.js`)
+
+- Ein gemeinsames Programm für alle 10 Schritte (freier Editor, `sa3_projekt`). Pflichtnamen: `punkte`, `leben`, `spielVorbei`.
+- Auftragsnummer 0–9999 aus Klassencode + Deckname (`PROJEKT.nummer`), ohne Klasse zufällig (`sa3_auftrag`). **`hash`/`nummer`/`auftrag` nicht ändern,
+  solange Klassen arbeiten**, sonst bekommen alle einen anderen Auftrag. Die Nummer steht im gesendeten Schritttitel (`· Nr. 0417`).
+- Schritt 8 (Aufbau) prüft JS, Schritt 9 (Abnahme) alle Teile mit demselben Programm, Schritt 10 (Änderungsauftrag) öffnet erst der Freigabe-Code.
+- Einfügen von außen ist ab 40 Zeichen gesperrt; Speichern/Öffnen als `.py` mit Siegelzeile. Das ist eine Hürde, kein echter Schutz (alles läuft im Browser).
+- Lehrerseite → Ansicht „Projekt“: 22 Punkte folgen aus `d` (Schritte 9-x), 8 Punkte trägt die Lehrkraft ein. Eingaben nur lokal
+  (`…-pr-<Klasse>`), nie auf dem Server. Automatische Punkte dürfen nur aus echten Schritten kommen, nicht aus `repariert`.
+- Figuren und Hintergründe sind für das eigene Spiel gedacht; **Module 1–8 bleiben in der Pac-Man-Welt** (Vorgabe des Lehrers).
+- In `alt/` sind Module ab 6 gesperrt.
 
 ## Eigenheiten von WebTigerPython (getestet Dez. 2026, betrifft nur noch `alt/`)
 
@@ -143,7 +157,6 @@ Codewörter im Klartext niemals committen.** (Eine automatische Sicherheitsprüf
 ## Offene Aufgaben
 
 1. **Alte Version `alt/` entfernen**, sobald die neue Seite im Unterricht läuft (dann auch `module/*.py` und `PRUEF_KOPF` in `build.py`).
-2. **Module 6–9:** MouseTouchListener, GUI-Elemente (ohne GGButton!), Pixelkollision, eigenes Spiel – im 10-Schritte-Format.
 
 ## Testen
 
