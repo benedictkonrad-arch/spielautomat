@@ -477,10 +477,12 @@ def makeGameGrid(breite, hoehe, zelle=60, gitter=None, *rest, **ereignisse):
             _g.maus[k] = ereignisse.get(k)
     _g.da = True
     _g.horch = []
+    _g.hgname = ""
     _gg.setup(breite, hoehe, zelle, _g.gitter)
     for r in rest:
         if isinstance(r, str):
             _gg.hintergrund(r)       # z. B. "sprites/weltraum.png"
+            _g.hgname = r
     _gg.ereignisse(_verteile)
     _zeichne()
 
@@ -498,6 +500,7 @@ def setBgImagePath(bild):
     # Hintergrundbild, auch waehrend des Spiels (z. B. neues Level)
     _fenster()
     _gg.hintergrund(str(bild))
+    _g.hgname = str(bild)
     _zeichne()
 
 

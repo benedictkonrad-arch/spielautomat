@@ -9,9 +9,9 @@ Aufbau und Datenumfang wie bei der bereits beschriebenen Live-Übersicht von „
 Die Live-Übersicht zeigt der Lehrkraft, wie weit die Schülerinnen und Schüler sind und wo jemand länger an einem Schritt
 hängt, auch wenn zu Hause gearbeitet wird. In den Modulen 1–8 dient sie nur der Unterstützung im Unterricht, **nicht der Leistungsbewertung**.
 
-**Ausnahme Abschlussprojekt (Modul 9):** Aus den geschafften Schritten schlägt die Lehrerseite bis zu 22 von 30 Projektpunkten vor. Die Lehrkraft
-kann jede Zahl ändern und ergänzt 8 Punkte selbst (Gespräch, Idee, Gestaltung). Diese Punkte werden **nur im Browser der Lehrkraft** gespeichert,
-nicht auf dem Server. Der Server erhält keine zusätzliche Art von Daten.
+**Ausnahme Abschlussprojekt (Modul 9):** Aus den geschafften Schritten schlägt die Lehrerseite bis zu 22 von 40 Projektpunkten vor. Die Lehrkraft
+kann jede Zahl ändern und ergänzt 18 Punkte selbst (Projektheft, Gespräch, Idee, Gestaltung). Diese Punkte werden **nur im Browser der Lehrkraft** gespeichert,
+nicht auf dem Server. Das Projektheft (Plan, Tagebuch, Testprotokoll) bleibt auf dem Gerät und wird **nicht übertragen**.
 
 ## Freiwilligkeit und Alternative
 

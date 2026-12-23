@@ -1421,16 +1421,20 @@ baeume.append(baum)</pre>
       {
         titel: "Bauplan", datei: "m9_s1.py", hash: "7lj729",
         neu: `<p>Ab jetzt schreibst du <b>ein einziges Programm</b>, das von Schritt zu Schritt wächst. Der ganze Editor ist frei. Das Testgerät prüft in jedem Schritt ein Bauteil.</p>
+<p><b>So läuft jeder Schritt:</b> aussuchen → <b>selbst programmieren</b> → testen → im <b>Projektheft</b> dokumentieren.</p>
+<p>Die Angaben bei <code>makeGameGrid</code> sind der Reihe nach: Breite, Höhe, Zellgröße, Gitterfarbe und <code>False</code> (keine Navigationsleiste). Ein <b>Hintergrundbild</b> kommt als Text dazwischen, direkt vor <code>False</code>.</p>
 <ul><li>Die Namen <code>punkte</code>, <code>leben</code> und <code>spielVorbei</code> müssen so bleiben. Alle anderen Namen wählst du selbst.</li>
 <li>Du darfst in den Modulen 1 bis 8 nachschauen. Dort steht alles, was du brauchst.</li>
 <li><b>Einfügen von außen ist gesperrt.</b> Innerhalb deines Programms darfst du kopieren.</li></ul>`,
         aufgabe: [
           "Lies deinen <b>Bauauftrag</b> oben genau durch.",
-          "Such dir unter <b>SPIELIDEEN</b> ein Spiel aus oder erfinde eins. Wähle dann oben deine vier Figuren.",
-          "Schreibe eine Klasse für deinen Helden (<code>\"sprites/{held}.png\"</code>) und setze <b>eine</b> Figur davon ins Fenster.",
-          "Gib deinem Spiel mit <code>setTitle</code> einen eigenen Namen."
+          "Suche oben deinen <b>Hintergrund</b> aus. Ändere dann <code>makeGameGrid</code> so, dass <code>\"sprites/{hg}.png\"</code> erscheint. <b>Starte</b> und schau nach.",
+          "Gib deinem Spiel mit <code>setTitle</code> einen eigenen Namen. <b>Starte</b> wieder.",
+          "Suche oben deinen <b>Helden</b> aus.",
+          "Schreibe eine Klasse für deinen Helden (<code>\"sprites/{held}.png\"</code>) und setze <b>eine</b> Figur davon ins Fenster."
         ],
         tipps: [
+          "Hintergrund: <code>makeGameGrid(600, 360, 1, None, \"sprites/bild.png\", False)</code>. Statt <code>bild</code> steht dort der Name deines Hintergrunds.",
           "Eine Klasse für eine Figur hast du in Modul 1 Schritt 2 geschrieben. Das Fenster ist 600 Pixel breit und 360 hoch.",
           "Speichere die Figur in einer Variablen, zum Beispiel <code>held</code>. Du brauchst sie später für Steuerung und Kollision."
         ]
@@ -1444,13 +1448,13 @@ baeume.append(baum)</pre>
       {
         titel: "Ziel und Punkte", datei: "m9_s3.py", hash: "fvwow0",
         neu: `<p>Dein Held sammelt <code>{ziel}</code> ein. Jedes Teil bringt genau <b>{PP} Punkte</b>.</p><p><b>Hier nachschauen:</b> Modul 8 Schritt 1 bis 3 (Kollision) und Schritt 7 (Teil taucht woanders wieder auf).</p>`,
-        aufgabe: ["Schreibe eine Klasse für <code>\"sprites/{ziel}.png\"</code> und stelle mindestens 3 davon auf.", "Bei einer Berührung gibt es {PP} Punkte. Das Teil verschwindet oder taucht woanders auf.", "Zeige die Punkte in der Statusleiste an.", "Starte und sammle 3 Teile."],
+        aufgabe: ["Suche oben aus, was dein Held <b>einsammelt</b>.", "Schreibe eine Klasse für <code>\"sprites/{ziel}.png\"</code> und stelle mindestens 3 davon auf.", "Bei einer Berührung gibt es {PP} Punkte. Das Teil verschwindet oder taucht woanders auf.", "Zeige die Punkte in der Statusleiste an.", "Starte und sammle 3 Teile."],
         tipps: ["Du brauchst eine Klasse mit <code>GGActorCollisionListener</code>. Vergiss <code>global punkte</code> nicht.", "Sollen später mehrere Horcher zusammenarbeiten, gib den Horcher den <b>Teilen</b> und melde den Helden als ihren Partner an. Dann ist <code>actor1</code> das Teil."]
       },
       {
         titel: "Gegner", datei: "m9_s4.py", hash: "1dc6bog",
         neu: `<p>{GEGNERART}</p><p><b>Hier nachschauen:</b> {GEGNERHILFE}</p>`,
-        aufgabe: ["Schreibe eine Klasse für <code>\"sprites/{gegner}.png\"</code> mit einer passenden <code>act</code>-Funktion.", "Stelle mindestens {ANZAHL} Gegner auf.", "Starte und warte. Das Testgerät beobachtet die Bewegung."],
+        aufgabe: ["Suche oben deinen <b>Gegner</b> aus.", "Schreibe eine Klasse für <code>\"sprites/{gegner}.png\"</code> mit einer passenden <code>act</code>-Funktion.", "Stelle mindestens {ANZAHL} Gegner auf.", "Starte und warte. Das Testgerät beobachtet die Bewegung."],
         tipps: ["Lass zuerst nur einen einzigen Gegner laufen. Klappt das, kommen die anderen dazu.", "Verschiedene Startplätze machen das Spiel spannender. Eine Schleife spart dir Schreibarbeit."]
       },
       {
@@ -1475,9 +1479,9 @@ baeume.append(baum)</pre>
         titel: "Aufräumen", datei: "m9_s8.py", hash: "5hlx5f",
         neu: `<p>Gute Programme kann man auch nach Wochen noch lesen. Das Testgerät schaut sich deinen <b>Code</b> an:</p>
 <ul><li>mindestens 3 Klassen</li><li>mindestens 2 eigene Funktionen außerhalb der Klassen</li><li>mindestens eine Schleife</li><li>mindestens 5 eigene Kommentare, die erklären, <b>wozu</b> etwas da ist</li><li>keine Zeile mehr als 3-mal gleich</li></ul>
-<p>Jetzt ist auch die beste Zeit für <b>deine eigene Idee</b> und die Gestaltung: Hintergrund, Trickfilm, neue Regeln.</p>`,
+<p>Jetzt ist auch die beste Zeit für <b>deine eigene Idee</b> und die Gestaltung: Trickfilm, Texte, ein zweites Level, neue Regeln.</p>`,
         aufgabe: ["Räume dein Programm auf, bis die Liste erfüllt ist.", "Baue mindestens eine eigene Idee ein, die nicht im Auftrag steht.", "Starte."],
-        tipps: ["Steht dieselbe Zeile oft da? Dann gehört sie in eine Funktion oder eine Schleife.", "Ein Hintergrundbild setzt du bei <code>makeGameGrid</code> an die fünfte Stelle, zum Beispiel <code>\"sprites/weltraum.png\"</code> vor <code>False</code>."]
+        tipps: ["Steht dieselbe Zeile oft da? Dann gehört sie in eine Funktion oder eine Schleife.", "Mit <code>setBgImagePath(\"sprites/lavahoehle.png\")</code> wechselt der Hintergrund mitten im Spiel, zum Beispiel ab der Hälfte der Punkte."]
       },
       {
         titel: "Abnahme", datei: "m9_s9.py", hash: "11dy0l4",

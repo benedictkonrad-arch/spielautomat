@@ -17,7 +17,7 @@ ohne WebTigerPython, auch **offline**. (Bis Dez. 2026: WebTigerPython der ETH Z�
 |---|---|
 | `index.html` | Gesamte Seite: Startseite (Modulraster), Werkbank (Handbuch links, eigener Editor + Spielfenster/Konsole rechts), Codewort-Eingabe, Fortschritt, Lehrkraft-Ansicht |
 | `module.js` | Moduldaten: pro Modul `schritte[]` mit `titel`, `neu` (HTML: Erklärung + Beispiel), `aufgabe[]`, `tipps[]`, `datei`, `hash`; dazu `story`, `bonus[]`. `art: "fehler"` markiert Fehlersuche-Schritte. Alle 9 Module fertig (je 10 Schritte); Modul 9 hat `projekt: true` |
-| `projekt.js` | `PROJEKT`: Bauauftrag aus einer Nummer (`nummer`, `auftrag`), Freigabe-Code, Kriterien (30 Punkte), Gesprächsfragen, 12 Spielideen. Von `index.html` **und** `lehrer.html` genutzt |
+| `projekt.js` | `PROJEKT`: Bauauftrag aus einer Nummer (`nummer`, `auftrag`), Freigabe-Code, Kriterien (40 Punkte), Gesprächsfragen, 12 Spielideen. Von `index.html` **und** `lehrer.html` genutzt |
 | `python/figuren.js` | Figurenlager: 53 Pixelfiguren (`FIGUREN`) und 12 Hintergründe (`HINTERGRUENDE`, 200 × 120 gezeichnet, hart vergrößert) |
 | `module/mX_sY.json` | Startcode **ohne** Prüfmodul (`code`), Lage der Lücken (`luecken`: Zeilen von–bis, 1-basiert) und Prüfmodul (`pruef`) – **generiert** |
 | `module/fix.py` | Reparatur der WTP-Fehleranzeige (für den freien Modus); in der eigenen Laufzeit wirkungslos (try/except) – **generiert** |
@@ -112,8 +112,12 @@ Codewörter im Klartext niemals committen.** (Eine automatische Sicherheitsprüf
 - Auftragsnummer 0–9999 aus Klassencode + Deckname (`PROJEKT.nummer`), ohne Klasse zufällig (`sa3_auftrag`). **`hash`/`nummer`/`auftrag` nicht ändern,
   solange Klassen arbeiten**, sonst bekommen alle einen anderen Auftrag. Die Nummer steht im gesendeten Schritttitel (`· Nr. 0417`).
 - Schritt 8 (Aufbau) prüft JS, Schritt 9 (Abnahme) alle Teile mit demselben Programm, Schritt 10 (Änderungsauftrag) öffnet erst der Freigabe-Code.
+- **Führung (Vorgabe des Lehrers):** Die Seite fragt per Klick (Hintergrund, Held …), das Einbauen ins Programm machen die Schüler **immer selbst**.
+  Gefragt wird erst in dem Schritt, der das Teil braucht (`WAHL`, `wahlHtml`), gespeichert in `sa3_bauplan`. Nie Code automatisch einsetzen.
+- **Projektheft** (wie im Serverausfall): Spielplan vor Schritt 1, Tagebuch nach jedem Schritt, drei Tests vor Schritt 10 (`heftOffen`). Liegt nur in `sa3_heft`
+  und in der gespeicherten Spieldatei, wird **nie gesendet**. Nach „Lösung laden“ sind Auswahl und Heft keine Bedingung (`lehrerProbe`, bis zum Neuladen).
 - Einfügen von außen ist ab 40 Zeichen gesperrt; Speichern/Öffnen als `.py` mit Siegelzeile. Das ist eine Hürde, kein echter Schutz (alles läuft im Browser).
-- Lehrerseite → Ansicht „Projekt“: 22 Punkte folgen aus `d` (Schritte 9-x), 8 Punkte trägt die Lehrkraft ein. Eingaben nur lokal
+- Lehrerseite → Ansicht „Projekt“: 22 von 40 Punkten folgen aus `d` (Schritte 9-x), 18 Punkte trägt die Lehrkraft ein. Eingaben nur lokal
   (`…-pr-<Klasse>`), nie auf dem Server. Automatische Punkte dürfen nur aus echten Schritten kommen, nicht aus `repariert`.
 - Figuren und Hintergründe sind für das eigene Spiel gedacht; **Module 1–8 bleiben in der Pac-Man-Welt** (Vorgabe des Lehrers).
 - In `alt/` sind Module ab 6 gesperrt.

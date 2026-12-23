@@ -193,6 +193,15 @@ def _beobachte():
         _st["ortalt"] = _st.get("ort", ort)
         _st["ort"] = ort
 
+def _c_fenster():
+    da = str(_gg9._g.hgname).lower().split("/")[-1].split(".")[0]
+    if da != _A["hg"]:
+        return "Fenster: Dein Hintergrund (sprites/" + _A["hg"] + ".png) ist noch nicht zu sehen. Passe makeGameGrid an."
+    if _gg9._g.titel == "Mein Spiel":
+        return "Fenster: Gib deinem Spiel noch einen eigenen Namen (setTitle)."
+    _teil("fenster")
+    return ""
+
 def _c_held():
     h = _fig(_A["held"])
     if len(h) == 0:
@@ -201,8 +210,6 @@ def _c_held():
         return "Dein Held ist " + str(len(h)) + "-mal da. Es soll nur einen geben."
     if h[0].getX() < 0 or h[0].getX() > 600 or h[0].getY() < 0 or h[0].getY() > 360:
         return "Dein Held steht ausserhalb des Fensters."
-    if _gg9._g.titel == "Mein Spiel":
-        return "Gib deinem Spiel noch einen eigenen Namen (setTitle)."
     _teil("held")
     return ""
 
@@ -445,15 +452,21 @@ def _c_aenderung():
         return "Aenderung: Du hast nur noch 1 Leben. In der Statusleiste fehlt LETZTE CHANCE."
     return "Aenderung: Lass dich treffen, bis du nur noch 1 Leben hast."
 
-_C = {"held": _c_held, "steuerung": _c_steuerung, "ziel": _c_ziel, "gegner": _c_gegner, "leben": _c_leben,
+_WAHL = {"fenster": ["hg", "deinen Hintergrund"], "held": ["held", "deinen Helden"], "ziel": ["ziel", "die Figur zum Einsammeln"],
+         "gegner": ["gegner", "deinen Gegner"], "sonder": ["bonus", "deine Bonusfigur"]}
+_C = {"fenster": _c_fenster, "held": _c_held, "steuerung": _c_steuerung, "ziel": _c_ziel, "gegner": _c_gegner, "leben": _c_leben,
       "sonder": _c_sonder, "aenderung": _c_aenderung}
 
 def _brauche(namen):
     _beobachte()
     erster = ""
     laufend = ""
+    if _A["heft"] != "":
+        return _A["heft"]
     for n in namen:
-        if n in ["gewonnen", "verloren"]:
+        if n in _WAHL and _WAHL[n][0] in _A["wahl"]:
+            h = "Waehle zuerst oben im Bauauftrag " + _WAHL[n][1] + " aus. Starte danach neu."
+        elif n in ["gewonnen", "verloren"]:
             h = _c_ende(n)
             if h != "" and "seit" + n in _st:
                 laufend = h          # dieses Ende ist gerade erreicht: zuerst klaeren
@@ -468,7 +481,7 @@ def _brauche(namen):
     return erster
 
 def _pruefe():
-    return _A["bau"]
+    return _A["heft"] or _A["bau"]
 
 def _pruefmodul():
     gesagt = ""

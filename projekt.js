@@ -43,7 +43,7 @@ const PROJEKT = (() => {
   const fuell = (t, a, plan) => t.replace(/\{(\w+)\}/g, (_, k) => ({ PP: a.pp, BP: 3 * a.pp, SIEG: a.sieg, LEBEN: a.leben, ANZAHL: a.anzahl, NR: nrText(a.nr),
     STEUER: STEUER[a.steuer].text, STEUERHILFE: STEUER[a.steuer].hilfe, GEGNERART: GEGNER[a.gegnerart].text, GEGNERHILFE: GEGNER[a.gegnerart].hilfe,
     SONDER: fuellEinfach(SONDER[a.sonder].text, a), SONDERHILFE: SONDER[a.sonder].hilfe, AENDERUNG: fuellEinfach(AENDERUNG[a.aenderung].text, a),
-    held: plan && plan.held, ziel: plan && plan.ziel, gegner: plan && plan.gegner, bonus: plan && plan.bonus })[k] ?? "{" + k + "}");
+    held: plan && plan.held, ziel: plan && plan.ziel, gegner: plan && plan.gegner, bonus: plan && plan.bonus, hg: plan && plan.hg })[k] ?? "{" + k + "}");
   const fuellEinfach = (t, a) => t.replace("{BP}", 3 * a.pp).replace("{PP}", a.pp);
   // Freigabe-Code fuer den Aenderungsauftrag (steht auf der Lehrerseite). Nur verschleiert, wie die Codewoerter.
   const freigabe = nr => { const Z = "ABCDEFGHJKLMNPQRSTUVWXYZ"; let h = hash("FREIGABE~" + nr + "~UMBAU"), t = ""; for (let i = 0; i < 4; i++) { t += Z[h % 24]; h = Math.floor(h / 24); } return t; };
@@ -53,9 +53,10 @@ const PROJEKT = (() => {
     { id: "gegner", name: "Gegner", max: 3, schritt: 4 }, { id: "leben", name: "Leben", max: 2, schritt: 5 },
     { id: "ende", name: "Spielende", max: 2, schritt: 6 }, { id: "sonder", name: "Sonderregel", max: 2, schritt: 7 },
     { id: "aufbau", name: "Programmaufbau", max: 3, schritt: 8 }, { id: "aenderung", name: "Änderungsauftrag", max: 4, schritt: 10 },
-    { id: "erklaeren", name: "Code erklären", max: 4, stufen: "4 = erklärt jede gezeigte Stelle sicher · 3 = fast alles · 2 = mit Hilfe · 1 = nur einzelne Zeilen · 0 = gar nicht" },
-    { id: "idee", name: "Eigene Idee", max: 2, stufen: "2 = deutlich mehr als der Auftrag · 1 = kleine eigene Zutat · 0 = nur der Auftrag" },
-    { id: "gestaltung", name: "Gestaltung", max: 2, stufen: "2 = stimmig und gut spielbar · 1 = erkennbares Thema · 0 = nicht gestaltet" }
+    { id: "doku", name: "Projektheft", max: 6, stufen: "je 0 bis 2 Punkte für Plan, Tagebuch und Testprotokoll: 2 = vollständig und in eigenen Worten · 1 = knapp oder lückenhaft · 0 = fehlt" },
+    { id: "erklaeren", name: "Code erklären", max: 6, stufen: "6 = erklärt jede gezeigte Stelle sicher und weiß, was eine Änderung bewirkt · 4 = fast alles · 2 = nur einzelne Zeilen · 0 = gar nicht" },
+    { id: "idee", name: "Eigene Idee", max: 3, stufen: "3 = deutlich mehr als der Auftrag · 2 = eine gelungene eigene Zutat · 1 = kleine Zutat · 0 = nur der Auftrag" },
+    { id: "gestaltung", name: "Gestaltung", max: 3, stufen: "3 = stimmig, abwechslungsreich und gut spielbar · 2 = stimmiges Thema · 1 = nur Bilder ausgetauscht · 0 = nicht gestaltet" }
   ];
   const FRAGEN = {
     pfeile: "Was steht in keyCode, und was passiert bei einer Taste, die du nicht abfragst?", wasd: "Was steht in keyCode, und was passiert bei einer Taste, die du nicht abfragst?",
