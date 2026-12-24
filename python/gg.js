@@ -155,7 +155,13 @@
     canvas.addEventListener("mousemove", e => { if (gedrueckt) { const [x, y] = pos(e); ereignis("mouseDragged", x, y, gedrueckt); } });
     window.addEventListener("mouseup", e => { if (gedrueckt) { gedrueckt = 0; const [x, y] = pos(e); ereignis("mouseReleased", x, y, e.button === 2 ? 3 : 1); } });
     canvas.tabIndex = 0;
-    canvas.addEventListener("keydown", e => { const k = e.keyCode; if ([32, 37, 38, 39, 40].includes(k)) e.preventDefault(); ereignis("keyPressed", k, 0, 0); });
+    const taste = e => { if ([32, 37, 38, 39, 40].includes(e.keyCode)) e.preventDefault(); ereignis("keyPressed", e.keyCode, 0, 0); };
+    canvas.addEventListener("keydown", taste);
+    // Liegt die Tastatur nirgends (daneben geklickt), gehoert sie dem laufenden Spiel. Editor, Eingabefelder und Knoepfe behalten ihre Tasten.
+    document.addEventListener("keydown", e => {
+      const l = GG.aktiv; if (!GG.tastenspiel || !l || l.beendet || e.target !== document.body || e.ctrlKey || e.altKey || e.metaKey || e.key === "Tab" || document.querySelector(".overlay.an")) return;
+      canvas.focus({ preventScroll: true }); taste(e);
+    });
   };
 
   const DATEIEN = { "src/lib/gamegrid.py": () => window.GAMEGRID_PY, "src/lib/_gg.js": () => "var $builtinmodule = " + ggModul.toString() };

@@ -610,12 +610,18 @@ class _Ereignis:
         return self._c
 
 
+def _beobachter(wann, art, a, b, c):
+    for h in list(_g.horch):
+        try:
+            h(wann, art, a, b, c)
+        except Exception:
+            pass        # Ein Fehler der Spielpruefung darf die Steuerung nicht lahmlegen
+
+
 def _verteile(art, a, b, c):
-    for h in list(_g.horch):
-        h("vor", art, a, b, c)
+    _beobachter("vor", art, a, b, c)
     _verteile2(art, a, b, c)
-    for h in list(_g.horch):
-        h("nach", art, a, b, c)
+    _beobachter("nach", art, a, b, c)
 
 
 def _verteile2(art, a, b, c):

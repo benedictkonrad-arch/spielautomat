@@ -423,15 +423,15 @@
 </div></div>
 
 <script src="live-config.js?v=2"></script>
-<script src="module.js?v=11"></script>
+<script src="module.js?v=12"></script>
 <script src="loesungen.js?v=8"></script>
 <script src="loesungen_luecken.js?v=6"></script>
 <script src="cm6.js?v=1"></script>
 <script src="python/skulpt.min.js?v=1"></script>
 <script src="python/skulpt-stdlib.js?v=1"></script>
-<script src="python/gamegrid_src.js?v=4"></script>
+<script src="python/gamegrid_src.js?v=5"></script>
 <script src="python/figuren.js?v=1"></script>
-<script src="python/gg.js?v=2"></script>
+<script src="python/gg.js?v=3"></script>
 <script src="projekt.js?v=3"></script>
 <script>
 // ---------- LZ-String (compressToEncodedURIComponent) fuer WebTigerPython-Links ----------
@@ -1203,8 +1203,9 @@ async function starte(){
   if (imProjekt()) { neueWahl(); protokoll(1, 1); heftBald(); }
   melde({ type: "code_run" });
   GG.starte(voll).then(() => melde({ type: "program_finished" }));
-  if (/mousePressed\s*=|mouseDragged\s*=/.test(code)) $("pySpiel").focus();
-  if (/keyPressed\s*=/.test(code)) zeigeMeldung(aktuell.projekt ? "Klicke ins Spielfeld, dann hört dein Spiel auf die Tasten." : "Klicke ins Spielfeld, dann hört Pac auf die Tasten.", "info");
+  GG.tastenspiel = /keyPressed\s*=/.test(code);
+  if (GG.tastenspiel || /mousePressed\s*=|mouseDragged\s*=/.test(code)) $("pySpiel").focus();   // Tasten gehen sofort ans Spiel, ohne Klick
+  if (GG.tastenspiel) zeigeMeldung("⌨ Die Tasten steuern jetzt dein Spiel. Nach dem Tippen im Editor: klicke ins Spielfeld.", "info");
   else zeigeMeldung("");
 }
 function stoppe(){

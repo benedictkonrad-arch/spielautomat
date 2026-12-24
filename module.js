@@ -1371,7 +1371,7 @@ baeume.append(baum)</pre>
         aufgabe: [
           "<code>collide</code>: ein Punkt mehr, <code>\"Punkte: \"</code> mit der Zahl in die Statusleiste, die Pille (<code>actor2</code>) an eine Zufallsstelle (x 50 bis 550, y 50 bis 310).",
           "In der Schleife: Erzeuge eine Kugel, setze sie an eine Zufallsstelle und melde sie als Partner von Pac an.",
-          "Starte, klicke ins Spielfeld und friss mit den Pfeiltasten 5 Power-Pillen."
+          "Starte und friss mit den Pfeiltasten 5 Power-Pillen."
         ],
         tipps: [
           "Die Zufallsstelle sieht beide Male gleich aus: <code>Location(randint(50, 550), randint(50, 310))</code>.",
